@@ -1,12 +1,12 @@
 # PRAGMATA
 
-Title ID `0400C76024710000`, update v196608. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/2c3702e913c5a1a66238ce590e8ec8ae9a7c8ee6/dm/games/0400C76024710000) for how far it plays and on which Mac.
+Title ID `0400C76024710000`, update v196608. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/68e2c10c32c378adb90f81a2c3cdebe2201f3ccd/dm/games/0400C76024710000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400C76024710000`](https://github.com/seedds/nxnative/tree/2c3702e913c5a1a66238ce590e8ec8ae9a7c8ee6/dm/games/0400C76024710000) |
+| Profile and notes | [nxnative `dm/games/0400C76024710000`](https://github.com/seedds/nxnative/tree/68e2c10c32c378adb90f81a2c3cdebe2201f3ccd/dm/games/0400C76024710000) |
 | Dump folder | `base/` and `updates/196608/` |
 
 ## Shared shader list
