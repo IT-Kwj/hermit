@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0   # tools/shader_list.py finds the build an older engine commit belonged to in game.json's history
       - name: Read the list and add its rows
         id: read
         env:
