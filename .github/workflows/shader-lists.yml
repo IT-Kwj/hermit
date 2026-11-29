@@ -3,8 +3,9 @@
 # For every new or edited issue whose title starts with "[Shader list]", and every comment on one (players drag a forgotten file into a comment),
 # tools/shader_list.py reads that issue by its number only (nothing from the issue reaches a shell command): the file attached to the issue or a comment,
 # its game and engine, and every row's shader keys against the build's own shader map. Rows it takes are appended to that build's list and committed to
-# main as github-actions[bot] (one job at a time, so lists never clash); the issue gets a thank-you and is closed. A list it cannot use gets a comment
-# saying why and stays open. The app pulls main when it opens, so the next build of the game carries the rows.
+# main as github-actions[bot]; when main moved meanwhile (another list, the updater), the list is read again on the new main, so lists never clash. Only once
+# the rows are on main does the issue get its thank-you and close. A list it cannot use gets a comment saying why and stays open. A maintainer can read an
+# issue again from the Actions tab (Run workflow, its number): it posts nothing unless the rows are taken. The app pulls main when it opens, so the next build of the game carries the rows.
 name: Shader lists
 
 on:
@@ -12,21 +13,29 @@ on:
     types: [opened, edited]
   issue_comment:
     types: [created]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: The number of the open shader list issue to read again
+        required: true
+        type: number
 
 permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: shader-lists
+concurrency:   # one run at a time for each issue. One group for all would drop lists: GitHub keeps a single waiting run a group, and a comment on any issue counts
+  group: shader-lists-${{ github.event.issue.number || inputs.issue }}
   cancel-in-progress: false
 
 jobs:
   collect:
-    if: startsWith(github.event.issue.title, '[Shader list]') && github.event.issue.state == 'open' && !github.event.issue.pull_request && github.event.sender.type != 'Bot'
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.issue.title, '[Shader list]') && github.event.issue.state == 'open' && !github.event.issue.pull_request && github.event.sender.type != 'Bot')
     runs-on: ubuntu-latest
+    env:
+      NUMBER: ${{ github.event.issue.number || inputs.issue }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0   # tools/shader_list.py finds the build an older engine commit belonged to in game.json's history
@@ -34,7 +43,6 @@ jobs:
         id: read
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NUMBER: ${{ github.event.issue.number }}
         run: |
           python3 tools/shader_list.py collect --issue "$NUMBER" --apply --json > out.txt || true
           cat out.txt
@@ -51,17 +59,32 @@ jobs:
         if: steps.read.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NUMBER: ${{ github.event.issue.number }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 - <<'PY' > msg.txt
+          if [ "$(gh issue view "$NUMBER" --json state -q .state)" != OPEN ]; then echo "#$NUMBER is closed: nothing to do"; exit 0; fi
+          saved=
+          for try in 1 2 3 4 5 6; do
+            if [ "$try" != 1 ]; then   # main moved: start again from it, so this list's rows go after the ones that came first
+              sleep $((try * 3 + RANDOM % 5))
+              git fetch -q origin main && git reset -q --hard origin/main || continue
+              python3 tools/shader_list.py collect --issue "$NUMBER" --apply --json > out.txt || continue
+              grep '^JSON ' out.txt | sed 's/^JSON //' > result.json || continue
+              python3 -c 'import json, sys; sys.exit(not json.load(open("result.json"))[0]["ok"])' || continue
+            fi
+            git add games
+            if git diff --cached --quiet; then saved=1; break; fi   # main has every row already
+            python3 - <<'PY' > msg.txt
           import json
           r = json.load(open('result.json'))[0]
           print(f"Shader list: {r['label']} gains {r['new']:,} rows (#{r['number']})")
           print()
           print(f"From the shader list in issue #{r['number']}: {r['rows']:,} rows read, every shader key checked against the build's shader map, {r['new']:,} new (tools/shader_list.py collect).")
           PY
+            git commit -q -F msg.txt
+            if git push -q origin HEAD:main; then saved=1; break; fi
+          done
+          if [ -z "$saved" ]; then echo "::error::the rows of #$NUMBER are not on main: no thank-you, the issue stays open"; exit 1; fi
           python3 - <<'PY' > thanks.txt
           import json
           r = json.load(open('result.json'))[0]
@@ -70,20 +93,11 @@ jobs:
           else:
               print(f"Thank you! {r['game']}'s shared shader list already had every row of this list, so there was nothing new to add this time.")
           PY
-          if [ "${{ steps.read.outputs.new }}" != "0" ]; then
-            git add games
-            git commit -q -F msg.txt
-            for i in 1 2 3; do
-              git pull -q --rebase origin main && git push -q origin HEAD:main && break
-              sleep 5
-            done
-          fi
           gh issue close "$NUMBER" --comment "$(cat thanks.txt)"
       - name: Say what is wrong
         if: steps.read.outputs.ok != 'true' && (github.event.action == 'opened' || github.event_name == 'issue_comment')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NUMBER: ${{ github.event.issue.number }}
         run: |
           python3 -c 'import json; r=(json.load(open("result.json")) or [{}])[0]; print("Thanks for sending this! " + r.get("problem", "The list could not be read.") + " Adding the file in a comment reads it again.")' > why.txt
           gh issue comment "$NUMBER" --body-file why.txt

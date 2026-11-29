@@ -1,10 +1,10 @@
-// A copy of switch2mac-engine's dm/host/s2m_share.m (github.com/azmasm/switch2mac-engine), which tools/engine/patch.py adds to the other engines: change both together.
+// A copy of hermit-builds' dm/host/s2m_share.m (github.com/azmasm/hermit-builds), which tools/engine/patch.py adds to the other engines: change both together.
 // The shared shader list's contribution file and the offer to send it (switch2mac; the way MacNativeGames does it for Tears of the Kingdom), for every engine
 // switch2mac builds with: this engine's front_mac.m calls s2m_share_attach, and tools/engine/patch.py copies this file into the others (their s2m_ui.m calls it).
 // When the game closes, the rows the app built (pso_user.tsv beside the save folder, or DM_PSO_USER) that the list it shipped (pso_manifest.tsv beside DM_NVN_SHMAP) lacks
 // and that were not sent before (.shader-list-contribution.txt.done) are written to shader-list-contribution.txt in the same folder, under a header naming the game's
 // title ID and its engine (S2M_ENGINE, baked into the app), so the game's list in the repository only ever takes rows from its own build.
-// Each time 100 new rows have built up (S2M_SHARE_EVERY), a dialog asks: Send opens the "Shader list" issue form (S2M_SHARE_REPO, default switch2mac's) and shows a copy
+// Each time 100 new rows have built up (S2M_SHARE_EVERY), a dialog asks: Send opens the "Shader list" issue form (S2M_SHARE_REPO, default Hermit's) and shows a copy
 // of the file in Finder to drag in (shader-list-<title ID>-<date>.txt), then marks its rows as sent and removes the contribution file; Remind me later asks again after 100 more; Stop reminding (s2m.share.never in the app's preferences)
 // or S2M_SHARE=0 never asks. The app uploads nothing itself. Only rows of hex keys and numbers are read or written: no game data, no paths, no names.
 #import <Cocoa/Cocoa.h>
@@ -15,7 +15,7 @@ static NSWindow *s_win;
 // The dialog's "?" button: what is sent, in plain words (the README's "Is sending safe?"); it leaves the dialog open
 @interface S2MShareHelp : NSObject <NSAlertDelegate> @end
 @implementation S2MShareHelp
-- (BOOL)alertShowHelp:(NSAlert *)a { (void)a; [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/azmasm/switch2mac#is-sending-safe"]]; return YES; }
+- (BOOL)alertShowHelp:(NSAlert *)a { (void)a; [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/azmasm/hermit#is-sending-safe"]]; return YES; }
 @end
 static NSArray<NSString *> *list_rows(NSString *path) {
     NSString *t = path ? [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil] : nil; if (!t) return @[];
@@ -42,7 +42,7 @@ static void share_at_close(void) {
     NSString *head = [NSString stringWithFormat:@"# switch2mac shader list contribution\tgame=%@\tengine=%@\n# %@: shaders and pipelines this Mac built that the app's shared list lacks. Identifiers only, no game data.\n", tid, engine, game];
     write_rows(contrib, head, rows);
     LOG("front end: shader list contribution: %lu rows (%s)", (unsigned long)rows.count, contrib.fileSystemRepresentation);
-    const char *off = getenv("S2M_SHARE"); if ((off && !strcmp(off, "0")) || [engine hasSuffix:@"-untested"]) return;
+    const char *off = getenv("S2M_SHARE"); if ((off && !strcmp(off, "0")) || [engine hasSuffix:@"-untested"] || [engine isEqualToString:@"unknown"]) return;   // unknown: no list takes it (#175), so it is not asked for
     NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @""; if (![bid hasPrefix:@"org.nxnative."]) return;   // asked from the app only, not from a build folder run
     NSUserDefaults *u = NSUserDefaults.standardUserDefaults; if ([u boolForKey:@"s2m.share.never"]) return;
     const char *ev = getenv("S2M_SHARE_EVERY"); NSInteger every = ev && atoi(ev) > 0 ? atoi(ev) : 100, next = [u integerForKey:@"s2m.share.next"]; if (next <= 0) next = every;
@@ -64,7 +64,7 @@ static void share_at_close(void) {
     write_rows(out, head, rows);
     NSMutableArray *all = [list_rows(sent) mutableCopy]; [all addObjectsFromArray:rows]; write_rows(sent, @"", all);   // sent: never offered again
     [NSFileManager.defaultManager removeItemAtPath:contrib error:nil]; [u setInteger:every forKey:@"s2m.share.next"];   // sent: only the dated file stays, the one to drag in (an emptied contribution file beside it got attached instead, #23 #24)
-    const char *rp = getenv("S2M_SHARE_REPO"); NSString *repo = rp && *rp ? @(rp) : @"https://github.com/azmasm/switch2mac";
+    const char *rp = getenv("S2M_SHARE_REPO"); NSString *repo = rp && *rp ? @(rp) : @"https://github.com/azmasm/hermit";
     NSMutableCharacterSet *cs = [NSCharacterSet.URLQueryAllowedCharacterSet mutableCopy]; [cs removeCharactersInString:@"+&=?/#"];
     NSString *title = [NSString stringWithFormat:@"[Shader list] %@: %lu rows", game, (unsigned long)rows.count];
     NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:@"%@/issues/new?template=shader-list.yml&title=%@&game=%@", repo,

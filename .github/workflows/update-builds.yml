@@ -28,7 +28,7 @@ jobs:
     outputs:
       changed: ${{ steps.check.outputs.changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -40,13 +40,13 @@ jobs:
     runs-on: xcode-27   # GitHub's Mac with Xcode 27 (a preview image): nxnative's newer code needs its SDK (MTL4FX), Xcode 26 does not build it
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
       - name: The newest Xcode on the runner
@@ -65,8 +65,12 @@ jobs:
       - name: Publish
         run: |
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-            git pull -q --rebase origin main
-            git push origin HEAD:main
+            for try in 1 2 3 4 5; do   # a shader list may reach main between the pull and the push: without another try, the whole Mac job is lost
+              if git pull -q --rebase origin main && git push origin HEAD:main; then exit 0; fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((try * 5))
+            done
+            echo "::error::the updates could not be pushed to main; the next run makes them again"; exit 1
           else
             echo "nothing passed its checks: main stays as it is"
           fi
