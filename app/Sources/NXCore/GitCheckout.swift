@@ -11,6 +11,7 @@ package protocol GitCheckout {
     /// A shallow clone of `url` into `dest`, its progress lines to `line` (blocking). true when git exited 0.
     func clone(url: String, into dest: String, line: @escaping (String) -> Void) -> Bool
     /// How many commits origin/main has that the checkout does not, after a fetch. nil when git cannot tell (offline).
+    /// A checkout whose commit has another ID on origin/main now is moved to it first (no file changes).
     func behind(_ dir: String) -> Int?
     /// Fast-forward to origin/main.
     func pull(_ dir: String) -> ProcessResult
@@ -27,6 +28,22 @@ package enum GitRules {
     /// that would overwrite one fails as a fast-forward and says so).
     package static func autoPullAllowed(branch: String, status: String) -> Bool {
         branch.trimmingCharacters(in: .whitespacesAndNewlines) == "main" && status.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// What tells a commit apart without its ID: its files (tree), both dates and its subject.
+    package static let commitMark = "%T%x09%at%x09%ct%x09%s"
+
+    /// The commit of origin/main that is the checkout's own one under another ID: `head` is its `commitMark`, `main` has a line
+    /// "<commit><TAB><commitMark>" for each commit of origin/main. nil unless exactly one fits: files alone are not enough, as
+    /// someone's own commits that undo each other have an older commit's files and must never be dropped.
+    package static func sameCommit(head: String, main: String) -> String? {
+        let mark = head.trimmingCharacters(in: .newlines)
+        guard !mark.contains("\n"), mark.split(separator: "\t", omittingEmptySubsequences: false).count >= 4 else { return nil }
+        let twins = main.split(separator: "\n").compactMap { line -> String? in
+            guard let tab = line.firstIndex(of: "\t"), line[line.index(after: tab)...] == mark else { return nil }
+            return String(line[..<tab])
+        }
+        return twins.count == 1 ? twins[0] : nil
     }
 
     /// The local branch that keeps a ZIP copy as it was when it is connected to git.
@@ -82,9 +99,26 @@ package struct SystemGitCheckout: GitCheckout {
 
     package func behind(_ dir: String) -> Int? {
         guard run(dir, ["fetch", "origin", "main"]).ok else { return nil }
+        followMain(dir)
         let count = run(dir, ["rev-list", "--count", "HEAD..origin/main"])
         guard count.ok else { return nil }
         return Int(count.out.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// After a fetch: should commit IDs on main ever change while the files stay the same, a fast-forward can't follow and the
+    /// checkout would never update again. A checkout on main with no changes to its tracked files moves to its own commit's ID there
+    /// (`git reset --keep`: no file changes), so the update is a fast-forward again. Anything else is left as it is: edited files, another
+    /// branch, commits of its own. hermit.py's follow_main does the same for a copy the app has not checked yet.
+    private func followMain(_ dir: String) {
+        let known = run(dir, ["merge-base", "--is-ancestor", "HEAD", "origin/main"])
+        guard known.started, !known.timedOut, known.status == 1 else { return }   // 0: the usual case; anything but 1: git cannot tell
+        let branch = run(dir, ["rev-parse", "--abbrev-ref", "HEAD"])
+        let status = run(dir, ["status", "--porcelain", "--untracked-files=no"])
+        guard branch.ok, status.ok, GitRules.autoPullAllowed(branch: branch.out, status: status.out) else { return }
+        let head = run(dir, ["log", "-1", "--format=" + GitRules.commitMark, "HEAD"])
+        let main = run(dir, ["log", "--format=%H%x09" + GitRules.commitMark, "origin/main"])
+        guard head.ok, main.ok, let twin = GitRules.sameCommit(head: head.out, main: main.out) else { return }
+        _ = run(dir, ["reset", "-q", "--keep", twin])
     }
 
     package func pull(_ dir: String) -> ProcessResult {

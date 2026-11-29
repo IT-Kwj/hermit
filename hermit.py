@@ -1515,26 +1515,28 @@ def run_game(a):
     sys.exit(p.wait())
 
 
-def follow_rewritten_main():
-    """main's history was rewritten once (its files unchanged, only commit IDs), which the app's fast-forward update can't
-    follow. A copy on main with no edits whose commit is no longer on origin/main moves to the commit there holding exactly
-    its files (git reset --keep: no file changes), so the app's next update is a fast-forward again. Anything else is left alone."""
+def follow_main():
+    """Should commit IDs on main ever change while the files stay the same, the app's fast-forward update can't follow.
+    A copy on main with no edits whose commit is no longer on origin/main moves to that same commit's ID there (git
+    reset --keep: no file changes), so the app's next update is a fast-forward again. The same commit: the same files, both
+    dates and subject, and only one such. Files alone are not enough: someone's own commits that undo each other have an older
+    commit's files and would be dropped. Anything else is left alone. The app does the same when it checks for updates
+    (GitCheckout.swift followMain)."""
     git = lambda *x: subprocess.run(['git', '-C', str(ROOT), *x], capture_output=True, text=True, timeout=60)
     try:
         if not (ROOT / '.git').exists() or git('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip() != 'main': return
         if git('rev-parse', '-q', '--verify', 'origin/main^{commit}').returncode: return
-        if git('merge-base', '--is-ancestor', 'HEAD', 'origin/main').returncode == 0: return   # the usual case
+        if git('merge-base', '--is-ancestor', 'HEAD', 'origin/main').returncode != 1: return   # 0: the usual case; anything but 1: git cannot tell
         if git('status', '--porcelain', '--untracked-files=no').stdout.strip(): return   # edited files: someone works in it
-        tree = git('rev-parse', 'HEAD^{tree}').stdout.strip()
-        for line in git('log', '--format=%H %T', '-n', '3000', 'origin/main').stdout.splitlines():
-            c, t = line.split()
-            if t == tree:
-                git('reset', '-q', '--keep', c); return
+        mark = '%T%x09%at%x09%ct%x09%s'; head = git('log', '-1', '--format=' + mark, 'HEAD').stdout.strip('\n')
+        if head.count('\t') < 3: return
+        twins = [c for c, _, m in (l.partition('\t') for l in git('log', '--format=%H%x09' + mark, 'origin/main').stdout.split('\n')) if m == head]
+        if len(twins) == 1: git('reset', '-q', '--keep', twins[0])
     except Exception: pass
 
 
 def main():
-    follow_rewritten_main()
+    follow_main()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--work', default=str(ROOT / 'work'), help='build folder (default ./work)')
     sub = ap.add_subparsers(dest='cmd', required=True)
