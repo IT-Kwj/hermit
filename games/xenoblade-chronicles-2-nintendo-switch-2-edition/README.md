@@ -1,12 +1,12 @@
 # Xenoblade Chronicles 2 – Nintendo Switch 2 Edition
 
-Title ID `0400E95004038001`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/5cd943469e494a3dda463e896c460e082ddb467e/dm/games/0400E95004038001) for how far it plays and on which Mac.
+Title ID `0400E95004038001`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/6a80c96995ef97738b80c11bf3a0e6310d32a808/dm/games/0400E95004038001) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400E95004038001`](https://github.com/seedds/nxnative/tree/5cd943469e494a3dda463e896c460e082ddb467e/dm/games/0400E95004038001) |
+| Profile and notes | [nxnative `dm/games/0400E95004038001`](https://github.com/seedds/nxnative/tree/6a80c96995ef97738b80c11bf3a0e6310d32a808/dm/games/0400E95004038001) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
