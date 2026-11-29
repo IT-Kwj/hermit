@@ -63,6 +63,7 @@
    "versions": [
     "v917504"
    ],
+   "shader_list": "shader_list-no-lag-kart.tsv",
    "watch": [
     ""
    ],

@@ -18,7 +18,8 @@ Each new form is read by .github/workflows/shader-lists.yml (collect --issue <n>
   tools/shader_list.py ship <game> <out pso_manifest.tsv> [--base <engine's own list>]   the list a build ships (hermit.py build runs it)
 
 --build <id> picks one of a game's builds (Mario Kart World: switch2mac, nxnative) for new, merge and ship; new takes the installed one by default (s2m_build.txt
-in the game's data folder), the others the first. collect sends each contribution to the build whose engine its header names.
+in the game's data folder), the others the first. collect sends each contribution to the build whose engine its header names
+(an older commit: the build that was pinned to it, from the repository's history), and refuses one whose build is not certain.
 
 <game> is a games/ folder name (mario-kart-world) or a title ID. A contribution's header names its game and engine; rows whose shader keys are not the game's
 (checked where the game's shader table is at hand: Mario Kart World and Donkey Kong Bananza once their engine is fetched) refuse the file unless --drop-unknown.
@@ -101,10 +102,41 @@ def remote_map(g):   # dm/games/<title ID>/shader_map.tsv of the build's engine 
     return _MAPS[url]
 
 
+def last_map(g):   # the newest shader map the build's engine committed, when its pinned commit has none (nxnative makes them at build time since fa07c09f1624), or None
+    e = g['engine']; m = re.search(r'github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?$', e.get('repo', ''))
+    if not m: return None
+    r = subprocess.run(['gh', 'api', f'repos/{m[1]}/commits?path=dm/games/{g["title_id"]}/shader_map.tsv&sha={e["commit"]}&per_page=1',
+                        '-q', '.[0].parents[0].sha // empty'], capture_output=True, text=True)   # the commit that removed it: its parent still has it
+    return known_keys(dict(g, engine=dict(e, commit=r.stdout.strip()), engine_dir=ROOT / 'engines/none')) if r.returncode == 0 and r.stdout.strip() else None
+
+
+def pinned_by(gs, engine):   # the one build of these whose game.json ever named this engine commit (Hermit's git history), or None: several builds can share an engine kind
+    commit = engine.rsplit('-', 1)[-1]
+    if not re.fullmatch(r'[0-9a-f]{12}', commit): return None
+    path = (gs[0]['dir'] / 'game.json').relative_to(ROOT).as_posix(); ids = set()
+    git = lambda *a: subprocess.run(['git', '-C', str(ROOT), *a], capture_output=True, text=True).stdout
+    for h in git('log', '--format=%H', f'-S{commit}', '--', path).split():
+        try: old = json.loads(git('show', f'{h}:{path}'))
+        except ValueError: continue
+        ids |= {b['id'] for b in old.get('builds') or [] if b['engine']['commit'].startswith(commit) and f'{b["engine"]["kind"]}-{commit}' == engine}
+    found = [g for g in gs if g['build'] in ids]
+    return found[0] if len(found) == 1 else None
+
+
+def build_for(gs, engine):   # the build a contribution belongs to, or None when that is not certain (lists never mix)
+    kind = lambda e: e.rsplit('-', 1)[0] if e != 'switch2mac' else e
+    exact = [g for g in gs if g['engine_id'] == engine]
+    if exact: return exact[0] if len(exact) == 1 else None
+    same = [g for g in gs if kind(g['engine_id']) == kind(engine)]
+    return same[0] if len(same) == 1 else pinned_by(same, engine) if same else None
+
+
 def check(g, text, drop_unknown):   # (rows to add, problems): problems refuse the file
     h = header(text); bad = []
     if h and h[0] != g['title_id']: bad.append(f'it is for title {h[0]}, not {g["name"]} ({g["title_id"]})')
     got = rows(text); keys = known_keys(g); unknown = []
+    if keys is None and h and h[1] != g['engine_id'] and g['engine_id'] != 'switch2mac' and h[1].rsplit('-', 1)[0] == g['engine_id'].rsplit('-', 1)[0]:
+        keys = last_map(g)   # a list from another commit is only taken checked
     if keys is not None:
         unknown = [r for r in got if any(k not in keys for k in row_keys(r))]
     # Another commit of the same engine kind: nxnative keys a shader by the game's own code, so the keys hold across its commits; the file is taken when every shader it names
@@ -204,8 +236,10 @@ def main():
             if tid not in gs:
                 why = 'It is from an untested build, which does not have a shared shader list yet.' if h and h[1].endswith('-untested') else 'It names no game Hermit has.'
                 print(f'#{i["number"]}: no game this repository has (left open)'); out(i, False, problem=why); continue
-            kind = lambda e: e.rsplit('-', 1)[0] if e != 'switch2mac' else e
-            g = next((x for x in gs[tid] if h and x['engine_id'] == h[1]), None) or next((x for x in gs[tid] if h and kind(x['engine_id']) == kind(h[1])), gs[tid][0])   # the build whose engine the file names, else one of its kind (none: the first, and check refuses it)
+            g = build_for(gs[tid], h[1]) if h else gs[tid][0] if len(gs[tid]) == 1 or not rows(blob) else None   # no rows at all: said below
+            if g is None:
+                why = f'The file does not say for certain which of {gs[tid][0]["name"]}\'s builds recorded it (engine {h[1] if h else "not named"}), and each build has a list of its own.'
+                print(f'#{i["number"]} {gs[tid][0]["name"]}: {why} (left open)'); out(i, False, game=gs[tid][0]['name'], problem=why); continue
             got, bad, unknown = check(g, blob, drop)
             if bad: print(f'#{i["number"]} {label(g)}: refused (left open): ' + '; '.join(bad)); out(i, False, game=g['name'], problem='The file could not be used: ' + '; '.join(bad) + '.'); continue
             if not got: print(f'#{i["number"]} {g["name"]}: no rows found (left open: no file attached?)'); out(i, False, game=g['name'], problem='No shader rows came through: the file is missing or empty. Please drag the newest `shader-list-<title ID>-<date>.txt` from the folder Finder showed into a comment here.'); continue
