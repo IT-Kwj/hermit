@@ -19,7 +19,8 @@ Each new form is read by .github/workflows/shader-lists.yml (collect --issue <n>
 
 --build <id> picks one of a game's builds (Mario Kart World: switch2mac, nxnative) for new, merge and ship; new takes the installed one by default (s2m_build.txt
 in the game's data folder), the others the first. collect sends each contribution to the build whose engine its header names
-(an older commit: the build that was pinned to it, from the repository's history), and refuses one whose build is not certain.
+(an older commit: the build that was pinned to it, from the repository's history), and refuses one whose build is not certain. Each file of an issue is read by
+itself: a new one in a comment counts even when the first was refused. MacNativeGames' builds have no list here: MacNativeGames keeps its own.
 
 <game> is a games/ folder name (mario-kart-world) or a title ID. A contribution's header names its game and engine; rows whose shader keys are not the game's
 (checked where the game's shader table is at hand: Mario Kart World and Donkey Kong Bananza once their engine is fetched) refuse the file unless --drop-unknown.
@@ -42,6 +43,7 @@ def lists():   # one entry a game and build (a game with one "engine" has one bu
         wip = [{'id': f'{k}-untested', 'engine': e, 'shader_list': f'shader_list-{k}.tsv'} for k, e in g.get('wip', {}).items()]   # a port still in progress (hermit.py untested_builds)
         for b in bs + wip:
             e = b['engine']
+            if e['kind'] == 'macnativegames': continue   # MacNativeGames keeps its own list for its ports: none here, and never a row of theirs in another build's
             # engine_id: what a list and a contribution name. Hermit's own engine keeps "switch2mac" across its commits (its shader keys change only with its translator,
             # which Hermit controls); another engine is named with its commit. engine_dir: where hermit.py build fetched it (engines/<kind>-<commit>)
             out.append(dict(g, engine=e, build=b['id'], multi=len(bs + wip) > 1, dir=p.parent, list=p.parent / b.get('shader_list', 'shader_list.tsv'),
@@ -102,12 +104,16 @@ def remote_map(g):   # dm/games/<title ID>/shader_map.tsv of the build's engine 
     return _MAPS[url]
 
 
+_LAST = {}
 def last_map(g):   # the newest shader map the build's engine committed, when its pinned commit has none (nxnative makes them at build time since fa07c09f1624), or None
     e = g['engine']; m = re.search(r'github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?$', e.get('repo', ''))
     if not m: return None
+    at = (m[1], g['title_id'], e['commit'])
+    if at in _LAST: return _LAST[at]
     r = subprocess.run(['gh', 'api', f'repos/{m[1]}/commits?path=dm/games/{g["title_id"]}/shader_map.tsv&sha={e["commit"]}&per_page=1',
                         '-q', '.[0].parents[0].sha // empty'], capture_output=True, text=True)   # the commit that removed it: its parent still has it
-    return known_keys(dict(g, engine=dict(e, commit=r.stdout.strip()), engine_dir=ROOT / 'engines/none')) if r.returncode == 0 and r.stdout.strip() else None
+    if r.returncode == 0: _LAST[at] = known_keys(dict(g, engine=dict(e, commit=r.stdout.strip()), engine_dir=ROOT / 'engines/none')) if r.stdout.strip() else None
+    return _LAST.get(at)   # a failed lookup is not kept: the next file asks again
 
 
 def pinned_by(gs, engine):   # the one build of these whose game.json ever named this engine commit (Hermit's git history), or None: several builds can share an engine kind
@@ -149,7 +155,7 @@ def check(g, text, drop_unknown):   # (rows to add, problems): problems refuse t
     # (players' engines always lag the newest pin a little). Unknown rows from the build's own commit still refuse the file: another game or version
     if keys is not None:
         if unknown and not drop_unknown and not same_kind: bad.append(f'{len(unknown)} of its {len(got)} rows name shaders {g["name"]} does not have (another game or version?): --drop-unknown drops them')
-        got = [r for r in got if r not in unknown]
+        drop = set(unknown); got = [r for r in got if r not in drop]
     return got, bad, unknown
 
 
@@ -194,6 +200,41 @@ def fetch(url):   # an issue attachment: text only, 32 MB at most (#20's list wa
     return data.decode('utf-8', 'replace')
 
 
+def attached(url):   # an attachment's text, or '' when it is gone (404): the issue's other files still count. Any other failure stops the run, so no file is called missing when GitHub was unreachable
+    try: return fetch(url)
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 404, 410): return ''
+        raise
+
+
+def parts(text):   # a text cut at its header lines: lists pasted one after the other are read one by one
+    out = [[]]
+    for l in text.replace('\r', '').splitlines():
+        if HEAD.match(l): out.append([])
+        out[-1].append(l)
+    return ['\n'.join(x) for x in out if x]
+
+
+def read_files(texts, gs, tid, drop):   # an issue's texts (its form, its comments, each attached file), each read as a list of its own under its own header, so a new file in a
+    texts = [p for t in texts for p in parts(t)]; heads = {h for h in map(header, texts) if h}   # comment is not judged by the first one's header and rows of two builds never mix: ([(build, rows)], [why a file was refused])
+    good, bad = [], []
+    for t in texts:
+        if not rows(t): continue
+        h = header(t) or (next(iter(heads)) if len(heads) == 1 else None)   # rows pasted apart from their header
+        if h and h[0] != tid: bad.append(f'The file could not be used: it is for title {h[0]}, not {gs[0]["name"]} ({tid}).'); continue
+        g = build_for(gs, h[1]) if h else gs[0] if not gs[0]['multi'] else None
+        if g is None:
+            if h and h[1].endswith('-untested'): bad.append('It is from an untested build, which does not have a shared shader list yet.')
+            elif h and h[1] == 'unknown': bad.append(f'The file does not say which of {gs[0]["name"]}\'s builds recorded it, and each build has a list of its own. Please restart Hermit, build the game again with it and play; the next list should name its build.')
+            else: bad.append(f'The file does not say for certain which of {gs[0]["name"]}\'s builds recorded it (engine {h[1] if h else "not named"}), and each build has a list of its own.')
+            continue
+        got, why, unknown = check(g, t, drop)
+        if why: bad.append('The file could not be used: ' + '; '.join(why) + '.')
+        elif got: good.append((g, got, len(unknown)))
+        else: bad.append('The file could not be used: every shader it names is from another version of the game or its build.')
+    return good, bad
+
+
 def main():
     argv = sys.argv[1:]; opt = lambda k: argv[argv.index(k) + 1] if k in argv[:-1] else None
     base, build = opt('--base'), opt('--build')
@@ -225,27 +266,33 @@ def main():
         if one: issues = [json.loads(gh('issue', 'view', one, '--repo', repo(), '--json', 'number,title,body,url,comments'))]
         else: issues = json.loads(gh('issue', 'list', '--repo', repo(), '--label', LABEL, '--state', 'open', '--limit', '200', '--json', 'number,title,body,url,comments'))
         if not issues: print('no open shader list issues'); return
-        added = {}
+        everything = {g['title_id']: g['name'] for g in map(json.loads, (p.read_text() for p in (ROOT / 'games').glob('*/game.json')))}   # also the games whose only build keeps its list elsewhere
         def out(i, ok, **kw):   # --json: one line a issue, for the workflow (.github/workflows/shader-lists.yml)
             res.append(dict(number=i['number'], ok=ok, **kw))
         for i in issues:
             posts = [i['body'] or ''] + [c.get('body') or '' for c in i.get('comments', []) if c.get('author', {}).get('login') != 'github-actions']   # a file dragged into a comment counts too
-            texts = posts + [fetch(u) for u in dict.fromkeys(u for t in posts for u in ATTACH.findall(t))]
-            blob = '\n'.join(texts); h = header(blob)
-            tid = h[0] if h else next((t for t in gs if t in blob.upper()), None) or next((g['title_id'] for n, g in byname.items() if n in (i['title'] or '').lower()), None)
+            texts = posts + [attached(u) for u in dict.fromkeys(u for t in posts for u in ATTACH.findall(t))]
+            blob = '\n'.join(texts); heads = [h[0] for h in map(header, texts) if h]
+            tid = next((x for x in reversed(heads) if x in gs), heads[-1] if heads else None) or next((t for t in everything if t in blob.upper()), None) or next((g['title_id'] for n, g in byname.items() if n in (i['title'] or '').lower()), None)
             if tid not in gs:
-                why = 'It is from an untested build, which does not have a shared shader list yet.' if h and h[1].endswith('-untested') else 'It names no game Hermit has.'
-                print(f'#{i["number"]}: no game this repository has (left open)'); out(i, False, problem=why); continue
-            g = build_for(gs[tid], h[1]) if h else gs[tid][0] if len(gs[tid]) == 1 or not rows(blob) else None   # no rows at all: said below
-            if g is None:
-                why = f'The file does not say for certain which of {gs[tid][0]["name"]}\'s builds recorded it (engine {h[1] if h else "not named"}), and each build has a list of its own.'
-                print(f'#{i["number"]} {gs[tid][0]["name"]}: {why} (left open)'); out(i, False, game=gs[tid][0]['name'], problem=why); continue
-            got, bad, unknown = check(g, blob, drop)
-            if bad: print(f'#{i["number"]} {label(g)}: refused (left open): ' + '; '.join(bad)); out(i, False, game=g['name'], problem='The file could not be used: ' + '; '.join(bad) + '.'); continue
-            if not got: print(f'#{i["number"]} {g["name"]}: no rows found (left open: no file attached?)'); out(i, False, game=g['name'], problem='No shader rows came through: the file is missing or empty. Please drag the newest `shader-list-<title ID>-<date>.txt` from the folder Finder showed into a comment here.'); continue
-            k = append(g, got) if '--apply' in flags else len([r for r in dict.fromkeys(got) if r not in set(rows(g['list'].read_text()))])
-            print(f'#{i["number"]} {label(g)}: {len(got)} rows, {k} new' + (f', {len(unknown)} of other shaders dropped' if unknown else '') + ('' if '--apply' in flags else ' (dry run: --apply adds them)'))
-            added[i['number']] = k; out(i, True, game=g['name'], build=g['build'], label=label(g), rows=len(got), new=k, list=str(g['list'].relative_to(ROOT)))
+                h = next((h for h in map(header, reversed(texts)) if h), None)
+                why = ('It is from an untested build, which does not have a shared shader list yet.' if h and h[1].endswith('-untested')
+                       else f'{everything[tid]} is built with MacNativeGames, which keeps its own shader list, so Hermit has none for it.' if tid in everything else 'It names no game Hermit has.')
+                print(f'#{i["number"]}: {why} (left open)'); out(i, False, problem=why); continue
+            name = gs[tid][0]['name']; good, bad = read_files(texts, gs[tid], tid, drop)
+            if not good:
+                why = bad[-1] if bad else ('No shader rows came through: the file is missing or empty. Please drag the newest `shader-list-<title ID>-<date>.txt` into a comment here. '   # the newest file's
+                                           f'To find it: in Finder, choose Go > Go to Folder and enter `~/Library/Application Support/nxnative/{tid}`.')
+                print(f'#{i["number"]} {name}: {why} (left open)'); out(i, False, game=name, problem=why); continue
+            k = n = other = 0; labels = []; new = {}
+            for g, got, unknown in good:
+                if g['list'] not in new: new[g['list']] = set(rows(g['list'].read_text()))
+                add = [r for r in dict.fromkeys(got) if r not in new[g['list']]]; new[g['list']] |= set(add)
+                if '--apply' in flags: append(g, add)
+                k += len(add); n += len(got); other += unknown
+                if label(g) not in labels: labels.append(label(g))
+            print(f'#{i["number"]} {" and ".join(labels)}: {n} rows, {k} new' + (f', {other} of other shaders dropped' if other else '') + (f', {len(bad)} other file(s) not used' if bad else '') + ('' if '--apply' in flags else ' (dry run: --apply adds them)'))
+            g = good[-1][0]; out(i, True, game=name, build=g['build'], label=' and '.join(labels), rows=n, new=k)
             if '--apply' in flags and '--close' in flags:
                 gh('issue', 'close', str(i['number']), '--repo', repo(), '--comment', f'Thank you! {k} new rows were added to {g["name"]}\'s shared shader list; the next build carries them.' if k else f'Thank you! {g["name"]}\'s shared shader list already had all of these rows.')
         if '--apply' in flags and not one: print('lists updated: check `git diff games/*/shader_list.tsv`, then commit')

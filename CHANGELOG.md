@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 (1)
+
+- **Sending a shader list is more reliable.** The form has a file box and needs the file, so a list can't be sent without it. A new file in a comment is read by itself, even when the first one couldn't be used. Lists sent at the same time no longer get in each other's way, and the thank-you comes only once the rows are saved.
+- **Shader lists go to the build that recorded them.** 37,139 rows players sent earlier for Ocarina of Time (kid-with-sword-remake and nxnative) and Mario Kart World (mkw-neo) are now also in the right build's list. Build the game again to get them; it may take longer to prepare its shaders the first time.
+- **Mario Kart World's No Lag Kart build has a shader list of its own.**
+- **Ocarina of Time (kid-with-sword-remake):** a setting that should stop the game from slowing down below 60 fps. It has not been tested in the game yet. Build the game again to get it.
+
 ## 2026-11-15 (1)
 
 - **Mario Kart World 1.8.0 has a new build: No Lag Kart**, kingbumi31's version of nxnative tuned for update 1.8.0 (MIT). On its author's M2 Pro it holds 60 fps with one or two players and 30 with four in split screen, with almost no hitches. Hermit now picks it for a dump with the 1.8.0 update; Thijs2004's 1.8.0 version stays in the Build menu. It has been tested on one Mac so far: a "How it ran" report helps others with a Mac like yours.
