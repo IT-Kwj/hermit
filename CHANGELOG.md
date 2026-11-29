@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 (2): Hermit 0.5.1
+
+- **Hermit updates itself more reliably** when it opens and when you check for updates.
+- **If a game is built but can't be installed, Hermit now says why.**
+- **New setting, Keep build files (Settings → Storage):** keeps everything a build made, so rebuilding is a few minutes quicker. It takes tens of GB per game. It's off at first: after a game installs, Hermit keeps its shader caches and removes most of its other build files.
+- **Updating:** the app updates itself from 0.5.0. New installs use `Hermit-0.5.1.pkg`.
+
 ## 2026-11-29 (1)
 
 - **Sending a shader list is more reliable.** The form has a file box and needs the file, so a list can't be sent without it. A new file in a comment is read by itself, even when the first one couldn't be used. Lists sent at the same time no longer get in each other's way, and the thank-you comes only once the rows are saved.

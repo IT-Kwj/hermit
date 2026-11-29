@@ -2,7 +2,7 @@
 
 **Play your Nintendo Switch and Switch 2 games natively on your Mac.** Hermit is a Mac app that turns **your own game dump** into a normal, double-clickable Mac game: choose your game, press Build, play.
 
-Hermit was called switch2mac until this release: older links still lead here, `./switch2mac.py` still works (it runs `hermit.py`), and a few names inside keep the old name.
+Hermit was called switch2mac until version 0.5.0: older links still lead here, `./switch2mac.py` still works (it runs `hermit.py`), and a few names inside keep the old name.
 
 It is not an emulator, and it contains no game, key or Nintendo artwork: you bring your own copy, and what it builds stays on your Mac. Hermit is an independent, non-commercial fan project, not affiliated with Nintendo ([LEGAL.md](LEGAL.md)).
 
