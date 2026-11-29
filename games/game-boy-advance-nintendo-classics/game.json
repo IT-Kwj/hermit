@@ -1,0 +1,27 @@
+{
+ "title_id": "010012F017576000",
+ "name": "Game Boy Advance – Nintendo Classics",
+ "version": "3.2.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v983040"
+   ],
+   "version_names": {
+    "v983040": "3.2.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "710d1da1f95b8ef2d75fce628553edcd0456b6ac"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (3.2.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
