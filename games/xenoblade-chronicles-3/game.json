@@ -28,7 +28,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "17416fee1a8ab3e74042fb15cbca765cda609d88",
+    "commit": "e2b5be619234190d2bce16144fca2271eb0272aa",
     "builder": {
      "cwd": "games/xc3",
      "pip": [
