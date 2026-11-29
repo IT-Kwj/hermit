@@ -53,6 +53,7 @@
    "switches": [
     "DM_UPSCALER=metalfx",
     "DM_FPS_HOLD=off",
+    "DM_FPS_PAYBACK=on",
     "DM_ALIAS_SIZE=0x200000000"
    ],
    "about": "cheemu21's nxnative port of this game (MIT): Ocarina fixes merged ahead of upstream, fewer render-pass splits, a 30 / 60 fps frame step, MetalFX upscaling. Its author reports 60 fps at 720p on a MacBook Air M5; recommended for MacBook Air.",
