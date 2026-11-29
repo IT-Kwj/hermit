@@ -1,0 +1,27 @@
+{
+ "title_id": "010052A00B5D2000",
+ "name": "LEGO Harry Potter Collection",
+ "version": "1.0.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v65536"
+   ],
+   "version_names": {
+    "v65536": "1.0.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "e693bb8993ba4ee081d662b720227b12587cfbf0"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
