@@ -1,0 +1,27 @@
+{
+ "title_id": "010083A014174000",
+ "name": "Danganronpa 2: Goodbye Despair Anniversary Edition",
+ "version": "1.0.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v65536"
+   ],
+   "version_names": {
+    "v65536": "1.0.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "cf015f60b94f0e57f434878e0ade13058cb54433"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
