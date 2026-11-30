@@ -1,0 +1,27 @@
+{
+ "title_id": "0100041018810000",
+ "name": "WRC Generations - The FIA WRC Official Game",
+ "version": "1.2.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.2.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "a4efa1af6e4bc4ce81ac369a5f170ae5129d0bf0"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
