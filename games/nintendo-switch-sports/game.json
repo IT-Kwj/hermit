@@ -1,0 +1,27 @@
+{
+ "title_id": "0100D2F00D5C0000",
+ "name": "Nintendo Switch Sports",
+ "version": "1.5.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "1.5.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "936e65547a76a24bd2c82231ac46ab949ef4e27f"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.5.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
