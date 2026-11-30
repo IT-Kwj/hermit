@@ -1,12 +1,12 @@
 # Orbitals
 
-Title ID `040032B023CA4000`, update v327680. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/f4476ea23521d5f3a820d4719c4bcfbe9c1c0f48/dm/games/040032B023CA4000) for how far it plays and on which Mac.
+Title ID `040032B023CA4000`, update v327680. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/fde1272eedc706321fde6bb6c352622c32f5b8e7/dm/games/040032B023CA4000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040032B023CA4000`](https://github.com/seedds/nxnative/tree/f4476ea23521d5f3a820d4719c4bcfbe9c1c0f48/dm/games/040032B023CA4000) |
+| Profile and notes | [nxnative `dm/games/040032B023CA4000`](https://github.com/seedds/nxnative/tree/fde1272eedc706321fde6bb6c352622c32f5b8e7/dm/games/040032B023CA4000) |
 | Dump folder | `base/` and `updates/327680/` |
 
 ## Shared shader list
