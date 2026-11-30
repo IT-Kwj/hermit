@@ -1,0 +1,27 @@
+{
+ "title_id": "0100C2500FC20000",
+ "name": "Splatoon 3",
+ "version": "12.0.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v2818048"
+   ],
+   "version_names": {
+    "v2818048": "12.0.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "9c575ed1c7188039f803732d2eca212f47fd6d94"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (12.0.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
