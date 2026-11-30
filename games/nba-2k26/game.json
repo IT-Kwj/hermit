@@ -1,0 +1,27 @@
+{
+ "title_id": "0100CBF022E18000",
+ "name": "NBA 2K26",
+ "version": "1.10",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v655360"
+   ],
+   "version_names": {
+    "v655360": "1.10"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "abb1163f48ec029473d6ab8224fe6a3cd6500392"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.10) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
