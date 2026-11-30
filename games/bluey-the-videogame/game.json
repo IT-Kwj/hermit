@@ -1,0 +1,27 @@
+{
+ "title_id": "01008C2019598000",
+ "name": "Bluey: The Videogame",
+ "version": "1.0.13",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v851968"
+   ],
+   "version_names": {
+    "v851968": "1.0.13"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "81fc90be309a123c424831bbdb50088ad533bf45"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.13) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
