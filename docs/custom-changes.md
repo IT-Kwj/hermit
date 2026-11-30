@@ -630,6 +630,55 @@ Cheats 菜单、窗口、按钮和提示已汉化；游戏中从“金手指 →
 约 59 GiB。`Downloads/Mac编译` 整个目录未删除或改写；nxnative 存档、
 运行金手指状态、shader contribution 和共享 shader list 均保留。
 
+#### 2026-11-28：重新构建惊奇并打入铃铃公园 DLC
+
+- 使用当前 `Downloads/Mac编译/JQ/game.nup` 重新构建；扫描内容为基础程序
+  `010015100B514000`、更新 `v327680`（1.2.1）和 DLC
+  `010015100B515001`，不需要 `prod.keys`
+- 构建命令同时传入 `JQ/logo.png` 和
+  `JQ/FF773E90972D544E.txt`；金手指文件 SHA-256 仍为
+  `51d6658159c3421b75c26b013ebee47f360c84c222fa9b748b7198891ebc1f61`
+- DLC 已解包并打入 App：
+  `Contents/PlugIns/AddOnContent.bundle/Contents/Resources/aoc/1.img`
+  为 5.0 GiB，`Contents/Resources/aoc` 是指向该 bundle 的符号链接
+- 37,301 个 Mac shader 全部成功；pipeline archive 3.1 GB；成品
+  `work/Super Mario Bros. Wonder.app` 约 16.5 GB，构建目录约 23 GB
+- App 内包含金手指文件、自定义 `AppIcon.icns`、中文蓝牙权限说明，严格
+  深度签名校验通过；默认语言仍为 `en-US`
+- 该 NUP 只有 Switch 1 程序，没有原生 Switch 2 Edition 程序
+  `040015100B514001`；因此这是“Switch 1《惊奇》1.2.1 + 铃铃公园 DLC”，
+  不是 0400 原生 NS2 Edition。当前未自动安装或启动，铃铃公园入口能否在
+  普通 Switch 程序中显示仍需实机确认
+
+#### 2026-11-28：惊奇 DLC 可见性兼容修正
+
+- 实机日志显示 DLC `aoc/1.img` 已在 App 内，但运行时没有出现
+  `aoc: reporting` 或 `MountAddOnContent`；原因是普通 Switch 1 程序中
+  `nn::pl::IsRunningOnOunce` 返回 false，而游戏只在 Switch 2 身份下统计追加内容
+- 已在 `tools/engine/patch.py` 增加 `wonder_dlc_ounce()`：仅针对
+  `010015100B514000`，让 `pl::IsRunningOnOunce` 返回 true；不改变
+  `dm_sdk_ounce()`、NVN 版本、shader 选择或存档布局
+- 增量重建完成：复用 37,301 个 shader，未重新编译；新 App 位于
+  `work/Super Mario Bros. Wonder DLC.app`，约 16.5 GB
+- 新 App 的 `Contents/Resources/aoc/1.img` 仍为 5.0 GiB，金手指和 logo
+  均保留，严格深层签名通过；`dmhost` 已确认包含新的兼容字符串
+- 旧 `work/Super Mario Bros. Wonder.app` 没有这个身份修正；关闭旧进程后
+  应测试新的 `DLC.app`，重点确认罗莎塔和铃铃公园入口
+- 实机运行 `DLC.app` 后日志已出现
+  `aoc: reporting 1 add-on contents {1}`，说明兼容开关和 DLC 发现均生效；
+  但日志没有 `fs MountAddOnContent`，游戏也没有显示罗莎塔或铃铃公园
+- 结论：这份 NUP 只有 Switch 1 程序，普通程序即使能发现追加内容也不会使用
+  Switch 2 Edition 的新角色和新模式。要真正显示罗莎塔和铃铃公园，必须使用包含
+  `040015100B514001` 程序及其 `romfs_programs/0.img` 的 Switch 2 Edition NUP
+  或等价的用户自有 dump；不能通过给 `010015100B514000` 强行挂载 DLC 数据来伪造
+- 按用户要求删除惊奇构建和两个工作 App：
+  `work/010015100B514000`（约 22 GB）、
+  `work/Super Mario Bros. Wonder.app`（约 17 GB）、
+  `work/Super Mario Bros. Wonder DLC.app`（约 17 GB）、两个 `.app.key`
+  和构建 seed。APFS 克隆共享数据后，实际可用空间从约 32 GiB 增至约 55 GiB
+- `Downloads/Mac编译/JQ` 约 8.3 GB、运行时存档/金手指目录约 13 MB、
+  共享 `engines/nxnative-893f48410349` 均保留；其他游戏未删除
+
 系统 Python 缺少读取 NUP 所需的 `zstd` 模块；终端中使用
 `.venv/bin/python ./hermit.py`，不要直接依赖系统 Python。
 
@@ -2478,4 +2527,394 @@ macOS App 分卷压缩包
   和其他游戏数据。
 - 磁盘可用空间从约 72 GiB 增至约 **143 GiB**。以后重新构建时，解包、shader
   和 pipeline 会重新生成，第一次重建会明显更慢。
+
+#### 2026-11-28：构建《集合啦！动物森友会》3.0.3 + DLC + 金手指
+
+- 使用 `Downloads/Mac编译/DS` 的基础版、3.0.3 更新和 `DLC/` 中 3 个 DLC，
+  不需要额外转换；使用本机 `prod.keys`，`nxnative 47578ded0dee`
+- 构建过程中加入 `DS/logo.png` 作为 App 图标，并加入
+  `FF1D1C05670DB602.txt` 金手指
+- DLC 已打入 App：`aoc/300.img`、`aoc/301.img`、`aoc/1000.img`；
+  其中 `1000.img` 约 594 MB
+- 金手指复制到 App 内，生成中文标题和作者说明副本
+  `Contents/Resources/cheats/animal-crossing-cheats-zh.txt`；只修改说明和
+  标题文字，金手指代码行与原文件保持一致
+- 9,766 个 Mac shader 全部编译成功；pipeline archive 约 721 MB；成品
+  `work/Animal Crossing - New Horizons.app` 约 12.6 GB
+- 构建缓存 `work/01006F8002326000` 约 15 GB；App 严格深度签名校验通过
+- 首次构建未自动安装或启动；后续已按本节修复 App 名称、默认语言和金手指
+  文件名
+
+##### 2026-11-28：中文 App 名称、默认简体中文与金手指加载修复
+
+- `games/animal-crossing-new-horizons/game.json` 新增 `app_name` 和 `language`：
+  - `app_name`: `集合啦！动物森友会`
+  - `language`: `zh-Hans`
+- `hermit.py` 的 `app_file()` 使用可选的 `app_name` 命名成品 App；
+  `engine_build()` 把它作为 nxnative 的 `--app-name` 传入。没有 `app_name` 的
+  其他游戏保持原有名称和构建行为
+- 金手指内容不变，只把传给 `--cheats` 的文件名改为当前 Build ID
+  `FF1D1C05670DB602.txt`。nxnative 只加载文件名以当前 Build ID 开头的
+  `.txt`；旧文件名 `animal-crossing-cheats-zh.txt` 会被正确忽略，但不能作为
+  App 的唯一金手指文件
+- 以后汉化金手指时可以翻译标题、说明和作者文字，但传给构建器的文件名必须
+  保持为 `<BID>.txt`，否则游戏能启动但金手指面板会显示没有可用金手指
+- 使用 3 个真实 DLC NSP 路径重新构建并安装：
+  `/Applications/集合啦！动物森友会.app`
+- 成品约 12.6 GB；`CFBundleName`、`CFBundleDisplayName` 和
+  `DMLanguage` 分别为 `集合啦！动物森友会`、`集合啦！动物森友会`、
+  `zh-Hans`。启动页和 2 键面板的“游戏语言”默认都是简体中文
+- App 内包含 `Resources/cheats/FF1D1C05670DB602.txt`（248 行）以及
+  `aoc/300.img`、`aoc/301.img`、`aoc/1000.img`；严格深度签名校验通过
+- 运行目录 `Application Support/nxnative/01006F8002326000/cheats/` 里的
+  文件名也同步改为 `FF1D1C05670DB602.txt`。旧的错误命名副本和旧的英文
+  App 已移到废纸篓，不删除存档、ROM、密钥或共享 shader/pipeline 缓存
+
+##### 2026-11-28：集合啦！动物森友会 3.0.3 分卷包
+
+- 从 `/Applications/集合啦！动物森友会.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷；`.img` 原样存储，
+  `-y` 保留 App 内的符号链接
+- 上传目录：
+  `Downloads/Mac编译/集合啦！动物森友会 3.0.3 upload`
+- 分卷基名 `集合啦！动物森友会 3.0.3 macOS`，文件为 `.z01` 至 `.z04`
+  加最后的 `.zip`，共 5 个压缩文件、约 12 GiB
+- 原始分卷用 `7zz t` 完整测试通过：109 个文件、40 个目录，
+  `Everything is Ok`；`aoc`、`romfs.img`、`msl`、`pso` 四个符号链接
+  均按 `lrwxr-xr-x` 保存，没有被展开复制
+- `<基名>.sha256` 记录 4 个分卷、最后 `.zip`、中文 `解压说明.txt` 和群图片，
+  逐项复核全部为 `OK`
+- `解压说明.txt` 严格由 `docs/templates/解压说明模板.txt` 生成，只替换标题、
+  分卷基名、分卷编号、SHA-256 文件名和 App 文件名；没有增删其他正文
+- 上传目录已放入
+  `加微信进群获取免费更新，请备注mac原生游戏.png`
+
+##### 2026-11-29：删除动森 App 与构建运行文件
+
+- 按用户要求只保留分包压缩、`Downloads/Mac编译` 和存档
+- 已删除 `/Applications/集合啦！动物森友会.app`（约 13 GB）和
+  `work/01006F8002326000` 构建缓存（约 4.6 GB），以及动森的金手指副本、
+  engine seed、App key、日志、偏好设置、shader/pipeline 运行文件和其他
+  Application Support 非存档文件
+- 保留
+  `Library/Application Support/nxnative/01006F8002326000/save` 和
+  `save.work`；保留 `Downloads/Mac编译/DS`（约 11 GB）及
+  `Downloads/Mac编译/集合啦！动物森友会 3.0.3 upload`（约 12 GB）
+- `work/title.txt`、`work/build.txt`、`work/app_switches.txt` 和
+  `work/stage_times.json` 是仓库自带的占位文件，已恢复为仓库原本内容，
+  不把本次清理误记成源码删除
+- 清理后可用空间约 68 GiB
+
+#### 2026-11-29：构建并安装《潜水员戴夫》1.0.6.1267
+
+- `games/dave-the-diver/game.json` 将 `name` 和 `app_name` 都设为
+  `潜水员戴夫`，并设置 `language: zh-Hans`；Finder、Dock、窗口标题和
+  Hermit 游戏列表均显示中文
+- 输入使用 `Downloads/Mac编译/QSYDF` 的基础 XCI、更新
+  `v-dave_the_diver_v3080192.nsp` 和 4 个外部 DLC。显式排除独立的
+  `The Art of DAVE THE DIVER [01005EC01E6A4800]` 更新包，不把它当成
+  戴夫游戏或 DLC
+- 基础 XCI 本身是合集卡带，内部还带有 Art 基础应用和若干追加包；构建器
+  最终生成 `aoc/1.img`、`2.img`、`3.img`、`4.img`、`6.img`。主程序仍为
+  `010097F018538000`
+- 使用 `QSYDF/logo.jpg`（1920x1080）生成 `AppIcon.icns`；启动页、2 键面板、
+  中文金手指窗口和通用设置项均保留汉化。默认游戏语言为简体中文
+- 金手指 `QSYDF/F74B633E480E4E16.txt` 按正确的 Build ID 命名并打入 App：
+  `Contents/Resources/cheats/F74B633E480E4E16.txt`，共 345 行
+- nxnative 固定提交 `faf91a9dfa16` 的 Git HTTPS 下载被服务器 HTTP/2 断开；
+  改为从 GitHub 的同一提交 codeload 归档恢复源码。内容来自固定 commit，
+  本地 Git HEAD 是恢复用的 `7d5f835118a9`，不是上游原始 commit hash；
+  引擎目录仍以 `nxnative-faf91a9dfa16` 命名供以后重建
+- 构建结果：22,072 个 Mac shader 全部成功；pipeline archive 约 448.9 MB；
+  App 约 7.6 GB；安装到 `/Applications/潜水员戴夫.app`，严格深度签名校验
+  通过
+- 安装后保留的构建工作目录约 4.7 GB；存档路径
+  `~/Library/Application Support/nxnative/010097F018538000/`
+
+##### 2026-11-29：潜水员戴夫 1.0.6.1267 分卷包
+
+- 从 `/Applications/潜水员戴夫.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/潜水员戴夫 1.0.6.1267 upload`
+- 分卷基名 `潜水员戴夫 1.0.6.1267 macOS`，文件为 `.z01`、`.z02`
+  加最后的 `.zip`，共 3 个压缩文件、约 7.2 GiB
+- `7zz t` 完整测试通过：104 个文件、39 个目录，`Everything is Ok`；
+  `aoc`、`romfs.img`、`msl`、`pso` 四个符号链接均按 `lrwxr-xr-x`
+  保存，没有被展开
+- `<基名>.sha256` 记录 2 个分卷、最后 `.zip`、中文 `解压说明.txt` 和群图片；
+  逐项复核全部为 `OK`
+- `解压说明.txt` 严格由 `docs/templates/解压说明模板.txt` 生成，只替换标题、
+  分卷基名、实际分卷范围、SHA-256 文件名和 App 文件名
+- 上传目录已放入
+  `加微信进群获取免费更新，请备注mac原生游戏.png`
+
+##### 2026-11-29：删除潜水员戴夫 App 与构建运行文件
+
+- 按用户要求只保留 `Downloads/Mac编译`、分卷压缩和存档
+- 已删除 `/Applications/潜水员戴夫.app`（约 7.6 GB）和
+  `work/010097F018538000` 构建缓存（约 4.7 GB），以及 engine seed、
+  金手指运行副本、shader/pipeline 运行文件、日志和偏好设置
+- 保留 `Library/Application Support/nxnative/010097F018538000/save` 和
+  `save.work`；两边各有 `GameSave_00_GD`、`GameSave_00_UO`、
+  `GameSave_00_PZ` 三个真实存档文件
+- 保留 `Downloads/Mac编译`（约 57 GB）和
+  `Downloads/Mac编译/潜水员戴夫 1.0.6.1267 upload`（约 7.2 GB）
+- `engines/nxnative-faf91a9dfa16` 是几十个游戏配置共用的源码，不是戴夫
+  专属缓存，因此保留
+- `QSYDF` 原始游戏文件此前已在废纸篓中，本次不动；不删除这些 ROM
+- `work/title.txt`、`work/build.txt`、`work/app_switches.txt` 和
+  `work/stage_times.json` 是仓库自带占位文件，已恢复为仓库原内容
+- 清理后当前可用空间约 93 GiB（写文档时实测）
+
+#### 2026-11-29：构建并安装《王国之泪》1.4.3 MacNativeGames 版
+
+- 输入：`Downloads/Mac编译/WGZL/xci本体/[0100F2C0115B6000][v0].xci`、
+  1.4.3 更新 `v720896` 和
+  `Downloads/Switch/Firmware.21.0.0/Firmware.21.0.0`
+- 使用 MacNativeGames `04e848efae50` 的默认高分方案；原生 4K 和 5K
+  均开启
+- 上游 MacNativeGames 提交不读取 `--cheats`，也没有旧本地分支的一键金手指
+  页；首次构建因此不含金手指。随后已按旧方案恢复独立的可开关金手指页，见下节
+- 构建结果：
+  - 28,108 个启动 shader 变体准备完成，29,152 个条目预编译
+  - 31,447 条 `applegpu_g15s` pipeline 成功，0 失败
+  - App 约 20 GB，版本 `1.4.3`
+  - 严格深度签名通过，已安装到
+    `/Applications/The Legend of Zelda - Tears of the Kingdom.app`
+- MacNativeGames 默认使用游戏自带图标；构建后已按用户要求把
+  `WGZL/logo.jpeg` 转成完整 iconset、替换 `AppIcon.icns` 并重新签名。
+  当前 Dock 图标是中文“塞尔达传说 王国之泪”图片
+- 网络备用处理：
+  - MacNativeGames、libvpx、SPIRV-Cross、hactool 的固定提交通过
+    GitHub codeload 归档取得，因为 Git HTTPS 通道会断开
+  - `build_app.py` 的 `git_fetch()` 增加了 `.mng-source-commit` 标记，
+    允许使用同 commit 的归档快照继续构建
+  - MacNativeGames 本地 Git HEAD 为恢复快照 `c8407c2`，源码内容来自
+    固定提交 `04e848efae50`
+- 工作目录 `work/0100F2C0115B6000` 约 42 GB，保留用于以后增量重建
+
+##### 2026-11-29：恢复王国之泪 1.4.3 一键金手指页
+
+- 修改前恢复点：
+  `work/restorepoints/totk-cheats2-20261129-183527`
+- 将 `WGZL/277178B7DBA1B6D4.txt` 编译成运行时内嵌定义，新增
+  `cheats_v143.c/.h` 和 `cheats_v143_data.h`
+- 设置面板恢复“金手指”Tab，并在页面底部提供“全部关闭”
+- 只启用完整支持 `040A0000` / `080A0000` 且能在“一键还原”表中找到原指令
+  的组；指针链、按键条件不完整的组不显示，目前识别出 **50 个可切换项**
+- 支持运行中即时开关。主程序自身代码页保持 RX；切换通过
+  `mach_vm_remap` 建立同物理页的可写别名，写入后刷新指令缓存
+- 同一指令上的倍率或互斥选项会自动关闭另一项，例如伤害 2/4/10/30 倍、
+  移动 2/3/10 倍、行走/奔跑和时间停止/恢复
+- “拾取 ×100”使用主程序 padding `+304` 的跳板：
+  `mov w7,#100; madd w3,w3,w7,w6`，关闭时恢复原 `add w3,w6,w3`。
+  状态文件旧的 `items=2` 继续表示拾取 ×100
+- 状态保存在
+  `Library/Application Support/MacNativeGames/TOTK/totk-cheats-v143.txt`；
+  现有 `jump=1`、`items=2` 会启动时自动恢复
+- 功能测试：
+  - 本地 1.4.3 主程序映像上验证无限精力开启/关闭
+  - 验证拾取 ×100 跳板写入、关闭还原
+  - 验证伤害倍率互斥与“全部关闭”
+  - 旧状态 `jump=1`、`items=2` 正确载入
+- App 已增量重建并安装到
+  `/Applications/The Legend of Zelda - Tears of the Kingdom.app`；构建约
+  3 分钟，28,108 个 shader 和 31,447 条 pipeline 全部复用
+- 为防以后更新再次丢代码，新增：
+  - `tools/engine/totk-cheats/runtime.patch`
+  - `tools/engine/totk-cheats/cheats_v143.c/.h`、
+    `cheats_v143_data.h`
+  - `tools/engine/totk_cheats.py`
+- `hermit.py` 的 MacNativeGames 构建分支会在构建王国之泪前自动重放该补丁；
+  补丁已在干净 worktree 上完成 apply + 严格编译测试
+- 需要手工移除时：
+  `python3 tools/engine/totk_cheats.py <MacNativeGames 目录> --revert`
+
+##### 2026-11-29：金手指开关恢复默认与键盘设置页布局修复
+
+- 用户实机截图确认，自定义的 `S2MContrastSwitch` 没有改变金手指页关闭开关的外观。
+  `NSSwitch` 在这里使用系统内部绘制，覆盖 `drawRect` 不足以替换胶囊轨道。按要求不再
+  尝试修改颜色，删除 `contrastSwitch`、`S2MContrastSwitch` 和对应行设置，所有开关
+  恢复为最初的系统 `NSSwitch`
+- 键盘设置页偏移有两个独立原因：
+  - 图示内容右边缘比页面可用宽度多约 22 pt，鼠标说明被裁掉后看起来像整页向左偏
+  - 图示页固定使用 960×530 pt；窗口较小时只能退回列表，无法完整显示图示
+- 最终布局处理：
+  - 键盘与鼠标之间的间距由 40 pt 缩到 18 pt，使整个图示宽度正好落在 932 pt 的可用区
+    内，并水平居中
+  - 键盘图使用统一缩放变换，窗口变小时按可用宽高缩小；点击和右键菜单的位置使用同一
+    变换反算，缩放后仍能点中正确按键
+  - 图示页最小支持 760×460 pt；面板尺寸不超过当前窗口，键盘页切换时强制重新居中，
+    不再沿用其他页面保存的拖动位置
+  - 只有窗口小于最小尺寸时才退回可滚动的列表
+- 设置面板探针
+  `python3 -m unittest tests.test_settings_panel.SettingsPanel.test_current_modes_and_refresh`
+  通过；覆盖基础版、1.2.1、1.4.3、BotW 1.6.0、BotW 1.9.0，以及普通、紧凑 HUD、
+  MetalFX 开关、窗口缩放和键盘/手柄图示等组合
+- 可复用的正常版修改已重新生成到
+  `tools/engine/totk-cheats/runtime.patch`，SHA-256：
+  `cf8aa2091cc30b7bece6fa1316df13f83b51df9cb4a1360216eef67331dd08c6`
+- 按之前特殊版规则重新构建并安装：
+  - 移除“着色器贡献”“性能排行榜”“截图分享”三个 Tab
+  - 移除“访问主页”按钮
+  - 关闭启动时的着色器共享询问
+  - 关闭后台着色器贡献、排行榜上传和截图分享上传
+  - 保留本地截图、金手指页、原生 4K/5K
+- 特殊版修改前恢复点：
+  `work/restorepoints/totk-special-cheats-20261129-210047`
+- 可复用特殊版补丁：
+  - `tools/engine/totk-cheats/special-private-ui.patch`
+  - SHA-256：
+    `4e2b7b66cd6f4f5a9534dfa2299eca933deaecb5d14e2c3434a2befaa0fa27f1`
+- 特殊版构建约 3 分钟；28,108 个启动 shader 复用，31,447 条 pipeline
+  编译成功、0 失败，严格深度签名通过，中文 logo 保留
+- 已安装特殊版到
+  `/Applications/The Legend of Zelda - Tears of the Kingdom.app`
+- App 约 20 GB，构建工作目录约 43 GB；本次没有动存档
+- 安装后临时特殊版源码已反向还原；普通金手指、默认开关、键盘图示缩放和居中修改仍在
+  `runtime.patch` 中，后续普通构建会自动恢复正常 Tab
+- 本次未自动启动游戏
+
+#### 2026-11-30：删除《宝可梦传说 Z-A》App 与构建缓存
+
+- 按用户要求删除已安装的
+  `/Applications/宝可梦传说 Z-A.app`（约 14 GB）
+- 删除 nxnative 构建工作目录 `work/0100F43008C44000`（约 16 GB）和
+  `work/0100F43008C44000-engine-seed.tsv`
+- 同时删除该游戏的运行时构建缓存、金手指运行副本、贡献列表、临时目录和日志：
+  - `Library/Application Support/nxnative/0100F43008C44000/pso_archive`
+  - 同目录下的 `pso_user.tsv`、`shader-list-contribution.txt`、`cheats/`、`temp/`
+  - `Library/Logs/nxnative/0100F43008C44000.log` 和 `.prev.log`
+- 保留存档：
+  - `Library/Application Support/nxnative/0100F43008C44000/save`
+  - `Library/Application Support/nxnative/0100F43008C44000/save.work`
+- `engines/nxnative-7493ce8c8fcf` 是多个游戏共用的引擎源码，不按单个游戏删除
+- 清理后磁盘可用空间约 97 GiB
+- 本次没有安装或启动游戏
+
+##### 2026-11-30：塞尔达传说：王国之泪 1.4.3 特殊版分卷包
+
+- 从 `/Applications/The Legend of Zelda - Tears of the Kingdom.app`
+  （约 20 GB）使用 `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/WGZL/The Legend of Zelda - Tears of the Kingdom 1.4.3 Special macOS upload`
+- 分卷基名 `The Legend of Zelda - Tears of the Kingdom 1.4.3 Special macOS`，
+  `.z01` 至 `.z05` 加最后 `.zip`，共 6 个数据文件；上传目录约 17 GiB
+- `7zz t` 完整测试通过：84 个目录、118,621 个文件，解压后
+  20,841,877,827 字节、压缩后 18,137,682,966 字节，`Everything is Ok`
+- `zipinfo` 确认 4 个 App 内部符号链接均按 `lrwxr-xr-x` 保存：
+  `shader-seed`、`pipelines`、`shader-libs` 和 `romfs.bin`
+- 已按固定模板生成中文 `解压说明.txt`，并放入
+  `加微信进群获取免费更新，请备注mac原生游戏.png`
+- `<基名>.sha256` 覆盖 5 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+
+###### 2026-11-30：删除王国之泪 App 与构建缓存
+
+- 按用户要求只删除：
+  - `/Applications/The Legend of Zelda - Tears of the Kingdom.app`（约 20 GB）
+  - `work/0100F2C0115B6000`（约 43 GB）
+  - `work/0100F2C0115B6000-engine-seed.tsv`
+- 其他内容保持不动：
+  - `Library/Application Support/MacNativeGames/TOTK` 的存档、设置和金手指状态
+  - `Downloads/Mac编译/WGZL` 的原始游戏、更新和分包压缩
+  - 共用引擎源码、源码修改、恢复点和其他游戏
+- 清理后磁盘可用空间约 80 GiB
+- 本次没有安装或启动游戏
+
+#### 2026-11-29：构建并安装《宝可梦传说 Z-A》2.0.2
+
+- 输入：
+  `Downloads/Mac编译/ZA/Pokemon Legends Z-A Switch 2 Edition [0100F43008C44000].nup`
+  （9.4 GB），内含 2.0.2 更新 `v393216` 和 DLC
+  `0100F43008C45001`，不需要密钥
+- 系统 Python 缺少 NUP 的 zstd 模块，本次使用 `.venv/bin/python hermit.py`
+  构建
+- `games/pokemon-legends-z-a/game.json`：
+  - `name` 和 `app_name`：`宝可梦传说 Z-A`
+  - `language`：`zh-Hans`
+- 使用 `ZA/logo.png`（2412×2412）作为 App 图标
+- 启动页和 2 键设置页使用 Hermit 的中文界面；检查设置项、语言、控制、
+  性能和选项后没有遗留英文界面文字，只保留 `MetalFX`、`Switch 2`、
+  `macOS` 等产品名
+- 金手指 `B1F12FD919EAE86A.txt` 翻译为中文标题副本
+  `work/B1F12FD919EAE86A.txt`：
+  - 共 60 组
+  - 翻译 55 个标题、分段和致谢行
+  - 225 行代码逐条比对完全一致
+  - 修正“翻译”误写、“分都”等原文错误
+  - 以正确 Build ID `B1F12FD919EAE86A.txt` 打入 App
+- 构建结果：
+  - 28,603 个 Mac shader 全部成功
+  - pipeline archive 约 2.4 GB
+  - App 约 13.6 GB
+  - 严格深度签名校验通过
+  - 已安装到 `/Applications/宝可梦传说 Z-A.app`
+- `hermit.py install` 清理后保留重构缓存
+  `work/0100F43008C44000` 约 16 GB，便于以后增量重建
+- 本次未自动启动游戏
+
+##### 2026-11-29：宝可梦传说 Z-A 2.0.2 分卷包
+
+- 从 `/Applications/宝可梦传说 Z-A.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/宝可梦传说 Z-A 2.0.2 macOS upload`
+- 文件为 `.z01` 至 `.z04` 加最后 `.zip`，共 5 个压缩文件、约 12 GiB
+- 原始分卷 `7zz t` 完整测试通过：64 个文件、28 个目录，
+  `Everything is Ok`
+- `aoc`、`romfs.img`、`msl`、`pso` 四个符号链接均按
+  `lrwxr-xr-x` 保存
+- `<基名>.sha256` 记录 4 个分卷、最后 `.zip`、中文 `解压说明.txt` 和群图片；
+  逐项复核全部为 `OK`
+- `解压说明.txt` 严格由 `docs/templates/解压说明模板.txt` 生成，只替换标题、
+  分卷基名、SHA-256 文件名和 App 文件名
+- 上传目录已放入
+  `加微信进群获取免费更新，请备注mac原生游戏.png`
+
+#### 2026-11-28：完整构建耀西与不可思议的图鉴
+
+- 输入使用 `Downloads/Mac编译/YX` 的 NUP（基础游戏 + v131072 / 1.0.2），
+  无密钥；选择 nxnative `fa07c09f1624`，图标为 `YX/yx.png`
+- `./hermit.py` 的 shebang 会使用系统 Python，缺少 NUP 所需的
+  `backports.zstd`；本次改用 `.venv/bin/python hermit.py`，该依赖本来已安装在
+  虚拟环境中
+- 构建前 Hermit 将 1,925 条共享/本地预热记录并入 profile；完整构建结果：
+  - 133,154 个 Mac shader 全部成功，0 个缓存命中，编译约 1 小时 25 分钟
+  - shader 镜像 `b-9c706978efd8.img` 约 43 GB，索引 364,694 个文件
+  - pipeline archive 约 2.8 GB；726 条 render pipeline 预热成功、0 失败
+  - App 约 65.3 GB；工作目录约 82 GB
+- 第一次打包失败，因为 `pack_app.py` 强制从已完成镜像再写一份约 42.9 GB 的
+  App shader 镜像，而当时只剩 15 GB。构建产物本身完整，无需重编 shader
+- 在 `pack_app.py` 中把完整 chain image 优先用 `cp -c` APFS 克隆进 App；
+  只有无法克隆时才回退到过滤复制。该修复已固化到
+  `tools/engine/patch.py` 的 `clone_chain_shader_image()`
+- 成品位于 `work/Yoshi and the Mysterious Book.app`，未安装。核验结果：
+  - `Info.plist` 中 `DMCommit=fa07c09f1624+dirty`
+  - 中文启动页和中文 2 键设置存在
+  - 自定义 `AppIcon.icns` 存在
+  - 未写 `DMPrewarmUploadURL`，不会自动请求 Google 上传
+  - `romfs.img`、`msl`、`pso` 三个符号链接存在
+  - 严格深度签名校验通过
+- 当前构建目录和应用同时存在，但通过 APFS 共享 shader 镜像；磁盘可用约
+  15 GiB。测试完成前不要删除工作目录或 App，否则会失去可复用的完整 shader
+  缓存
+- 用户确认不再游玩或重编耀西后，删除
+  `work/0400245021D2C000`（显示约 82 GiB）及其
+  `0400245021D2C000-engine-seed.tsv`。由于 App 与缓存大量共享 APFS
+  数据，实际释放约 17 GiB，磁盘可用空间从约 12 GiB 增至约 29 GiB
+- 耀西 App 保留在 `work/Yoshi and the Mysterious Book.app`，删除缓存后再次
+  通过严格深度签名校验；`Downloads/Mac编译/YX`、其他游戏缓存和存档均保留
+- 删除过程中发现耀西 NUP 进入了废纸篓，已原样移回
+  `Downloads/Mac编译/YX`：文件大小仍为 40,997,394,289 字节
+- 耀西完整 App 已使用 `zip -y -r -s 3g` 分包，上传目录：
+  `/Users/amid031799/Downloads/Mac编译/Yoshi and the Mysterious Book 1.0.2 upload`
+- 分卷基名为 `Yoshi and the Mysterious Book 1.0.2 macOS`，`.z01` 至
+  `.z11` 加最后 `.zip`，共 12 个数据文件；压缩后上传目录约 34 GiB
+- 上传目录已放入指定微信图片，并按固定模板生成中文 `解压说明.txt`
+- 12 个分卷的 `.sha256` 逐项校验全部为 `OK`；`7zz t` 完整读取通过
+- App 内 `romfs.img`、`msl`、`pso` 三个符号链接在分卷清单中均保持为
+  `lrwxr-xr-x`
+- 分包后磁盘可用空间约 33 GiB；耀西 App、原始 NUP、存档和其他游戏均未删除
 

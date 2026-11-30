@@ -1,0 +1,252 @@
+diff --git a/build_app.py b/build_app.py
+index acd2f30..ae64ee8 100644
+--- a/build_app.py
++++ b/build_app.py
+@@ -393,6 +393,9 @@ def codec_libraries(target='macos'):
+ 
+ # ---- work folder ----
+ def git_fetch(url, commit, dst, log):
++    marker = dst / '.mng-source-commit'
++    if marker.is_file() and marker.read_text().strip() == commit:
++        return   # (switch2mac) a fixed-commit codeload snapshot when GitHub's Git transport is unavailable
+     if (dst / '.git').is_dir() and subprocess.run(['git', '-C', dst, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() == commit:
+         return
+     if dst.is_symlink():
+diff --git a/games/totk/Makefile b/games/totk/Makefile
+index 653b816..405b62e 100644
+--- a/games/totk/Makefile
++++ b/games/totk/Makefile
+@@ -428,7 +428,7 @@ runtime-v121: binary-v121 game-data-v121
+ .PHONY: runtime-v143 binary-v143
+ build/totk-native-v143: export MACOSX_DEPLOYMENT_TARGET := 26.0
+ build/totk-native-v143: $(wildcard runtime/*.[ch] runtime/*.m runtime/*.S) $(filter-out build/gfx/zeldaVR/gfx/totk_vr.m.o,$(GFX_OBJECTS)) build/gfx-v143/zeldaVR/gfx/totk_vr.m.o Makefile runtime/game_info.plist app/launcher.m runtime/cloud_save.m
+-	xcrun clang -std=c11 $(NATIVE_OPT) $(GAME_INFO) -g -Wall -Wextra -Werror -Wno-deprecated-declarations -Ithird_party/d2r_gfx/gfx/nvn/include -DTOTK_GAME_V143=1 -Ibuild -I$(OPUS_PREFIX)/include/opus -I$(VPX_PREFIX)/include runtime/loader.c runtime/game_data.c runtime/game_patches_v143.c runtime/world_survey.c runtime/game_slot.c runtime/services.c runtime/romfs.c runtime/threads.c runtime/gate.S runtime/hle_stack.S runtime/hle_stack.c runtime/thread_enter.S runtime/gfx_bridge.c runtime/frontend.m runtime/account.c runtime/input.c runtime/hid_feedback.c runtime/motion_fusion.c runtime/autoload.c runtime/gamepad.m runtime/input_prompts.m runtime/gamepad_feedback.m runtime/gfx_probe.c runtime/vpool_probe.m runtime/gpu_path_probe.m runtime/memory_probe.c runtime/shared_font.c runtime/ipc.c runtime/audio_renderer.c runtime/audio_mixer.c runtime/audio_reverb.c runtime/audio_effects.c runtime/fs_host.c runtime/opus_codec.c runtime/movie_host.c runtime/time_host.c runtime/applet_host.c runtime/swkbd_host.c app/launcher.m runtime/cloud_save.m $(filter-out build/gfx/zeldaVR/gfx/totk_vr.m.o,$(GFX_OBJECTS)) build/gfx-v143/zeldaVR/gfx/totk_vr.m.o $(OPUS_PREFIX)/lib/libopus.a $(VPX_PREFIX)/lib/libvpx.a -framework Metal -framework MetalFX -framework Foundation -framework QuartzCore -framework ImageIO -framework CoreGraphics -framework CoreText -framework UniformTypeIdentifiers -fobjc-arc -framework Cocoa -framework CoreVideo -framework CoreFoundation -framework AudioToolbox -framework GameController -framework CoreHaptics -framework IOKit -framework IOSurface -o "$@"
++	xcrun clang -std=c11 $(NATIVE_OPT) $(GAME_INFO) -g -Wall -Wextra -Werror -Wno-deprecated-declarations -Ithird_party/d2r_gfx/gfx/nvn/include -DTOTK_GAME_V143=1 -Ibuild -I$(OPUS_PREFIX)/include/opus -I$(VPX_PREFIX)/include runtime/loader.c runtime/game_data.c runtime/game_patches_v143.c runtime/cheats_v143.c runtime/world_survey.c runtime/game_slot.c runtime/services.c runtime/romfs.c runtime/threads.c runtime/gate.S runtime/hle_stack.S runtime/hle_stack.c runtime/thread_enter.S runtime/gfx_bridge.c runtime/frontend.m runtime/account.c runtime/input.c runtime/hid_feedback.c runtime/motion_fusion.c runtime/autoload.c runtime/gamepad.m runtime/input_prompts.m runtime/gamepad_feedback.m runtime/gfx_probe.c runtime/vpool_probe.m runtime/gpu_path_probe.m runtime/memory_probe.c runtime/shared_font.c runtime/ipc.c runtime/audio_renderer.c runtime/audio_mixer.c runtime/audio_reverb.c runtime/audio_effects.c runtime/fs_host.c runtime/opus_codec.c runtime/movie_host.c runtime/time_host.c runtime/applet_host.c runtime/swkbd_host.c app/launcher.m runtime/cloud_save.m $(filter-out build/gfx/zeldaVR/gfx/totk_vr.m.o,$(GFX_OBJECTS)) build/gfx-v143/zeldaVR/gfx/totk_vr.m.o $(OPUS_PREFIX)/lib/libopus.a $(VPX_PREFIX)/lib/libvpx.a -framework Metal -framework MetalFX -framework Foundation -framework QuartzCore -framework ImageIO -framework CoreGraphics -framework CoreText -framework UniformTypeIdentifiers -fobjc-arc -framework Cocoa -framework CoreVideo -framework CoreFoundation -framework AudioToolbox -framework GameController -framework CoreHaptics -framework IOKit -framework IOSurface -o "$@"
+ binary-v143: build/totk-native-v143 build/pso_manifest.tsv build/pso_title.tsv
+ runtime-v143: binary-v143 game-data-v143
+ 
+diff --git a/games/totk/runtime/game_patches_v143.c b/games/totk/runtime/game_patches_v143.c
+index 23ac8fa..0675abb 100644
+--- a/games/totk/runtime/game_patches_v143.c
++++ b/games/totk/runtime/game_patches_v143.c
+@@ -16,6 +16,7 @@
+ #include <TargetConditionals.h>
+ #include "text_padding_v143.h"   /* who owns which bytes after the code */
+ #include "prompt_cache_v143.h"
++#include "cheats_v143.h"
+ #include "../third_party/d2r_gfx/gfx/nvn/mfx_target.h"   /* mfx_target_pack: the fixed MetalFX output size */
+ _Static_assert(PAD_V143_ASPECT_LEN == 4 * ASPECT_STUB && PAD_V143_VERT_LEN == 2 * ASPECT_VSTUB, "1.4.3 padding: aspect stub sizes");
+ #if !TARGET_OS_IPHONE
+@@ -1490,6 +1491,7 @@ void runtime_game_patches(Module *m) {
+     prompt_cache_install(m);
+     runtime_survey_init(m);
+     if (strcmp(m->name, "main")) runtime_fail("1.4.3 game patches expect main");
++    totk_cheats_init(m);
+     patch_realtime(m);
+     patch_output_res(m);
+     patch_render_res(m);
+@@ -1524,6 +1526,7 @@ void runtime_game_patches(Module *m) {
+     const char *enabled = getenv("TOTK_FPS60");
+     if (enabled && !strcmp(enabled, "0")) {
+         fprintf(stderr, "[totk] 1.4.3 shipping frame controller (TOTK_FPS60=0)\n");
++        totk_cheats_start();
+         return;
+     }
+     for (unsigned i = 0; i < sizeof fps60 / sizeof *fps60; i++) {
+@@ -1544,6 +1547,7 @@ void runtime_game_patches(Module *m) {
+         memcpy(m->base + fps60[i].off, &fps60[i].replacement, 4);
+  #endif
+     fprintf(stderr, "[totk] 1.4.3 60 FPS: seven verified controller instructions; original game frame-time calculation\n");
++    totk_cheats_start();
+ }
+ 
+ /* New display configuration object: +0x10 is display 0's canvas size, +0x508
+diff --git a/games/totk/runtime/settings_game.h b/games/totk/runtime/settings_game.h
+index 3ccb940..6ab8640 100644
+--- a/games/totk/runtime/settings_game.h
++++ b/games/totk/runtime/settings_game.h
+@@ -109,6 +109,10 @@
+ #define SETTINGS_HAS_BOARD 1
+ #define SETTINGS_HAS_SHOTS 1
+ #define SETTINGS_HAS_VR 1
++#if defined(TOTK_GAME_V143)
++#define SETTINGS_HAS_CHEATS 1
++#include "cheats_v143.h"
++#endif
+ #if defined(TOTK_GAME_V143) || defined(GAME_BOTW190)
+ #define SETTINGS_HAS_AA_ROWS 1   /* the effects page's quality row follows the method (settings_aa_rebuild, part 2) */
+ #endif
+@@ -919,7 +923,27 @@ static NSArray<TOTKSettingRow *> *settings_rows(void) {
+  [rows addObject:settings_ssao_row()];
+  [rows addObject:settings_aniso_row()];
+  [rows addObjectsFromArray:settings_effect_rows()];
+- for(NSUInteger i=0;i<rows.count;i++)rows[i].page=i<display?SETTINGS_PAGE_DISPLAY:i<input?SETTINGS_PAGE_INPUT:i<users?SETTINGS_PAGE_USERS:SETTINGS_PAGE_EFFECTS;
++ NSUInteger effects=rows.count;
++#if SETTINGS_HAS_CHEATS
++ /* 1.4.3's live switches. Every entry is checked against main before it is shown.
++    Two entries that touch the same instruction are mutually exclusive. */
++ for(int i=0;i<totk_cheats_count();i++){
++  int index=i;
++  TOTKSettingRow *r=settings_row(@(totk_cheats_name(index)),nil,nil,
++   ^int{return totk_cheats_on(index);},
++   ^(int v){totk_cheats_set(index,v);dispatch_async(dispatch_get_main_queue(),^{settings_rebuild();});});
++  [rows addObject:r];
++ }
++#endif
++#if SETTINGS_HAS_CHEATS
++ NSUInteger cheats=rows.count;
++#endif
++ for(NSUInteger i=0;i<rows.count;i++)rows[i].page=i<display?SETTINGS_PAGE_DISPLAY:i<input?SETTINGS_PAGE_INPUT:i<users?SETTINGS_PAGE_USERS:
++  i<effects?SETTINGS_PAGE_EFFECTS:
++#if SETTINGS_HAS_CHEATS
++  i<cheats?SETTINGS_PAGE_CHEATS:
++#endif
++  SETTINGS_PAGE_EFFECTS;
+  if(vr_enabled()){   /* zeldaVR, its own page: the game's render resolution again (the display page's setting), camera, VR settings */
+   NSUInteger vr=rows.count;
+   if(res.count>=2)[rows addObject:settings_row(settings_text("游戏渲染分辨率","Game render resolution"),res,resModes,
+diff --git a/games/totk/runtime/text_padding_v143.h b/games/totk/runtime/text_padding_v143.h
+index 9ba9c8a..105af87 100644
+--- a/games/totk/runtime/text_padding_v143.h
++++ b/games/totk/runtime/text_padding_v143.h
+@@ -15,6 +15,7 @@ enum {
+     PAD_V143_PROMPT = 288,       PAD_V143_PROMPT_LEN = 16,         /* button prompt cache (prompt_cache_install) */
+     PAD_V143_VERT = 320,         PAD_V143_VERT_LEN = 2 * 304,      /* Vert+: 2 cameras x ASPECT_VSTUB (VR head look) */
+     PAD_V143_FADE = 928,         PAD_V143_FADE_LEN = 80,           /* LOD fade increment (patch_fade_increment) */
++    PAD_V143_CHEAT = 304,        PAD_V143_CHEAT_LEN = 12,          /* pickup x100: mov; madd; return branch */
+     PAD_V143_SIZE = 1024,                                          /* main+0x2bb9c00 to main+0x2bba000 */
+ };
+ 
+@@ -26,4 +27,6 @@ _Static_assert(PAD_V143_BOUNCE + PAD_V143_BOUNCE_LEN <= PAD_V143_PROMPT, "1.4.3
+ _Static_assert(PAD_V143_PROMPT + PAD_V143_PROMPT_LEN <= PAD_V143_VERT, "1.4.3 padding: prompt cache overlaps");
+ _Static_assert(PAD_V143_VERT + PAD_V143_VERT_LEN <= PAD_V143_FADE, "1.4.3 padding: Vert+ overlaps");
+ _Static_assert(PAD_V143_FADE + PAD_V143_FADE_LEN <= PAD_V143_SIZE, "1.4.3 padding: fade runs past the padding");
++_Static_assert(PAD_V143_PROMPT + PAD_V143_PROMPT_LEN <= PAD_V143_CHEAT, "1.4.3 padding: cheat veneer overlaps the prompt cache");
++_Static_assert(PAD_V143_CHEAT + PAD_V143_CHEAT_LEN <= PAD_V143_VERT, "1.4.3 padding: cheat veneer overlaps Vert+");
+ _Static_assert(PAD_V143_PROMPT % 8 == 0, "1.4.3 padding: the prompt veneer's address literal must be 8-byte aligned");
+diff --git a/shared/runtime/settings_panel.h b/shared/runtime/settings_panel.h
+index 2729e41..4a823d0 100644
+--- a/shared/runtime/settings_panel.h
++++ b/shared/runtime/settings_panel.h
+@@ -69,7 +69,7 @@ static inline int settings_read_number(const char *name, double lo, double hi, d
+ /* The pages, in tab order. A page added here is counted in perPage (the panel height), given its tab, and its rows a
+    SETTINGS_PAGE_* in the game's settings_rows. VR (zeldaVR) is last and only there while VR is on (settings_pages); a page
+    the game does not have (its SETTINGS_HAS_*) has no tab (settings_page_present). */
+-enum { SETTINGS_PAGE_DISPLAY, SETTINGS_PAGE_INPUT, SETTINGS_PAGE_USERS, SETTINGS_PAGE_EFFECTS, SETTINGS_PAGE_BINDINGS, SETTINGS_PAGE_CONTRIB, SETTINGS_PAGE_BOARD, SETTINGS_PAGE_SHOTS, SETTINGS_PAGE_OCARINA, SETTINGS_PAGE_VR, SETTINGS_PAGES };
++enum { SETTINGS_PAGE_DISPLAY, SETTINGS_PAGE_INPUT, SETTINGS_PAGE_USERS, SETTINGS_PAGE_EFFECTS, SETTINGS_PAGE_CHEATS, SETTINGS_PAGE_BINDINGS, SETTINGS_PAGE_CONTRIB, SETTINGS_PAGE_BOARD, SETTINGS_PAGE_SHOTS, SETTINGS_PAGE_OCARINA, SETTINGS_PAGE_VR, SETTINGS_PAGES };
+ static void settings_refresh_all(void);
+ static void settings_rebuild(void);
+ static void settings_pointer_used(void);
+@@ -216,6 +216,9 @@ enum { SETTINGS_BIND_PANEL = 100 };
+ #ifndef SETTINGS_HAS_EFFECTS
+ #define SETTINGS_HAS_EFFECTS 0
+ #endif
++#ifndef SETTINGS_HAS_CHEATS
++#define SETTINGS_HAS_CHEATS 0
++#endif
+ #ifndef SETTINGS_HAS_BOARD
+ #define SETTINGS_HAS_BOARD 0
+ #endif
+@@ -258,6 +261,7 @@ static BOOL settings_page_present(NSInteger page) {
+  switch(page){
+   case SETTINGS_PAGE_USERS:return SETTINGS_HAS_USERS;
+   case SETTINGS_PAGE_EFFECTS:return SETTINGS_HAS_EFFECTS;
++  case SETTINGS_PAGE_CHEATS:return SETTINGS_HAS_CHEATS;
+   case SETTINGS_PAGE_BOARD:return SETTINGS_HAS_BOARD;
+   case SETTINGS_PAGE_SHOTS:return SETTINGS_HAS_SHOTS;
+   case SETTINGS_PAGE_CONTRIB:return SETTINGS_HAS_CONTRIB;
+@@ -484,6 +488,7 @@ enum { SETTINGS_TABS_MAX = 16 };
+ @property(strong) NSArray<NSButton *> *userButtons;   /* the user page: add a user */
+ @property(strong) NSArray<NSButton *> *resetButtons;   /* the key bindings page: keyboard and mouse, controller */
+ @property(strong) NSArray<NSButton *> *effectsButtons; /* the effects page: reset to defaults */
++@property(strong) NSArray<NSButton *> *cheatButtons;   /* the cheats page: turn every cheat off */
+ @property(strong) NSMutableArray<TOTKBindingButton *> *bindingButtons;
+ @property(strong) NSMutableArray<NSView *> *bindingTargets;   /* rows with controller buttons, then the reset buttons */
+ @property(strong) NSTextField *padHeader;
+@@ -573,10 +578,10 @@ static NSInteger g_settings_bindings_device;
+ /* A controller moved through the panel since it opened: only then is its row highlighted (PR #1210: nothing looks
+    selected before the player picks it); a mouse click hides the highlight again. */
+ static BOOL g_settings_controller_active;
+-enum { SETTINGS_WIDE_W = 960, SETTINGS_WIDE_H = 530 };
++enum { SETTINGS_WIDE_W = 960, SETTINGS_WIDE_H = 530, SETTINGS_WIDE_MIN_W = 760, SETTINGS_WIDE_MIN_H = 460 };
+ static BOOL settings_drawings_fit(void) {
+  NSSize room=window?window.contentView.bounds.size:NSMakeSize(CGFLOAT_MAX,CGFLOAT_MAX);
+- return room.width>=SETTINGS_WIDE_W+8&&room.height>=SETTINGS_WIDE_H+8;
++ return room.width>=SETTINGS_WIDE_MIN_W+8&&room.height>=SETTINGS_WIDE_MIN_H+8;
+ }
+ static BOOL settings_drawings_for(NSInteger page) { return page==SETTINGS_PAGE_BINDINGS&&!g_settings_bindings_list&&settings_drawings_fit(); }
+ static NSString *settings_version_text(void) {
+@@ -606,7 +611,7 @@ enum { SETTINGS_W = 740, SETTINGS_NARROW_W = 600, SETTINGS_ROW_H = 34, SETTINGS_
+  CGFloat roomW=window?window.contentView.bounds.size.width-8:CGFLOAT_MAX;   /* a narrower window: a narrower panel, kept inside */
+  CGFloat body=n*(rowH+gap)-gap,h=SETTINGS_TOP+body+SETTINGS_BOTTOM,W=fmax(SETTINGS_NARROW_W,fmin(SETTINGS_W,roomW));
+  if(!drawings&&h>room){h=room;body=fmax(0,h-SETTINGS_TOP-SETTINGS_BOTTOM);}   /* more controls: scroll rather than grow past the window */
+- if(drawings){W=SETTINGS_WIDE_W;h=fmax(h,SETTINGS_WIDE_H);body=h-SETTINGS_TOP-SETTINGS_BOTTOM;}
++ if(drawings){W=fmin(SETTINGS_WIDE_W,roomW);h=fmin(fmax(h,SETTINGS_WIDE_H),room);body=h-SETTINGS_TOP-SETTINGS_BOTTOM;}
+  if(!(self=[super initWithFrame:NSMakeRect(0,0,W,h)]))return nil;
+ #if SETTINGS_HAS_AA_ROWS
+  self.aaMethod=dm_gfx_aa_method();
+@@ -637,7 +642,7 @@ enum { SETTINGS_W = 740, SETTINGS_NARROW_W = 600, SETTINGS_ROW_H = 34, SETTINGS_
+  title.textColor=NSColor.whiteColor;title.frame=NSMakeRect(18,h-38,300,24);[self addSubview:title];
+  NSButton *close=[NSButton buttonWithTitle:@"✕" target:self action:@selector(close:)];close.bordered=NO;close.refusesFirstResponder=YES;
+  close.font=[NSFont systemFontOfSize:15 weight:NSFontWeightBold];close.contentTintColor=NSColor.whiteColor;close.frame=NSMakeRect(W-40,h-40,28,28);[self addSubview:close];
+- NSArray<NSString *> *pageNames=@[settings_text("画面","Display"),settings_text("输入","Input"),settings_text("用户","User"),settings_text("画面效果","Effects"),settings_text("按键设置","Key bindings"),settings_text("着色器贡献","Shaders"),settings_text("性能排行榜","Performance"),settings_text("截图分享","Screenshots"),settings_text("陶笛","Ocarina"),@"VR"];   /* SETTINGS_PAGE_* order */
++ NSArray<NSString *> *pageNames=@[settings_text("画面","Display"),settings_text("输入","Input"),settings_text("用户","User"),settings_text("画面效果","Effects"),settings_text("金手指","Cheats"),settings_text("按键设置","Key bindings"),settings_text("着色器贡献","Shaders"),settings_text("性能排行榜","Performance"),settings_text("截图分享","Screenshots"),settings_text("陶笛","Ocarina"),@"VR"];   /* SETTINGS_PAGE_* order */
+  NSMutableArray<NSString *> *tabNames=[NSMutableArray array];   /* the pages this game has (settings_page_present) */
+  for(NSInteger p=0;p<SETTINGS_PAGES;p++)if(settings_page_present(p))[tabNames addObject:pageNames[(NSUInteger)p]];
+  TOTKTabs *tabs=[[TOTKTabs alloc] initWithLabels:tabNames target:self action:@selector(tabChanged:)];
+@@ -740,6 +745,14 @@ enum { SETTINGS_W = 740, SETTINGS_NARROW_W = 600, SETTINGS_ROW_H = 34, SETTINGS_
+ #else
+  self.effectsButtons=@[];
+ #endif
++#if SETTINGS_HAS_CHEATS
++ NSButton *resetCheats=[NSButton buttonWithTitle:settings_text("全部关闭","Turn all off") target:self action:@selector(resetCheats:)];
++ resetCheats.controlSize=NSControlSizeSmall;resetCheats.font=[NSFont systemFontOfSize:11];resetCheats.refusesFirstResponder=YES;[resetCheats sizeToFit];
++ resetCheats.frame=NSMakeRect(0,5,resetCheats.frame.size.width,24);resetCheats.wantsLayer=YES;[self addSubview:resetCheats];
++ self.cheatButtons=@[resetCheats];
++#else
++ self.cheatButtons=@[];
++#endif
+ #if SETTINGS_HAS_USERS
+  /* The user page's bottom right: name a new user in the game's text bar. */
+  NSButton *addUser=[NSButton buttonWithTitle:settings_text("添加用户…","Add User…") target:self action:@selector(addUser:)];
+@@ -841,12 +854,17 @@ enum { SETTINGS_W = 740, SETTINGS_NARROW_W = 600, SETTINGS_ROW_H = 34, SETTINGS_
+ -(NSArray<NSButton *> *)footerOwn{
+  BOOL bindings=self.page==SETTINGS_PAGE_BINDINGS;
+  return self.page==SETTINGS_PAGE_DISPLAY?self.displayButtons:self.page==SETTINGS_PAGE_USERS?self.userButtons:
+-  self.page==SETTINGS_PAGE_EFFECTS?self.effectsButtons:!bindings?@[]:self.drawings?@[self.resetButtons[g_settings_bindings_device?1:0],self.listToggle]:@[self.resetButtons[1],self.resetButtons[0],self.listToggle];
++  self.page==SETTINGS_PAGE_EFFECTS?self.effectsButtons:self.page==SETTINGS_PAGE_CHEATS?self.cheatButtons:
++  !bindings?@[]:self.drawings?@[self.resetButtons[g_settings_bindings_device?1:0],self.listToggle]:@[self.resetButtons[1],self.resetButtons[0],self.listToggle];
+ }
+ -(void)layoutFooter{
+  NSArray<NSButton *> *shown=[self footerOwn];
+- for(NSButton *b in [[[@[self.resetButtons[0],self.resetButtons[1],self.listToggle] arrayByAddingObjectsFromArray:self.displayButtons]
+-   arrayByAddingObjectsFromArray:self.effectsButtons] arrayByAddingObjectsFromArray:self.userButtons])b.hidden=![shown containsObject:b];
++ NSMutableArray<NSButton *> *all=[NSMutableArray arrayWithArray:@[self.resetButtons[0],self.resetButtons[1],self.listToggle]];
++ [all addObjectsFromArray:self.displayButtons];
++ [all addObjectsFromArray:self.effectsButtons];
++ [all addObjectsFromArray:self.cheatButtons];
++ [all addObjectsFromArray:self.userButtons];
++ for(NSButton *b in all)b.hidden=![shown containsObject:b];
+  self.homeButton.hidden=NO;
+  CGFloat right=self.panelW-14;
+  for(NSButton *b in [@[self.homeButton] arrayByAddingObjectsFromArray:shown]){b.frame=NSMakeRect(right-b.frame.size.width,5,b.frame.size.width,24);right-=b.frame.size.width+6;}
+@@ -871,6 +889,9 @@ static void settings_footer_note(NSString *text, BOOL bad) { (void)bad; [setting
+ #if SETTINGS_HAS_EFFECTS
+ -(void)resetEffects:(id)sender{(void)sender;settings_effects_reset();dispatch_async(dispatch_get_main_queue(),^{settings_rebuild();});}
+ #endif
++#if SETTINGS_HAS_CHEATS
++-(void)resetCheats:(id)sender{(void)sender;totk_cheats_all_off();dispatch_async(dispatch_get_main_queue(),^{settings_rebuild();});}
++#endif
+ /* 访问主页 (user 2026-11-11, was the star): the site, opened on what the page shown is about, with the player's codes
+    (settings_home_url) so the site knows who came. */
+ -(void)visitHome:(id)sender{(void)sender;NSURL *u=settings_home_url(self.page);
+@@ -1228,7 +1249,8 @@ static void settings_footer_note(NSString *text, BOOL bad) { (void)bad; [setting
+ }
+ -(void)close:(id)sender{(void)sender;settings_show(0);}
+ -(void)center{if(!self.superview)return;NSSize s=self.superview.bounds.size,p=self.frame.size;
+- CGFloat fx=g_settings_at.x<0?0.5:g_settings_at.x,fy=g_settings_at.y<0?0.5:g_settings_at.y;
++ BOOL bindings=self.page==SETTINGS_PAGE_BINDINGS||g_settings_page==SETTINGS_PAGE_BINDINGS;
++ CGFloat fx=bindings||g_settings_at.x<0?0.5:g_settings_at.x,fy=bindings||g_settings_at.y<0?0.5:g_settings_at.y;
+  [self setFrameOrigin:NSMakePoint(floor(fmax(0,s.width-p.width)*fx),floor(fmax(0,s.height-p.height)*fy))];}
+ /* Dragging the panel's background (not its controls) moves it, kept inside the window. A drag that started on a view
+    keeping its press (the drawings) still reaches the panel: it moves only for a press it saw, or it jumps to a stale grab. */

@@ -83,6 +83,8 @@ def main():
     game_marks_zh(nx)
     pokopia_language_zh(nx)
     opt_out_prewarm_upload(nx)
+    clone_chain_shader_image(nx)
+    wonder_dlc_ounce(nx)
     raiders_mods(nx)
     hle_net_poll(nx)
     no_lag_pso_batch(nx)
@@ -109,6 +111,45 @@ def opt_out_prewarm_upload(nx):   # switch2mac: never send pso_user.tsv to the n
     new_bt = "'NSBluetoothAlwaysUsageDescription': '通过蓝牙连接 Switch 2 Joy-Con 和 Pro 手柄。',"
     if old_bt in s: s = s.replace(old_bt, new_bt); changed = True
     if changed: path.write_text(s); print('  pack_app.py: prewarm upload opt-in; Chinese Bluetooth prompt')
+
+
+def clone_chain_shader_image(nx):   # a finished b-<chain>.img is already a valid app library: clone it instead of writing a second ~40 GB image at pack time
+    path = nx / 'dm/mac/pack_app.py'; s = path.read_text()
+    old_copy = """def copy_msl(msl, msls, dst, clone):
+    \"\"\"The shader libraries to dst, msl/<their name> in the app: an NVN game's as the one file dst.img, of what the host reads. Writing it costs the space of a copy, not a clone, as it leaves out the Mac build's sources\"\"\"
+    if is_chain_library(msl): shader_lib.subset(msl, f'{dst}.img'); return
+    dst.mkdir(parents=True); copy(msls, dst, clone)
+"""
+    new_copy = """def copy_msl(msl, msls, dst, clone):
+    \"\"\"The shader libraries to dst, msl/<their name> in the app: an NVN game's as the one file dst.img, of what the host reads. A finished chain image is cloned; otherwise the app gets a filtered copy without the Mac build's sources.\"\"\"
+    if is_chain_library(msl):
+        image = Path(shader_lib.image_of(msl))
+        if clone and image.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            run(['/bin/cp', '-c', image, f'{dst}.img'])
+        else:
+            shader_lib.subset(msl, f'{dst}.img')
+        return
+    dst.mkdir(parents=True); copy(msls, dst, clone)
+"""
+    old_clone = "    if is_chain_library(msl): clone['msl'] = False   # copy_msl writes it, which the free-space check below counts\n"
+    new_clone = ("    if is_chain_library(msl):\n"
+                 "        image = Path(shader_lib.image_of(msl))\n"
+                 "        clone['msl'] = image.is_file() and can_clone(image, res)   # copy_msl clones the finished image when it can, otherwise writes a filtered one\n")
+    changed = False
+    if old_copy in s: s = s.replace(old_copy, new_copy, 1); changed = True
+    if old_clone in s: s = s.replace(old_clone, new_clone, 1); changed = True
+    if changed: path.write_text(s); print('  pack_app.py: clone a finished shader image instead of copying 40+ GB')
+
+
+def wonder_dlc_ounce(nx):   # the Switch 1 Wonder program only counts its add-on content when pl reports Switch 2
+    if os.environ.get('DM_GAME') != '010015100B514000': return
+    path = nx / 'dm/host/hle_sdk16.c'; s = path.read_text()
+    old = 'HLE_FORCE("_ZN2nn2pl16IsRunningOnOunceEv", "running on Switch 2: no", unsigned, h_pl_IsOunce, void) { return 0; }'
+    new = ('HLE_FORCE("_ZN2nn2pl16IsRunningOnOunceEv", "Switch 1 Wonder reports Switch 2 so its Bellabel Park add-on is listed", unsigned, h_pl_IsOunce, void) '
+           '{ return 1; }   // (switch2mac)')
+    if old in s:
+        path.write_text(s.replace(old, new, 1)); print('  hle_sdk16.c: Wonder reports Switch 2 for its add-on content')
 
 
 def raiders_mods(nx):
@@ -343,6 +384,8 @@ static void seed_cheats(const char *src, const char *dst) {
          "                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, args.cheats)\n"),
         ("                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, romfs=romfs)\n",
          "                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, romfs=romfs, cheats=args.cheats)\n"),
+        ("                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python)\n",
+         "                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, cheats=args.cheats)\n"),
     )
     for old, new in calls:
         if old in s:

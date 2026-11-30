@@ -1,6 +1,8 @@
 {
  "title_id": "010097F018538000",
- "name": "DAVE THE DIVER",
+ "name": "潜水员戴夫",
+ "app_name": "潜水员戴夫",
+ "language": "zh-Hans",
  "version": "v1.0.6.1267",
  "console": "switch",
  "check": "daily",

@@ -1,6 +1,8 @@
 {
  "title_id": "0100F43008C44000",
- "name": "Pokémon Legends: Z-A",
+ "name": "宝可梦传说 Z-A",
+ "app_name": "宝可梦传说 Z-A",
+ "language": "zh-Hans",
  "version": "2.0.2",
  "console": "switch",
  "check": "daily",

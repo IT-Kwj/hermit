@@ -968,8 +968,8 @@ def mng_label(d):   # the grey build line of MacNativeGames' overlay says "MacNa
         if MNG_LABEL[0] in t: f.write_text(t.replace(MNG_LABEL[0], MNG_LABEL[1]), encoding='utf-8')
 
 
-def app_file(g):   # the built app's file name: the game's name, with ":" and "/" as " - " (Finder shows a ":" in a file name as "/")
-    return (re.sub(r'\s*[:/]\s*', ' - ', g['name']).strip(' .-') or g.get('title_id') or 'Hermit') + '.app'
+def app_file(g):   # the built app's file name: its optional app_name, else the game's name, with ":" and "/" as " - " (Finder shows a ":" in a file name as "/")
+    return (re.sub(r'\s*[:/]\s*', ' - ', g.get('app_name') or g['name']).strip(' .-') or g.get('title_id') or 'Hermit') + '.app'
 
 
 def mng_fixes(app, fixes, sign=True):   # game.json build "fixes": small code fixes Hermit adds to a MacNativeGames app after its builder, until MacNativeGames has them
@@ -1026,6 +1026,8 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
         sw = w / 'app_switches.txt'; sw.write_text(app_switches(g) + '\n')
         lang = g.get('build', {}).get('language') or g.get('language')   # a game's packed default language (game.json "language"), e.g. Donkey Kong Bananza's zh-Hans
         lang_args = ['--language', lang] if lang else []
+        app_name = g.get('app_name')
+        app_name_args = ['--app-name', app_name] if app_name else []   # game.json "app_name": a localized App name without changing the upstream game name
         P.end()
         icon_args = []
         if getattr(a, 'icon', None):
@@ -1061,7 +1063,7 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
             s1 = ['--title-id', tid]
         run([py(), nx / 'scripts/build_ipa_from_nsp.py', dump, '--platform', 'mac-app', '--allow-other-metal', '--env-file', sw,
              '--work-dir', w / tid, '-o', app, '--progress', 'json' if P.json else 'lines'] + (['-k', Path(a.keys).expanduser().resolve()] if DUMP_S1 else [])
-            + (['--seen-shaders'] if getattr(a, 'quick', False) else []) + icon_args + cheat_args + lang_args + s1
+            + (['--seen-shaders'] if getattr(a, 'quick', False) else []) + icon_args + cheat_args + lang_args + app_name_args + s1
             + eng.get('args', []), env=e, cwd=nx, shift=P.k if P.json else None)
     elif eng['kind'] == 'macnativegames':   # MacNativeGames (ly05010419, MIT): its own runtime and builder (build_app.py) for Tears of the Kingdom and Breath of the Wild
         ns2 = not DUMP_S1 and g.get('console') != 'switch'   # a Switch 2 port (Ocarina of Time): build_app.py reads the dump folder or the .nup itself, with no keys
@@ -1076,6 +1078,8 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
             run([brew, 'install'] + miss, env=dict(e, HOMEBREW_NO_AUTO_UPDATE='1', HOMEBREW_NO_INSTALL_CLEANUP='1', NONINTERACTIVE='1'))
             py314 = shutil.which('python3.14') or next((p for p in ('/opt/homebrew/bin/python3.14', '/usr/local/bin/python3.14') if Path(p).exists()), None)
             if not py314: sys.exit('Homebrew installed python@3.14, but python3.14 is not where it should be: open Terminal and run brew doctor')
+        if tid == '0100F2C0115B6000':
+            run([py(), ROOT / 'tools/engine/totk_cheats.py', d], env=e, cwd=ROOT)
         mng_cheat_args = []
         if getattr(a, 'cheats', None):
             cheat = Path(a.cheats).expanduser().resolve()
