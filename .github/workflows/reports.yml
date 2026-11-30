@@ -24,7 +24,7 @@ jobs:
     if: startsWith(github.event.issue.title, '[How it ran]')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Read the form
         id: read
         env:
@@ -50,8 +50,9 @@ jobs:
           git add games
           git commit -q -m "Report: $GAME on $ROW (#$NUMBER)"
           if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null; then
-            git push -q origin "$BRANCH:$BRANCH-$(date +%s)"   # an edited form: a new branch, never a force-push
-            BRANCH="$BRANCH-$(date +%s)"
+            NEW="$BRANCH-$(date +%s)"   # an edited form: a new branch, never a force-push
+            git push -q origin "$BRANCH:$NEW"
+            BRANCH="$NEW"
           else
             git push -q origin "$BRANCH"
           fi

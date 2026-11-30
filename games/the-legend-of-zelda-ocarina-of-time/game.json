@@ -30,7 +30,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "893f4841034945a0bd320803ccbfadf70638fb03"
+    "commit": "6436a0d3e0de46bc3ff0a7497c4f7e899a9d20a1"
    },
    "shader_list": "shader_list.tsv",
    "about": "Upstream nxnative with Hermit's overlay and key-2 settings: nxnative's own Ocarina of Time profile, kept up to date with its main branch.",
@@ -44,7 +44,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/cheemu21/kid-with-sword-remake",
-    "commit": "dd434b173942aef863cb7f54346fff28dcf8c0ee"
+    "commit": "b32d1a5b5a124d51c9644775c645c6be49629acf"
    },
    "shader_list": "shader_list-kid-with-sword.tsv",
    "watch": [
@@ -53,6 +53,7 @@
    "switches": [
     "DM_UPSCALER=metalfx",
     "DM_FPS_HOLD=off",
+    "DM_FPS_PAYBACK=on",
     "DM_ALIAS_SIZE=0x200000000"
    ],
    "about": "cheemu21's nxnative port of this game (MIT): Ocarina fixes merged ahead of upstream, fewer render-pass splits, a 30 / 60 fps frame step, MetalFX upscaling. Its author reports 60 fps at 720p on a MacBook Air M5; recommended for MacBook Air.",
@@ -66,7 +67,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "04e848efae505869cbdae60ae7fd08d1f5e19b29"
+    "commit": "f307aa10ee62aabe465f9c9a41343476e92e2502"
    },
    "watch": [
     "games/oot",

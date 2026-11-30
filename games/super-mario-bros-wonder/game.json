@@ -11,7 +11,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "893f4841034945a0bd320803ccbfadf70638fb03"
+    "commit": "6436a0d3e0de46bc3ff0a7497c4f7e899a9d20a1"
    },
    "shader_list": "shader_list.tsv",
    "about": "nxnative's tested profile with Hermit's overlay and key-2 settings: 1.0.0, 1.0.1 or 1.2.1. 60 fps on an M1 Max."
@@ -22,7 +22,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "17416fee1a8ab3e74042fb15cbca765cda609d88",
+    "commit": "e2b5be619234190d2bce16144fca2271eb0272aa",
     "builder": {
      "script": "games/wonder/scripts/build_wonder.py",
      "cwd": "games/wonder",

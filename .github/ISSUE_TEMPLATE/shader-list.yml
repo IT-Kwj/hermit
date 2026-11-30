@@ -19,10 +19,11 @@ body:
       description: Filled in by the app.
     validations:
       required: true
-  - type: textarea
+  - type: upload
     id: file
     attributes:
       label: The file
-      description: Drag in the file the app showed in Finder.
+      description: "Drag in the file the app showed in Finder (shader-list-….txt). Closed that window? In Finder, choose Go > Go to Folder, enter ~/Library/Application Support/nxnative and open the folder with your game's ID (shown above)."
     validations:
       required: true
+      accept: ".txt"

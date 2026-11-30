@@ -31,7 +31,8 @@ final class GitCheckoutTests: XCTestCase {
         let fake = FakeProcessRunner()
         fake.answer = { $0.arguments.contains("rev-list") ? ProcessResult(out: "7\n") : ProcessResult() }
         XCTAssertEqual(git(fake).behind("/repo"), 7)
-        XCTAssertEqual(fake.commands, ["true -C /repo fetch origin main", "true -C /repo rev-list --count HEAD..origin/main"])
+        XCTAssertEqual(fake.commands, ["true -C /repo fetch origin main", "true -C /repo merge-base --is-ancestor HEAD origin/main",
+                                       "true -C /repo rev-list --count HEAD..origin/main"], "a copy that main still has is only counted")
     }
 
     func testBehindIsNilWhenTheFetchFailsAndItCountsNothingThen() {
@@ -45,6 +46,52 @@ final class GitCheckoutTests: XCTestCase {
         let fake = FakeProcessRunner()
         fake.answer = { $0.arguments.contains("rev-list") ? ProcessResult(out: "fatal") : ProcessResult() }
         XCTAssertNil(git(fake).behind("/repo"))
+    }
+
+    func testTheSameCommitIsTheOneWithTheSameFilesDatesAndSubject() {
+        let head = "tree1\t100\t200\tA subject\twith a tab\n"
+        XCTAssertEqual(GitRules.sameCommit(head: head, main: "new2\ttree2\t101\t201\tOther\nnew1\ttree1\t100\t200\tA subject\twith a tab\n"), "new1")
+        for other in ["treeX\t100\t200\tA subject\twith a tab", "tree1\t999\t200\tA subject\twith a tab",
+                      "tree1\t100\t999\tA subject\twith a tab", "tree1\t100\t200\tAnother subject"] {
+            XCTAssertNil(GitRules.sameCommit(head: head, main: "c\t" + other + "\n"), other)
+        }
+        let line = "\ttree1\t100\t200\tA subject\twith a tab\n"
+        XCTAssertNil(GitRules.sameCommit(head: head, main: "c1" + line + "c2" + line), "two that fit are not certain")
+        XCTAssertNil(GitRules.sameCommit(head: "", main: "c\t\n"), "no answer from git")
+        XCTAssertNil(GitRules.sameCommit(head: "fatal: bad object\n", main: "c\tfatal: bad object\n"))
+    }
+
+    /// A check of a copy whose commit main no longer has: `ancestor` is what git answers, `moved` what was reset to.
+    private func check(ancestor: Int32, branch: String = "main\n", status: String = "", head: String = "t\t1\t2\ts\n") -> (count: Int?, moved: String?) {
+        let fake = FakeProcessRunner()
+        fake.answer = { l in
+            let a = l.arguments
+            if a.contains("merge-base") { return ProcessResult(status: ancestor) }
+            if a.contains("rev-parse") { return ProcessResult(out: branch) }
+            if a.contains("status") { return ProcessResult(out: status) }
+            if a.contains("-1") { return ProcessResult(out: head) }
+            if a.contains("log") { return ProcessResult(out: "new2\tt2\t3\t4\tnewer\nnew1\tt\t1\t2\ts\n") }
+            if a.contains("rev-list") { return ProcessResult(out: "1\n") }
+            return ProcessResult()
+        }
+        let count = git(fake).behind("/repo")
+        return (count, fake.commands.first { $0.contains(" reset ") })
+    }
+
+    func testACheckMovesACleanCopyToItsCommitsIdOnMainAndThenCounts() {
+        let r = check(ancestor: 1)
+        XCTAssertEqual(r.moved, "true -C /repo reset -q --keep new1")
+        XCTAssertEqual(r.count, 1)
+    }
+
+    func testACheckNeverMovesACopyItIsNotSureOf() {
+        XCTAssertNil(check(ancestor: 0).moved, "main still has it")
+        XCTAssertNil(check(ancestor: 128).moved, "git cannot tell")
+        XCTAssertNil(check(ancestor: 1, branch: "mine\n").moved, "another branch")
+        XCTAssertNil(check(ancestor: 1, branch: "HEAD\n").moved, "no branch")
+        XCTAssertNil(check(ancestor: 1, status: " M hermit.py\n").moved, "edited files")
+        XCTAssertNil(check(ancestor: 1, head: "t\t1\t9\ts\n").moved, "a commit of its own")
+        XCTAssertEqual(check(ancestor: 1, status: " M hermit.py\n").count, 1, "it is still counted")
     }
 
     func testPullIsAFastForwardOnlyOfOriginMain() {

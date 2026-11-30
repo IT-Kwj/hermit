@@ -1,0 +1,27 @@
+{
+ "title_id": "01006BD001E06000",
+ "name": "Minecraft: Nintendo Switch Edition",
+ "version": "1.0.17",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1114112"
+   ],
+   "version_names": {
+    "v1114112": "1.0.17"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f4476ea23521d5f3a820d4719c4bcfbe9c1c0f48"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.17) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

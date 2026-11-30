@@ -8,7 +8,7 @@
        hermit.py build edits (the app's switches, the profile step) must still be there. Anything that no longer fits stops that game: it stays where it was.
     2. --compile: build the game's host (dmhost) with the front end, as a check (a minute or two each).
     3. game.json takes the new commit; the game's shader_list.tsv keeps its rows and names the new engine in its header (keys can change with an engine version:
-       old rows a build does not have are skipped quietly, and contributions recorded with the old engine are refused by tools/shader_list.py from then on);
+       old rows a build does not have are skipped quietly, and tools/shader_list.py takes a contribution recorded with an older commit only when its shaders can be checked);
        the game's README and NOTICE.md name the new commit. One commit on dev per game; the old version's download in engines/ is deleted. Nothing is pushed.
 
   tools/engine/update.py --new-games        also add the Switch 2 games nxnative has a profile for and Hermit has no folder for yet (with --apply: a folder each,
@@ -325,8 +325,9 @@ In the Hermit app: **+ Build game**, choose the game's file (or the folder with 
 
 
 def main():
+    if '-h' in sys.argv or '--help' in sys.argv: print(__doc__); return
     apply_, compile_host, ci, check = '--apply' in sys.argv, '--compile' in sys.argv, '--ci' in sys.argv, '--check' in sys.argv
-    if apply_ and not ci and git('-C', str(ROOT), 'branch', '--show-current') != 'dev': sys.exit('--apply works on the dev branch only (git switch dev)')
+    if apply_ and not ci and git('-C', str(ROOT), 'branch', '--show-current') != 'dev': sys.exit('--apply works on the dev branch only (git switch dev; the first time: git switch -c dev main)')
     if apply_ and git('-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no'): sys.exit('--apply needs a clean branch: commit or put away the changes first')
     if check: apply_ = False
     sign = '' if ci else '\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'   # a commit made on GitHub is the workflow's own

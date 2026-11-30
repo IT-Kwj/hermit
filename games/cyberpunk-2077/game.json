@@ -1,0 +1,11 @@
+{
+ "title_id": "0400DDB020648000",
+ "name": "Cyberpunk 2077",
+ "version": "update v262144",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "f4476ea23521d5f3a820d4719c4bcfbe9c1c0f48"
+ },
+ "disk_gb": 50
+}

@@ -1,0 +1,27 @@
+{
+ "title_id": "0100F7E00C70E000",
+ "name": "Hogwarts Legacy",
+ "version": "1.0.5",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v327680"
+   ],
+   "version_names": {
+    "v327680": "1.0.5"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f4476ea23521d5f3a820d4719c4bcfbe9c1c0f48"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.5) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

@@ -1,0 +1,25 @@
+{
+ "title_id": "0100E67012924000",
+ "name": "The Witcher 3: Wild Hunt",
+ "version": "4.04b",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "53b6e312f50c5db10036d740fb513661cdd8b875"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (4.04b) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

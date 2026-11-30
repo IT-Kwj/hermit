@@ -2,7 +2,7 @@
 
 **Play your Nintendo Switch and Switch 2 games natively on your Mac.** Hermit is a Mac app that turns **your own game dump** into a normal, double-clickable Mac game: choose your game, press Build, play.
 
-Hermit was called switch2mac until this release: older links still lead here, `./switch2mac.py` still works (it runs `hermit.py`), and a few names inside keep the old name.
+Hermit was called switch2mac until version 0.5.0: older links still lead here, `./switch2mac.py` still works (it runs `hermit.py`), and a few names inside keep the old name.
 
 It is not an emulator, and it contains no game, key or Nintendo artwork: you bring your own copy, and what it builds stays on your Mac. Hermit is an independent, non-commercial fan project, not affiliated with Nintendo ([LEGAL.md](LEGAL.md)).
 
@@ -68,6 +68,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Xenoblade Chronicles 2 – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/67495b458f15222589b4e957eafb99cc08de2b1e/dm/games/0400E95004038001). | [games/xenoblade-chronicles-2-nintendo-switch-2-edition](games/xenoblade-chronicles-2-nintendo-switch-2-edition) |
 | Xenoblade Chronicles X: Definitive Edition – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/0834cb6aebd151b6f153f8d6c12e11704e8ff951/dm/games/0400453019AA8001). | [games/xenoblade-chronicles-x-definitive-edition-nintendo-switch-2-edition](games/xenoblade-chronicles-x-definitive-edition-nintendo-switch-2-edition) |
 | Xenoblade Chronicles: Definitive Edition – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/2b5b41f8225559734f4ac84133ab83da21a9249f/dm/games/0400FF500E34A001). | [games/xenoblade-chronicles-definitive-edition-nintendo-switch-2-edition](games/xenoblade-chronicles-definitive-edition-nintendo-switch-2-edition) |
+| Cyberpunk 2077 | update v262144 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/5a6b46e9d00f98ceb5d3942ea901bccc492c16e5/dm/games/0400DDB020648000). | [games/cyberpunk-2077](games/cyberpunk-2077) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -100,6 +101,7 @@ The files your dump tool wrote, for example:
 | Xenoblade Chronicles 2 – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Xenoblade Chronicles X: Definitive Edition – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Xenoblade Chronicles: Definitive Edition – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Cyberpunk 2077 | `base/` and `updates/262144/` |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
@@ -174,7 +176,7 @@ Still stuck? Open an issue on this page with a screenshot and the game's log: in
 
 The runtime loads the game's modules into memory, rewrites their system calls and SDK functions into calls to native code (file system, audio, input, threads, time), and implements NVN2, the Switch 2 graphics API, on Metal. Switch 2 shaders (NVIDIA Ampere code) are translated into Metal Shading Language ahead of time and compiled into Metal libraries.
 
-Each game is built with the engine its port was made with, pinned in its `game.json`: azmasm's build ([hermit-builds](https://github.com/azmasm/hermit-builds), a fork of nxnative) for Mario Kart World, upstream [nxnative](https://github.com/seedds/nxnative) for most games, and xFractals' [pokopia-native](https://github.com/xFractals/pokopia-native) for Pokopia. Hermit adds the same front end to every one (overlay, settings, the shared shader list), and when a game has more than one build it picks the one that suits your Mac from players' reports. A check several times a day moves each game to its engine's newest version. The story of getting Mario Kart World from a black screen to 58 fps on Hermit's engine: [docs/mario-kart-world.md](docs/mario-kart-world.md).
+Each game is built with the engine its port was made with, pinned in its `game.json`: azmasm's build ([hermit-builds](https://github.com/azmasm/hermit-builds), a fork of nxnative) for Mario Kart World, upstream [nxnative](https://github.com/seedds/nxnative) for most games, and xFractals' [pokopia-native](https://github.com/azmasm/pokopia-native) (a preserved copy) for Pokopia. Some games also use a port's own fork or [MacNativeGames](https://github.com/ly05010419/MacNativeGames). Hermit adds the same front end to every one but MacNativeGames' builds (overlay, settings, the shared shader list), and when a game has more than one build it picks the one that suits your Mac from players' reports. A check about every 5 minutes looks for new engine versions and moves a game to one once its checks pass. The story of getting Mario Kart World from a black screen to 58 fps on Hermit's engine: [docs/mario-kart-world.md](docs/mario-kart-world.md).
 
 ## Repository layout
 
@@ -208,8 +210,8 @@ The engine of azmasm's build of Mario Kart World, a fork of nxnative with its Sw
 
 You don't need to do anything while you play. The app keeps what it built that the list lacks in `~/Library/Application Support/nxnative/<title ID>/shader-list-contribution.txt`, and each time 100 new rows have built up it asks when you close the game:
 
-- **Send** opens the **Shader list** form on GitHub and shows the one file to send in Finder (`shader-list-<title ID>-<date>.txt`): drag it into the form and press **Create**. The game never uploads anything by itself.
-- Within a minute or two the list is checked and added to the game's shared list, and the issue is closed with a thank-you: everyone's next build of the game prepares those shaders. If something is wrong (no file came through, another game), a comment on the issue says so, and dragging the file into a comment tries again.
+- **Send** opens the **Shader list** form on GitHub and shows the one file to send in Finder (`shader-list-<title ID>-<date>.txt`): drag it into the form's file box and press **Create** (the form needs the file). If you close that Finder window, choose **Go > Go to Folder** in Finder and enter `~/Library/Application Support/nxnative/<title ID>`. The game never uploads anything by itself.
+- Within a minute or two the list is checked and added to the game's shared list, and the issue is closed with a thank-you: everyone's next build of the game prepares those shaders. If something is wrong (another game, a build that is not named), a comment on the issue says so, and dragging a new file into a comment tries again: each file is read by itself. The thank-you comes only once the new rows are saved.
 - **Remind me later** asks again after 100 more; **Stop reminding** never asks again.
 
 ### Is sending safe?
@@ -222,7 +224,7 @@ Yes. The file is **a list of shader IDs, not shaders**: like sending library boo
 - The list only takes lines of that exact form: anything else in a file is thrown away.
 - The game never uploads anything by itself: you see the file, you choose to send it, and it appears publicly on this repository under your GitHub account.
 
-Each form is read by a GitHub workflow (`.github/workflows/shader-lists.yml`, running `./tools/shader_list.py collect --issue <n> --apply`): it checks the file belongs to that game, and every shader it names to that build's shader map, refuses anything else, and commits the new rows to `main`; later builds carry them. Maintainers can run `collect` by hand too (`--apply --close`). `./tools/shader_list.py stats` shows each list. This works the way [MacNativeGames](https://github.com/ly05010419/MacNativeGames) shares Tears of the Kingdom's shader list, by ly05010419.
+Each form is read by a GitHub workflow (`.github/workflows/shader-lists.yml`, running `./tools/shader_list.py collect --issue <n> --apply`): it checks each file belongs to that game and to one of its builds, and every shader it names to that build's shader map (when there is one), and commits the new rows to `main`; later builds carry them. Maintainers can have an issue read again from the Actions tab (**Shader lists > Run workflow**), or run `collect` by hand (`--apply --close`). `./tools/shader_list.py stats` shows each list. This works the way [MacNativeGames](https://github.com/ly05010419/MacNativeGames) shares Tears of the Kingdom's shader list, by ly05010419.
 
 Other improvements are welcome too: speed-ups, fixes, testing on other Macs, game updates and new games. Open an issue with the log and screenshots, or a pull request. Give speed-ups an off switch and check that the picture is unchanged. Never attach game files, shader dumps, Metal libraries, saves or built apps.
 
