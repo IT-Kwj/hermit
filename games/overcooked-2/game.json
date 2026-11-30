@@ -1,0 +1,27 @@
+{
+ "title_id": "01006FD0080B2000",
+ "name": "Overcooked! 2",
+ "version": "1.0.19",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1245184"
+   ],
+   "version_names": {
+    "v1245184": "1.0.19"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "faadc6886691184bd53455054b536a7905f6ad2c"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.19) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
