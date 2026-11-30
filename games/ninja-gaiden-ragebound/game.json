@@ -1,0 +1,27 @@
+{
+ "title_id": "0100781020710000",
+ "name": "NINJA GAIDEN: Ragebound",
+ "version": "1.0.7",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v458752"
+   ],
+   "version_names": {
+    "v458752": "1.0.7"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "61f149ee6cc106569dc1dd59bb6caa6b8cde53a4"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.7) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
