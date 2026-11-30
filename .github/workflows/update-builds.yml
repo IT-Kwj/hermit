@@ -38,7 +38,7 @@ jobs:
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: xcode-27   # GitHub's Mac with Xcode 27 (a preview image): nxnative's newer code needs its SDK (MTL4FX), Xcode 26 does not build it
-    timeout-minutes: 60
+    timeout-minutes: 180   # about a minute a game, and many can be waiting after GitHub has had no Mac for some hours
     steps:
       - uses: actions/checkout@v7
         with:
@@ -55,6 +55,7 @@ jobs:
           if [ -n "$x" ]; then sudo xcode-select -s "$x"; fi
           xcodebuild -version
       - name: Update the builds and add new games
+        timeout-minutes: 150   # stopped here, the games already done are still published below, and the next run goes on from them
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -63,7 +64,9 @@ jobs:
           python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
           python3 tools/engine/update.py --new-games --apply --compile --ci
       - name: Publish
+        if: ${{ !cancelled() }}   # also when the step above failed or ran out of time: each game is a commit of its own, made once it passed its checks
         run: |
+          git reset -q --hard   # a game it was stopped in the middle of
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
             for try in 1 2 3 4 5; do   # a shader list may reach main between the pull and the push: without another try, the whole Mac job is lost
               if git pull -q --rebase origin main && git push origin HEAD:main; then exit 0; fi

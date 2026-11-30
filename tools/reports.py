@@ -5,7 +5,7 @@
 
 A row needs a game this repository has and a Mac it can read: a chip (M1 ... M9, with Pro / Max / Ultra) and its memory in GB. The build is the engine the
 form names, or, when it names none, the one Hermit picks for that chip and memory; its version is the one the form gives,
-else the commit the build pins today. Every field is plain text with tabs and line breaks removed, and capped: the form asks only about the Mac, and
+else none. Every field is plain text with tabs and line breaks removed, and capped: the form asks only about the Mac, and
 the pull request the workflow opens lets a maintainer read the row before it goes in. A form edited later replaces its own row (the source names the issue).
 The GitHub workflow .github/workflows/reports.yml runs it for every new or edited [How it ran] issue.
 """
@@ -73,8 +73,7 @@ def from_issue(issue):
     m = re.search(r'\b([0-9a-f]{7,12})\b', version)
     bid = which_build(g, label, version.lower(), m[1] if m else '')
     if not bid: bid = S2M.recommend(g, {'generation': int(chip[1]), 'memory_gb': int(mem[1])})[0]
-    pin = next((b['engine']['commit'] for b in S2M.builds(g) + S2M.untested_builds(g) if b['id'] == bid), '')
-    build = f'{bid} {m[1][:8]}' if m else (f'{bid} {pin[:8]}' if pin and not bid.endswith('untested') else bid)   # an untested build's pin moves often: no guess
+    build = f'{bid} {m[1][:8]}' if m else bid   # no version given: none is noted. Today's is no guess: builds move several times a day, and a run is often sent days later (#182)
     macos = re.search(r'\d+(?:\.\d+){0,2}', plain(f.get('macOS version'), 20))
     used = re.search(r'\d+(?:\.\d+)?', plain(f.get('Memory used (optional)'), 20))
     fps = re.search(r'\d+(?:\s*-\s*\d+)?', plain(f.get('Frame rate'), 40))
