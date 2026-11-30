@@ -1,0 +1,27 @@
+{
+ "title_id": "01005CF01E784000",
+ "name": "Teenage Mutant Ninja Turtles: Splintered Fate",
+ "version": "2.1.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v2228224"
+   ],
+   "version_names": {
+    "v2228224": "2.1.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5dbc6f0453b8c1b4503613208ba441dae2234b85"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.1.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
