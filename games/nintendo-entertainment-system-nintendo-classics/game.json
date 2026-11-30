@@ -1,0 +1,27 @@
+{
+ "title_id": "0100D870045B6000",
+ "name": "Nintendo Entertainment System – Nintendo Classics",
+ "version": "9.1.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v2621440"
+   ],
+   "version_names": {
+    "v2621440": "9.1.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f98b67038f42a0617d0949593f97f6d10ba457ad"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (9.1.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
