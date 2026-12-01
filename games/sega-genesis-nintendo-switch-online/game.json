@@ -1,0 +1,27 @@
+{
+ "title_id": "0100B3C014BDA000",
+ "name": "SEGA Genesis – Nintendo Switch Online",
+ "version": "3.1.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v851968"
+   ],
+   "version_names": {
+    "v851968": "3.1.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "efb6a1adabe8573bc797ccbe5bcc23432c6eb685"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (3.1.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
