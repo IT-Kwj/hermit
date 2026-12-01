@@ -1,12 +1,12 @@
 # Kirby Air Riders
 
-Title ID `040077201BE50000`, update v458752. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/aac1c76b07d4c0f2a48137be70754dfce5c281b5/dm/games/040077201BE50000) for how far it plays and on which Mac.
+Title ID `040077201BE50000`, update v458752. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/d882075e9e2012e0234f189d1c8057030056cae2/dm/games/040077201BE50000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040077201BE50000`](https://github.com/seedds/nxnative/tree/aac1c76b07d4c0f2a48137be70754dfce5c281b5/dm/games/040077201BE50000) |
+| Profile and notes | [nxnative `dm/games/040077201BE50000`](https://github.com/seedds/nxnative/tree/d882075e9e2012e0234f189d1c8057030056cae2/dm/games/040077201BE50000) |
 | Dump folder | `base/` and `updates/458752/` |
 
 ## Shared shader list
