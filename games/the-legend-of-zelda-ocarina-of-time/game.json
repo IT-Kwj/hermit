@@ -44,7 +44,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/cheemu21/kid-with-sword-remake",
-    "commit": "a640dcb7ea58fcb5268523aebf4c8761b921f142"
+    "commit": "ecc592a4c46704ac9fe9ea169ab6620cff9ccdc4"
    },
    "shader_list": "shader_list-kid-with-sword.tsv",
    "watch": [
