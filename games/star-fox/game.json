@@ -5,7 +5,7 @@
  "engine": {
   "kind": "nxnative",
   "repo": "https://github.com/seedds/nxnative",
-  "commit": "704baa81b5432be78d2a8466578bf3ae343c63c4"
+  "commit": "b5ef57be5446bc5f86b3a1509f0a44cdd2ee47a3"
  },
  "disk_gb": 40
 }

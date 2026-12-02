@@ -10,7 +10,7 @@ Built with [upstream nxnative](https://github.com/seedds/nxnative)'s own builder
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400E88025B1A000`](https://github.com/seedds/nxnative/tree/704baa81b5432be78d2a8466578bf3ae343c63c4/dm/games/0400E88025B1A000) |
+| Profile and notes | [nxnative `dm/games/0400E88025B1A000`](https://github.com/seedds/nxnative/tree/b5ef57be5446bc5f86b3a1509f0a44cdd2ee47a3/dm/games/0400E88025B1A000) |
 | Dump folder | `base/` and `updates/131072/` (the game files are one 14.5 GB archive, `data.zip`) |
 | Shaders | about 2,900, so a short shader build |
 | Verified by nxnative | on an M4 Pro with 48 GB: the title, the prologue cinematic and the tutorial flight, with sound; the 3D is drawn at a low resolution and upscaled, as on the Switch 2 |
