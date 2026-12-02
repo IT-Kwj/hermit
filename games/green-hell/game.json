@@ -1,0 +1,27 @@
+{
+ "title_id": "0100453012FEA000",
+ "name": "Green Hell",
+ "version": "1.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v0"
+   ],
+   "version_names": {
+    "v0": "1.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "e237dca70272be79c6a0c6c6f45daa58d1173b4c"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
