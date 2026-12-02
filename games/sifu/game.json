@@ -1,0 +1,27 @@
+{
+ "title_id": "01007B5017A12000",
+ "name": "Sifu",
+ "version": "0.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "0.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "71480507b047eea5f62ee8d8f81c31ff2e92ef68"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (0.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
