@@ -1,0 +1,27 @@
+{
+ "title_id": "01007EC013ABC000",
+ "name": "Spelunky 2",
+ "version": "1.28.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v524288"
+   ],
+   "version_names": {
+    "v524288": "1.28.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "669fce93b4a1cc96baa843e367cbbc2414b4ab7d"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.28.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
