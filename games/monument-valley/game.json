@@ -1,0 +1,27 @@
+{
+ "title_id": "0100A0D02127E000",
+ "name": "Monument Valley",
+ "version": "1.0.643",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v0"
+   ],
+   "version_names": {
+    "v0": "1.0.643"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "41f9c100b652f0f846273a21b3ab0620e4fe86e1"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.643) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
