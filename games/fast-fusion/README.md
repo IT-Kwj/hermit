@@ -1,12 +1,12 @@
 # Fast Fusion
 
-Title ID `040041E0212AE000`, update v262144. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/6436a0d3e0de46bc3ff0a7497c4f7e899a9d20a1/dm/games/040041E0212AE000) for how far it plays and on which Mac.
+Title ID `040041E0212AE000`, update v262144. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/b5ef57be5446bc5f86b3a1509f0a44cdd2ee47a3/dm/games/040041E0212AE000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040041E0212AE000`](https://github.com/seedds/nxnative/tree/6436a0d3e0de46bc3ff0a7497c4f7e899a9d20a1/dm/games/040041E0212AE000) |
+| Profile and notes | [nxnative `dm/games/040041E0212AE000`](https://github.com/seedds/nxnative/tree/b5ef57be5446bc5f86b3a1509f0a44cdd2ee47a3/dm/games/040041E0212AE000) |
 | Dump folder | `base/` and `updates/262144/` |
 
 ## Shared shader list
