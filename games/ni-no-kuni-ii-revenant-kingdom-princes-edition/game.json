@@ -1,0 +1,27 @@
+{
+ "title_id": "0100BE7013E06000",
+ "name": "Ni no Kuni II: Revenant Kingdom PRINCE’S EDITION",
+ "version": "1.10",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v65536"
+   ],
+   "version_names": {
+    "v65536": "1.10"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5edba6ba2a5725d85ef064999b592244b93c1867"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.10) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
