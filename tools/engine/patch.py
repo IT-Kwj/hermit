@@ -39,7 +39,10 @@ def main():
     fm = host / 'front_mac.m'
     edit(fm, '#include "front.h"', '// (switch2mac) overlay and settings panel: s2m_ui.m\n'
          'void s2m_ui_attach(NSWindow *win, NSView *view, CAMetalLayer *layer, void (*release)(void), void (*resume)(void)); int s2m_ui_key(NSEvent *e);\n', 'declarations')
-    edit(fm, 'v.layer = g_layer; [(DmGameView *)v fitDrawable];', '        s2m_ui_attach(win, v, g_layer, input_release, input_resume);   // (switch2mac) the overlay and settings panel\n', 'overlay attached to the window')
+    # the settings panel takes the game's input while it is open: nxnative's own pair for that (since f0eea779, 2026-12-01: input_modal_begin / _end, as its text box
+    # uses it), else the older input_release / input_resume (earlier nxnative, pokopia-native)
+    hold = ('input_modal_begin', 'input_modal_end') if 'static void input_modal_begin(void)' in fm.read_text() else ('input_release', 'input_resume')
+    edit(fm, 'v.layer = g_layer; [(DmGameView *)v fitDrawable];', f'        s2m_ui_attach(win, v, g_layer, {hold[0]}, {hold[1]});   // (switch2mac) the overlay and settings panel\n', 'overlay attached to the window')
     keys = ('if (e.type == NSEventTypeKeyDown && (e.modifierFlags & NSEventModifierFlagCommand)) return e;',   # nxnative's key monitor: ⌘ shortcuts go to the menu
             'if (cmd) return e;   // ⌘ shortcuts go to the menu')   # pokopia-native's (8c34a990: Shift, Control and Option as game keys, F1 its Settings window)
     edit(fm, next((k for k in keys if k in fm.read_text()), keys[0]),
