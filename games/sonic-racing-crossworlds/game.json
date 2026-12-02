@@ -1,0 +1,27 @@
+{
+ "title_id": "01006E001823C000",
+ "name": "Sonic Racing: CrossWorlds",
+ "version": "1.41",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "1.41"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "fee1fdb380bda7e242f46291ef6d58895bfbf325"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.41) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
