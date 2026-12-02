@@ -1,0 +1,25 @@
+{
+ "title_id": "010040502453E000",
+ "name": "Vampire Crawlers",
+ "version": "v1.5.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f3093a03eb821d6aff7e121f10295da1cc4b7696"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (v1.5.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
