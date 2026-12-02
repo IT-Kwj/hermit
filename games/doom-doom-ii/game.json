@@ -1,0 +1,27 @@
+{
+ "title_id": "01008CB01E52E000",
+ "name": "DOOM + DOOM II",
+ "version": "1.0.6",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.0.6"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "67be198d173ff7a4da6f73e95b222d7e241eb6a1"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.6) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
