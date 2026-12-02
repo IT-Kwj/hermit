@@ -1,0 +1,27 @@
+{
+ "title_id": "010051D010FC2000",
+ "name": "Yo-kai Gakuen Y: Waiwai Gakuen Seikatsu",
+ "version": "4.0.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v655360"
+   ],
+   "version_names": {
+    "v655360": "4.0.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "913907944f7f3f37849bde5b4df39445144b2cc6"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (4.0.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
