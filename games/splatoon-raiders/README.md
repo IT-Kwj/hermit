@@ -10,7 +10,7 @@ Built with [upstream nxnative](https://github.com/seedds/nxnative)'s own builder
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400380020056000`](https://github.com/seedds/nxnative/tree/8c435e22405a644432ee47249d8eb077014a0d75/dm/games/0400380020056000) |
+| Profile and notes | [nxnative `dm/games/0400380020056000`](https://github.com/seedds/nxnative/tree/6e4d6546e0dd6bea3f688a71e9add134bba2dd0d/dm/games/0400380020056000) |
 | Dump folder | `base/` and `updates/65536/` (the update RomFS is 13 GB) |
 | Shaders | about 27,000 |
 | Verified by nxnative | on an M4 Pro: about 4.5 minutes in the last session with no crash; median frame 16.6-16.9 ms (60 fps), about 15 ms of GPU on the beach |
