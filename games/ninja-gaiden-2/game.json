@@ -1,0 +1,27 @@
+{
+ "title_id": "0100696014F4A000",
+ "name": "NINJA GAIDEN Σ2",
+ "version": "1.0.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {
+    "v131072": "1.0.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f4bb09b18593b978472637de942448e23a3d3e54"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
