@@ -1,0 +1,11 @@
+{
+ "title_id": "040000B0196AA000",
+ "name": "Red Dead Redemption: Nintendo Switch 2 Edition",
+ "version": "update v458752",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "db1f0560dc1235d10021fa24597386d5966591db"
+ },
+ "disk_gb": 50
+}
