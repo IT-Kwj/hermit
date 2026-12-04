@@ -1,0 +1,27 @@
+{
+ "title_id": "0100A77018EA0000",
+ "name": "DRAGON QUEST MONSTERS: The Dark Prince",
+ "version": "1.0.6",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.0.6"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "d2ab6da987c5aa0dacd9e81a3793722a00b04e6f"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.6) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
