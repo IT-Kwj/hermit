@@ -1,0 +1,27 @@
+{
+ "title_id": "0100001019F6E000",
+ "name": "Horizon Chase 2",
+ "version": "1.6.9",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v524288"
+   ],
+   "version_names": {
+    "v524288": "1.6.9"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "8c00c4511e57d261db19959d44d7fa0f2fe131bd"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.6.9) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
