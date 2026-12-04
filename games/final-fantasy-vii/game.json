@@ -1,0 +1,25 @@
+{
+ "title_id": "0100A5B00BDC6000",
+ "name": "FINAL FANTASY VII",
+ "version": "1.0.3_5",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "dcd75fdb03895e7e3811c13a26bfdd9bb0157176"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.3_5) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
