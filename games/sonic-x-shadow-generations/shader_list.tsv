@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=01005EA01C0FC000	engine=nxnative-d882075e9e20
-# SONIC X SHADOW GENERATIONS, built with nxnative at d882075e9e20. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=01005EA01C0FC000	engine=nxnative-ba0e9631ccf5
+# SONIC X SHADOW GENERATIONS, built with nxnative at ba0e9631ccf5. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
