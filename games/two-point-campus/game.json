@@ -1,0 +1,27 @@
+{
+ "title_id": "0100D4A012FF2000",
+ "name": "Two Point Campus",
+ "version": "10.2.144623",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1900544"
+   ],
+   "version_names": {
+    "v1900544": "10.2.144623"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "a0188ca7ff0bfbbf7c17ac6ef2051e3dd75bc5f2"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (10.2.144623) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
