@@ -1,0 +1,27 @@
+{
+ "title_id": "01008310154C4000",
+ "name": "Shadowrun: Dragonfall - Director's Cut",
+ "version": "1.3.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.3.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "a291c99dfc501effbaf6c950eda16303b8616459"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.3.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
