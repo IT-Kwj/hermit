@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=0100A6301214E000	engine=nxnative-c85b1f5a2d04
-# Fire Emblem Engage, built with nxnative at c85b1f5a2d04. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=0100A6301214E000	engine=nxnative-aa79f9d1a0ff
+# Fire Emblem Engage, built with nxnative at aa79f9d1a0ff. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
