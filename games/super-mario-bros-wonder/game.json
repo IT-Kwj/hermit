@@ -11,7 +11,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "d2ab6da987c5aa0dacd9e81a3793722a00b04e6f"
+    "commit": "ac96dd6fdfd9845ce90c10a849a2b1b4f7633afd"
    },
    "shader_list": "shader_list.tsv",
    "about": "nxnative's tested profile with Hermit's overlay and key-2 settings: 1.0.0, 1.0.1 or 1.2.1. 60 fps on an M1 Max."
