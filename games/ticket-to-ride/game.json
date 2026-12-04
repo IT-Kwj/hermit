@@ -1,0 +1,27 @@
+{
+ "title_id": "010081D01E246000",
+ "name": "Ticket To Ride",
+ "version": "1.10.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v655360"
+   ],
+   "version_names": {
+    "v655360": "1.10.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "de4b832c37ffd2a5d7e6752307081c16e5eba138"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.10.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

@@ -1,0 +1,27 @@
+{
+ "title_id": "010033500E0DC000",
+ "name": "Curious Expedition 2",
+ "version": "3.3.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v786432"
+   ],
+   "version_names": {
+    "v786432": "3.3.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "63ee2b6b712fc2f5031c61c194c3be5b109516cb"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (3.3.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

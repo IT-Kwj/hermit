@@ -1,0 +1,27 @@
+{
+ "title_id": "010071400F836000",
+ "name": "Voice of Cards: The Isle Dragon Roars",
+ "version": "1.0.3",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.0.3"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "b3a958359126f1f004d695359f6782c3aae47ac7"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.3) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

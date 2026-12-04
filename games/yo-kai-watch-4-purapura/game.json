@@ -1,0 +1,27 @@
+{
+ "title_id": "010086C00AF7C000",
+ "name": "Yo-kai Watch 4 PuraPura",
+ "version": "2.2.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v917504"
+   ],
+   "version_names": {
+    "v917504": "2.2.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "319a99038b188b3e3dfdf3978b47bca1002a8856"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.2.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

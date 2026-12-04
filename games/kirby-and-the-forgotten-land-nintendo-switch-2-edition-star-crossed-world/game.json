@@ -1,0 +1,11 @@
+{
+ "title_id": "04004D300C5AE001",
+ "name": "Kirby and the Forgotten Land – Nintendo Switch 2 Edition + Star-Crossed World",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "d2ab6da987c5aa0dacd9e81a3793722a00b04e6f"
+ },
+ "disk_gb": 50
+}

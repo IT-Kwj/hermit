@@ -82,7 +82,9 @@ def py():
 
 def run(cmd, env=None, cwd=None):
     r = subprocess.run([str(c) for c in cmd], env=env, cwd=cwd, capture_output=True, text=True)
-    if r.returncode: raise RuntimeError(f'{Path(str(cmd[1] if len(cmd) > 1 else cmd[0])).name}: ' + (r.stdout + r.stderr).strip()[-1500:])
+    if r.returncode:   # the compiler's error lines first: its last lines are only the commands it ran, and the log keeps 1,500 characters
+        out = (r.stdout + r.stderr).strip(); errors = [l for l in out.split('\n') if re.search(r'\b(error|fatal error):', l)]
+        raise RuntimeError(f'{Path(str(cmd[1] if len(cmd) > 1 else cmd[0])).name}: ' + ('\n'.join(dict.fromkeys(errors)) or out)[-1500:])
     return r.stdout
 
 

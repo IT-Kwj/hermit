@@ -1,0 +1,27 @@
+{
+ "title_id": "010076D00E4BA000",
+ "name": "Risk of Rain 2",
+ "version": "1.4.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1376256"
+   ],
+   "version_names": {
+    "v1376256": "1.4.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "d11185cc3a4791a6cbbea200b516bc7e6975b482"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.4.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

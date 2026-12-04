@@ -1,0 +1,27 @@
+{
+ "title_id": "01000D3015088000",
+ "name": "Mini Motorways",
+ "version": "1.22",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1703936"
+   ],
+   "version_names": {
+    "v1703936": "1.22"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "0ce16c1fc5e49842fc406ec6e500bf6a0668e784"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.22) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

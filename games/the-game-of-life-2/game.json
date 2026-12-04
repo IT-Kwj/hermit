@@ -1,0 +1,27 @@
+{
+ "title_id": "0100B620139D8000",
+ "name": "The Game Of Life 2",
+ "version": "1.0.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1048576"
+   ],
+   "version_names": {
+    "v1048576": "1.0.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "178e21c716989e0c4de830e3304cf27f77cd63c8"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

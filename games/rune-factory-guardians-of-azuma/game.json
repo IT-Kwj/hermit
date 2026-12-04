@@ -1,0 +1,27 @@
+{
+ "title_id": "01003AF0200B0000",
+ "name": "Rune Factory: Guardians of Azuma",
+ "version": "1.1.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "1.1.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "8c435e22405a644432ee47249d8eb077014a0d75"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.1.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

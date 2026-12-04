@@ -69,6 +69,8 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Xenoblade Chronicles X: Definitive Edition – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/0834cb6aebd151b6f153f8d6c12e11704e8ff951/dm/games/0400453019AA8001). | [games/xenoblade-chronicles-x-definitive-edition-nintendo-switch-2-edition](games/xenoblade-chronicles-x-definitive-edition-nintendo-switch-2-edition) |
 | Xenoblade Chronicles: Definitive Edition – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/2b5b41f8225559734f4ac84133ab83da21a9249f/dm/games/0400FF500E34A001). | [games/xenoblade-chronicles-definitive-edition-nintendo-switch-2-edition](games/xenoblade-chronicles-definitive-edition-nintendo-switch-2-edition) |
 | Cyberpunk 2077 | update v262144 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/5a6b46e9d00f98ceb5d3942ea901bccc492c16e5/dm/games/0400DDB020648000). | [games/cyberpunk-2077](games/cyberpunk-2077) |
+| Kirby and the Forgotten Land – Nintendo Switch 2 Edition + Star-Crossed World | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/b5ef57be5446bc5f86b3a1509f0a44cdd2ee47a3/dm/games/04004D300C5AE001). | [games/kirby-and-the-forgotten-land-nintendo-switch-2-edition-star-crossed-world](games/kirby-and-the-forgotten-land-nintendo-switch-2-edition-star-crossed-world) |
+| Red Dead Redemption: Nintendo Switch 2 Edition | update v458752 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/db1f0560dc1235d10021fa24597386d5966591db/dm/games/040000B0196AA000). | [games/red-dead-redemption-nintendo-switch-2-edition](games/red-dead-redemption-nintendo-switch-2-edition) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -102,6 +104,8 @@ The files your dump tool wrote, for example:
 | Xenoblade Chronicles X: Definitive Edition – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Xenoblade Chronicles: Definitive Edition – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Cyberpunk 2077 | `base/` and `updates/262144/` |
+| Kirby and the Forgotten Land – Nintendo Switch 2 Edition + Star-Crossed World | `base/` (exefs and romfs) |
+| Red Dead Redemption: Nintendo Switch 2 Edition | `base/` and `updates/458752/` |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 

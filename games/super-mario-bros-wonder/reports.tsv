@@ -1,3 +1,4 @@
 # How Super Mario Bros. Wonder ran on players' Macs, by build. Only reports that name the Mac are kept.
 # Columns: Mac, chip, memory (GB), macOS, build (game.json build id, with its commit when known), fps, peak memory (GB), notes, source, date (when known; tools/reports.py adds it)
 MacBook Pro	M1 Max	64	26.6	nxnative	60		1.0.0 + 1.0.1; frame time p50 16.7 ms	maintainer	2026-11-07
+Mac mini	M1	16	27.2.1	nxnative	60	5.0	pequenos travamentos, e pouquíssima instabilidade e correção de cores. no mais, tudo em ordem. boa jogabilidade. Played 2 h 51 min on 27 de nov. de 2026. GPU 5.8 ms a frame. Game: Super Mario Bros. Wonder (010015100B514000). Measured by the Hermit app's Performance tab.	switch2mac#182	2026-11-30

@@ -1,0 +1,27 @@
+{
+ "title_id": "0100E05011350000",
+ "name": "Wingspan",
+ "version": "1.7.723",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v4063232"
+   ],
+   "version_names": {
+    "v4063232": "1.7.723"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "dcecd27d644da00c352a24131888957508765839"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.7.723) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

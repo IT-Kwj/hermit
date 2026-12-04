@@ -14,7 +14,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "f4476ea23521d5f3a820d4719c4bcfbe9c1c0f48"
+    "commit": "b5ef57be5446bc5f86b3a1509f0a44cdd2ee47a3"
    },
    "shader_list": "shader_list.tsv",
    "about": "nxnative's profile (2.2.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays.",
@@ -28,7 +28,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "e2b5be619234190d2bce16144fca2271eb0272aa",
+    "commit": "dab0fe2475321c0838b2a7adbc4f01e2bde8f117",
     "builder": {
      "cwd": "games/xc3",
      "pip": [

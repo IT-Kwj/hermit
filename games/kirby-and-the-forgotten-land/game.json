@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "17416fee1a8ab3e74042fb15cbca765cda609d88",
+    "commit": "dab0fe2475321c0838b2a7adbc4f01e2bde8f117",
     "builder": {
      "script": "games/kirby/scripts/build_kirby.py",
      "args": [
@@ -51,7 +51,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "9e2d31c2ae1aca781d2e660b17289626f8433eb7"
+    "commit": "d2ab6da987c5aa0dacd9e81a3793722a00b04e6f"
    },
    "shader_list": "shader_list-nxnative.tsv",
    "about": "nxnative's profile (1.1.0) with Hermit's overlay and key-2 settings.",

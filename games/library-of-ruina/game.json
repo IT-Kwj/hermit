@@ -1,0 +1,27 @@
+{
+ "title_id": "0100E7A019246000",
+ "name": "Library Of Ruina",
+ "version": "1.03",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.03"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5e05125be070618917bdc132084b3631a92d06da"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.03) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
