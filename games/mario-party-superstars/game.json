@@ -1,6 +1,8 @@
 {
  "title_id": "01006FE013472000",
  "name": "Mario Party Superstars",
+ "app_name": "马力欧派对 超级明星",
+ "language": "zh-Hans",
  "version": "1.1.1",
  "console": "switch",
  "check": "daily",

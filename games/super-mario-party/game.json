@@ -1,6 +1,8 @@
 {
  "title_id": "010036B0034E4000",
  "name": "Super Mario Party",
+ "app_name": "超级马力欧派对",
+ "language": "zh-Hans",
  "version": "1.1.0",
  "console": "switch",
  "check": "daily",

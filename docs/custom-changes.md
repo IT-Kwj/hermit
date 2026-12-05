@@ -2,7 +2,7 @@
 
 本文档记录在本机对 switch2mac 项目做的自定义修改。合并上游最新代码、或引擎被重新拉取后，按这里的说明恢复这些改动。
 
-更新时间：2026-11-25
+更新时间：2026-12-06
 
 ## 修改总览
 
@@ -2917,4 +2917,130 @@ macOS App 分卷压缩包
 - App 内 `romfs.img`、`msl`、`pso` 三个符号链接在分卷清单中均保持为
   `lrwxr-xr-x`
 - 分包后磁盘可用空间约 33 GiB；耀西 App、原始 NUP、存档和其他游戏均未删除
+
+#### 2026-12-06：构建并安装《超级马力欧派对》1.1.0
+
+- 输入：
+  - `Downloads/Mac编译/party/Super Mario Party-010036B0034E4000--US--v0-.nsz`
+  - `Downloads/Mac编译/party/Super Mario Party-010036B0034E4800--US--v131072-.nsz`
+- 使用 nxnative `0fbc0cc9d615d97675d19d6a6e56cd923f7496b2`
+- `games/super-mario-party/game.json` 新增：
+  - `app_name`: `超级马力欧派对`
+  - `language`: `zh-Hans`
+- 使用 `party/logo.png`（1096×1096）作为 App 图标
+- 启动页、设置分区和游戏语言列表为中文；`tools/engine/patch.py`
+  补译了新上游设置项：
+  - `DM_NETWORK`：局域网联机
+  - `DM_PSO_WARM_MAX`：启动着色器上限，`No limit` 改为“不限制”
+  - `DM_HDR` 的英文说明和 `Off` 选项
+- 构建结果：
+  - 11,201 个 Mac shader 全部成功
+  - 160 条 render/mesh pipeline 预热成功，0 失败
+  - pipeline archive 约 4.3 GB
+  - App 约 9.5 GB，版本 1.1.0
+  - 严格深度签名通过
+- 已安装到：
+  `/Applications/超级马力欧派对.app`
+- 构建缓存 `work/010036B0034E4000` 约 13 GB，保留用于快速重建
+- 存档路径：
+  `Library/Application Support/nxnative/010036B0034E4000/`
+- 本次未自动启动游戏
+
+##### 2026-12-06：超级马力欧派对 1.1.0 分卷包
+
+- 从 `/Applications/超级马力欧派对.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/party/超级马力欧派对 1.1.0 macOS upload`
+- 分卷基名 `超级马力欧派对 1.1.0 macOS`，文件为 `.z01`、`.z02`
+  加最后 `.zip`，共 3 个数据文件、约 7.3 GiB
+- `7zz t` 完整测试通过：33 个目录、220 个文件，
+  解压后 10,153,497,030 字节，`Everything is Ok`
+- `zipinfo` 确认 3 个 App 内部符号链接按 `lrwxr-xr-x` 保存：
+  `romfs.img`、`msl`、`pso`
+- `解压说明.txt` 包含 SHA-256 检查、macOS 命令行合并/解压、
+  `ditto`、`codesign` 检查和 Keka 图形解压步骤
+- `<基名>.sha256` 覆盖 2 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+
+###### 2026-12-06：删除超级马力欧派对 App 与构建缓存
+
+- 按用户要求只删除：
+  - `/Applications/超级马力欧派对.app`（约 9.5 GB）
+  - `work/010036B0034E4000`（约 13 GB）
+  - `work/010036B0034E4000-engine-seed.tsv`
+- 保留：
+  - `Downloads/Mac编译/party` 的 NSZ 原始文件和 logo
+  - `Downloads/Mac编译/party/超级马力欧派对 1.1.0 macOS upload` 分卷包
+  - `Library/Application Support/nxnative/010036B0034E4000` 存档和运行数据
+  - 其他游戏及共用引擎
+- 清理后磁盘可用空间约 48 GiB
+
+#### 2026-12-06：构建并安装《马力欧派对 超级明星》1.1.1
+
+- 输入：
+  - `Downloads/Mac编译/superstar/Mario Party Superstars [01006FE013472000][v0].nsp`
+  - `Downloads/Mac编译/superstar/sxs-mario_party_superstars_v131072.nsp`
+- 使用 nxnative `776d44be6df2bab5bcb5fe9f0526dbb3a1a62ca1`
+- `games/mario-party-superstars/game.json` 新增：
+  - `app_name`: `马力欧派对 超级明星`
+  - `language`: `zh-Hans`
+- 使用 `superstar/super.png` 作为 App 图标；包内 `AppIcon.icns`
+  为 1024×1024，文件约 3.6 MB
+- 启动页、设置分区、当前实际暴露的 18 条设置及游戏语言列表均为中文；
+  `DM_LANG` 默认值为 `zh-Hans`
+- `tools/engine/patch.py` 补译了新上游设置项：
+  - `DM_NETWORK`：局域网联机
+  - `DM_PSO_WARM_MAX`：启动着色器上限，`No limit` 改为“不限制”
+  - `DM_HDR` 的中文说明及 `Off` 选项
+- 构建结果：
+  - 82,790 个 Mac shader 全部成功，0 个失败，0 个缓存命中
+  - pipeline archive：151 批全部完成，约 10.3 GB
+  - 1,187 条 render/mesh pipeline 预热成功，0 失败
+  - App 约 21.6 GB，版本 1.1.1
+  - `CFBundleIdentifier`: `org.nxnative.01006fe013472000`
+  - 严格深度签名通过
+- 已安装到：
+  `/Applications/马力欧派对 超级明星.app`
+- 安装后再次通过严格深度签名校验；安装时清理了 App 不再需要的构建文件
+  约 3.3 GB，shader 缓存继续保留
+- 存档路径：
+  `Library/Application Support/nxnative/01006FE013472000/`
+- 日志路径：
+  `Library/Logs/nxnative/01006FE013472000.log`
+- 本次未自动启动游戏
+
+##### 2026-12-06：马力欧派对 超级明星 1.1.1 分卷包
+
+- 从 `/Applications/马力欧派对 超级明星.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/马力欧派对 超级明星 1.1.1 upload`
+- 分卷基名 `马力欧派对 超级明星 1.1.1 macOS`，文件为 `.z01` 至
+  `.z05` 加最后 `.zip`，共 6 个数据文件、约 16 GiB
+- `7zz t` 完整测试通过：33 个目录、860 个文件，
+  解压后 23,183,544,402 字节，`Everything is Ok`
+- `zipinfo` 确认 3 个 App 内部符号链接按 `lrwxr-xr-x` 保存：
+  `romfs.img`、`msl`、`pso`
+- 上传目录已放入指定微信图片，并按
+  `docs/templates/解压说明模板.txt` 生成中文 `解压说明.txt`
+- `<基名>.sha256` 覆盖 5 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 分包后磁盘可用空间约 26 GiB；`/Applications` 中的 App、存档、
+  原始 NSP 和其他游戏均未删除
+
+###### 2026-12-06：删除马力欧派对 超级明星 App 与构建缓存
+
+- 按用户要求只删除：
+  - `/Applications/马力欧派对 超级明星.app`（约 22 GB）
+  - `work/01006FE013472000`（约 38 GB）
+  - `work/01006FE013472000-engine-seed.tsv`
+- 保留：
+  - `Library/Application Support/nxnative/01006FE013472000`
+    存档和运行数据（约 8 MB）
+  - `Downloads/Mac编译/superstar` 的原始 NSP 和 logo
+  - `Downloads/Mac编译/马力欧派对 超级明星 1.1.1 upload`
+    的全部分卷、SHA-256、说明和群图片（约 16 GiB）
+  - 其他游戏的 App、构建缓存、引擎和存档
+- 清理后磁盘可用空间从约 26 GiB 增至约 67 GiB
 
