@@ -1,0 +1,27 @@
+{
+ "title_id": "01008CD0172D6000",
+ "name": "DREDGE",
+ "version": "1.5.3",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v786432"
+   ],
+   "version_names": {
+    "v786432": "1.5.3"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "c90e6483cd529eba165168d7cc302fbb484a962f"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.5.3) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
