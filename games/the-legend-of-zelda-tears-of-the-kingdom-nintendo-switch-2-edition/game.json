@@ -1,0 +1,11 @@
+{
+ "title_id": "0400F2C0115B6001",
+ "name": "The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "c6523f33573efcf15242bf0400f1e42dbceea9be"
+ },
+ "disk_gb": 50
+}
