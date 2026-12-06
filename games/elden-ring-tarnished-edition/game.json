@@ -1,0 +1,11 @@
+{
+ "title_id": "0400F5802371E000",
+ "name": "ELDEN RING Tarnished Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "7f791a84152a8d3b24e232e5848d37cc98d57d82"
+ },
+ "disk_gb": 50
+}
