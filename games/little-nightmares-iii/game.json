@@ -1,0 +1,27 @@
+{
+ "title_id": "010066101A55A000",
+ "name": "Little Nightmares III",
+ "version": "1.2.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "1.2.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "fa9cdc43936f6b92f450e196d5dcd8580ea06a9d"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

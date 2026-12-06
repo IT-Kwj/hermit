@@ -1,0 +1,27 @@
+{
+ "title_id": "0100A21017C42000",
+ "name": "Another Crab's Treasure",
+ "version": "2.0.001.6",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v655360"
+   ],
+   "version_names": {
+    "v655360": "2.0.001.6"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "cbb889fe3e81140632db81760c6ada1244b2cf45"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.0.001.6) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

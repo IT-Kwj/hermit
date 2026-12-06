@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=0100B1C0249B4000	engine=nxnative-aa6431a46175
-# Frostpunk, built with nxnative at aa6431a46175. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=0100B1C0249B4000	engine=nxnative-ac96dd6fdfd9
+# Frostpunk, built with nxnative at ac96dd6fdfd9. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
