@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "122cabc4233d634d39fe845e59f13f8b1e42ce97",
+    "commit": "a6c3fdb9a9053a06e0a2c5c5ebb828c38e54d67f",
     "builder": {
      "script": "games/ssbu/scripts/build_ssbu.py",
      "args": [
