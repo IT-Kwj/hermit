@@ -1,0 +1,27 @@
+{
+ "title_id": "0100183010F12000",
+ "name": "JUMP FORCE Deluxe Edition",
+ "version": "1.08",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v458752"
+   ],
+   "version_names": {
+    "v458752": "1.08"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "fdb99ccd9d8c342067a9daa974c7ec89e3b96beb"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.08) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
