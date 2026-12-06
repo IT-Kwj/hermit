@@ -53,7 +53,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "5ffafcc0e4bfc37ed7f0907af47e0b96492faeef"
+    "commit": "1005f7ef3825ab3bd51bad38c85ca85f315f095a"
    },
    "about": "Upstream nxnative with Hermit's overlay and key-2 settings, for version 1.4.3.",
    "version_names": {
