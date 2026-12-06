@@ -1,0 +1,27 @@
+{
+ "title_id": "010097100EDD6000",
+ "name": "Little Nightmares II",
+ "version": "1.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "39f77b6966eb7d2b64378e62f1dd4b678d720dbf"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

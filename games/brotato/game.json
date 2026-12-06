@@ -1,0 +1,27 @@
+{
+ "title_id": "01002EF01A316000",
+ "name": "Brotato",
+ "version": "1.1.15.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v851968"
+   ],
+   "version_names": {
+    "v851968": "1.1.15.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "aa79f9d1a0ff9bdd729e056812c00c503d3a8dc5"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.1.15.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

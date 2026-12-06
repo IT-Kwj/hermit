@@ -1,0 +1,27 @@
+{
+ "title_id": "0100F9F00C696000",
+ "name": "Crash™ Team Racing Nitro-Fueled",
+ "version": "1.0.15",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v983040"
+   ],
+   "version_names": {
+    "v983040": "1.0.15"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5ffafcc0e4bfc37ed7f0907af47e0b96492faeef"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.15) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

@@ -1,0 +1,11 @@
+{
+ "title_id": "040012F028BC2000",
+ "name": "The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "82bf71f7a29f8b2205b1a2ec5c6e0d4cc65d1550"
+ },
+ "disk_gb": 50
+}
