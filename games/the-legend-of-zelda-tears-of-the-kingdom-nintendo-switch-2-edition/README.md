@@ -1,12 +1,12 @@
 # The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition
 
-Title ID `0400F2C0115B6001`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/cc72698b02c913c9ecb2ef83a07dc62a023bacef/dm/games/0400F2C0115B6001) for how far it plays and on which Mac.
+Title ID `0400F2C0115B6001`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/622f58fea51450a6825629c36aabb6a088d3c2ec/dm/games/0400F2C0115B6001) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400F2C0115B6001`](https://github.com/seedds/nxnative/tree/cc72698b02c913c9ecb2ef83a07dc62a023bacef/dm/games/0400F2C0115B6001) |
+| Profile and notes | [nxnative `dm/games/0400F2C0115B6001`](https://github.com/seedds/nxnative/tree/622f58fea51450a6825629c36aabb6a088d3c2ec/dm/games/0400F2C0115B6001) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
