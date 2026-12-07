@@ -1,0 +1,11 @@
+{
+ "title_id": "040074F013262001",
+ "name": "Xenoblade Chronicles 3 – Nintendo Switch 2 Edition",
+ "version": "update v786432",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "c1ee242c04ac5b1a2604bad9bf6acabf6b7596e6"
+ },
+ "disk_gb": 50
+}
