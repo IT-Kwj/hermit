@@ -3044,3 +3044,81 @@ macOS App 分卷压缩包
   - 其他游戏的 App、构建缓存、引擎和存档
 - 清理后磁盘可用空间从约 26 GiB 增至约 67 GiB
 
+#### 2026-12-06：构建并安装《植物大战僵尸：重植版》1.5.1
+
+- 输入：
+  - `Downloads/Mac编译/ZWDZJS/Plants vs. Zombies Replanted for Nintendo Switch™ v1.0.766 [01008C50239BE000][v0].nsz`
+  - `Downloads/Mac编译/ZWDZJS/Plants vs. Zombies Replanted for Nintendo Switch™ v1.5.1[01008C50239BE800][v393216][UPD].nsz`
+  - `Downloads/Mac编译/ZWDZJS/DLC/Plants vs. Zombies Replanted for Nintendo Switch[01008C50239BF001][v0].nsz`
+- 使用 `Downloads/Mac编译/prod.keys`，通过 nxnative
+  `cbb889fe3e81140632db81760c6ada1244b2cf45` 构建
+- `games/plants-vs-zombies-replanted-for-nintendo-switchtm/game.json` 新增：
+  - `app_name`: `植物大战僵尸：重植版`
+  - `language`: `zh-Hans`
+- 使用 `ZWDZJS/logo.png` 作为 App 图标；包内 `AppIcon.icns`
+  为 1024×1024，文件约 3.3 MB
+- 游戏语言列表为 `en-US ja fr de es zh-Hant zh-Hans pt-BR`；
+  默认选择 `zh-Hans`（简体中文）
+- DLC 已写入 App：
+  `Contents/PlugIns/AddOnContent.bundle/Contents/Resources/aoc/1.img`
+- `tools/engine/patch.py` 补译了上游新增设置：
+  - `DM_PAUSE_ON_FOCUS_LOSS`：失焦时暂停
+  - `DM_KBD_PLAYER`：键盘模式及其三种选项和说明
+  - `DM_PAD_BACKGROUND`：后台控制器
+  - `DM_STICK_DEADZONE_L/R`：左右摇杆死区
+  - 同时修复了为只有 7 列且原先没有说明的设置追加中文说明时的越界
+- 启动页、设置分区、25 条设置及启动前说明均已核对为中文
+- 构建结果：
+  - 2,008 个 Mac shader 全部成功，0 个失败
+  - pipeline archive 约 42.1 MB
+  - 48 条预热门记录、44 条 render pipeline 预热，0 失败
+  - App 约 1.9 GB，版本 1.5.1
+  - `CFBundleIdentifier`: `org.nxnative.01008c50239be000`
+  - 严格深度签名通过
+- 第一次拉取 nxnative 时 GitHub 超时；使用 Clash Verge 的本地代理
+  `127.0.0.1:7897` 后成功
+- 已安装到：
+  `/Applications/植物大战僵尸：重植版.app`
+- 安装后再次通过严格深度签名校验；清理了 App 不再需要的构建文件
+  约 5.3 GB，shader 缓存继续保留
+- 存档路径：
+  `Library/Application Support/nxnative/01008C50239BE000/`
+- 日志路径：
+  `Library/Logs/nxnative/01008C50239BE000.log`
+- 本次未自动启动游戏
+
+##### 2026-12-06：植物大战僵尸：重植版 1.5.1 分卷包
+
+- 从 `/Applications/植物大战僵尸：重植版.app` 使用
+  `zip -q -y -fz -n .img -s 1g -r` 生成 1 GiB 分卷
+- App 本身小于 3 GiB，若使用常规 3 GiB 分卷只会得到一个 `.zip`；
+  为保证实际分包，本次使用 1 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/ZWDZJS/植物大战僵尸：重植版 1.5.1 upload`
+- 分卷基名 `植物大战僵尸：重植版 1.5.1 macOS`，文件为 `.z01`
+  加最后 `.zip`，共 2 个数据文件、约 1.8 GiB
+- `7zz t` 完整测试通过：38 个目录、102 个文件，
+  解压后 2,060,016,172 字节，`Everything is Ok`
+- `zipinfo` 确认 4 个 App 内部符号链接按 `lrwxr-xr-x` 保存：
+  `aoc`、`romfs.img`、`msl`、`pso`
+- 上传目录已放入指定微信图片，并按
+  `docs/templates/解压说明模板.txt` 生成中文 `解压说明.txt`
+- `<基名>.sha256` 覆盖分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 分包后磁盘可用空间约 79 GiB；`/Applications` 中的 App、存档、
+  `ZWDZJS` 原始游戏文件和 DLC 均未删除
+
+###### 2026-12-07：删除植物大战僵尸：重植版 App 与构建缓存
+
+- 按用户要求只删除：
+  - `/Applications/植物大战僵尸：重植版.app`（约 1.9 GB）
+  - `work/01008C50239BE000`（约 253 MB）
+  - `work/01008C50239BE000-engine-seed.tsv`
+- 保留：
+  - `Library/Application Support/nxnative/01008C50239BE000`
+    存档和运行数据（约 44 KB）
+  - `Downloads/Mac编译/ZWDZJS` 的原始本体、1.5.1 更新、DLC 和 logo
+  - 其他游戏的 App、构建缓存、引擎和存档
+- 本次清理前，1.5.1 分卷上传目录已不在 `ZWDZJS` 中；清理过程没有改动它
+- 清理后磁盘可用空间从约 81 GiB 增至约 83 GiB
+

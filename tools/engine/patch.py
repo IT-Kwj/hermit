@@ -615,6 +615,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_UPSCALER': '游戏内置升频器',
         'DM_LANG': '游戏语言',
         'DM_FULLSCREEN': '显示模式',
+        'DM_PAUSE_ON_FOCUS_LOSS': '失焦时暂停',
         'DM_OVERLAY': '性能悬浮层',
         'DM_MIC': '麦克风',
         'DM_MIC_BOOST': '麦克风灵敏度',
@@ -624,6 +625,10 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_RUMBLE_GAIN': '震动强度',
         'DM_RUMBLE_MIN': '震动阈值',
         'DM_PAD_PRESS_TO_JOIN': '按键加入',
+        'DM_KBD_PLAYER': '键盘模式',
+        'DM_PAD_BACKGROUND': '后台控制器',
+        'DM_STICK_DEADZONE_L': '左摇杆死区',
+        'DM_STICK_DEADZONE_R': '右摇杆死区',
         'DM_SW2': 'Switch 2 手柄',
         'DM_NETWORK': '局域网联机',
         'DM_PRESENT_SNAP': '帧缓冲',
@@ -655,6 +660,11 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_PRESENT_UPSCALE': '会使用更多 GPU 时间，可能增加发热。',
         'DM_HDR': '在支持 HDR（EDR）的屏幕上画面更亮。屏幕更亮会增加功耗。',
         'DM_OVERLAY': '游戏中按 1 键循环切换：紧凑（帧率 + 分辨率）→ 详细（图表、GPU、帧时间、CPU、内存）→ 关闭。',
+        'DM_PAUSE_ON_FOCUS_LOSS': '游戏窗口失去焦点时暂停游戏、画面和声音，重新激活窗口后继续。',
+        'DM_KBD_PLAYER': '共享：所有键盘和第一个手柄控制同一名玩家。独立：所有键盘共同控制另一名玩家，并在第一次按下映射按键时加入。每键盘：每个实体键盘都在第一次按下映射按键时加入为独立玩家。可配合“按键加入”决定键盘和手柄的玩家顺序。每键盘模式需要 macOS 的输入监控权限；授权后重新启动 App 生效，未授权时采用独立模式。',
+        'DM_PAD_BACKGROUND': '其他窗口位于前台时，手柄仍可继续操作游戏；键盘和鼠标仍会停止。',
+        'DM_STICK_DEADZONE_L': '左摇杆移动幅度低于此值时不会输入游戏；数值越高越不容易触发漂移，但精细操作范围也会变小。',
+        'DM_STICK_DEADZONE_R': '右摇杆移动幅度低于此值时不会输入游戏；数值越高越不容易触发漂移，但精细操作范围也会变小。',
         'DM_MIC': '让需要听声音的游戏能够听到你，例如通过哼唱或吹口哨来演奏时之笛。系统只会询问一次麦克风权限；在 iPhone 上，游戏声音会通过同时录音的音频会话播放。推荐开启以使用语音演奏时之笛。',
         'DM_MIC_GAIN': '提高较轻微的麦克风输入；过高时也会更容易收入环境声。',
         'DM_MIC_BOOST': '提高房间里较轻微、但仍能被识别出的哼唱和口哨声。高灵敏度还能听到更轻的音符，但也会收入更多环境声和游戏自身声音；关闭时把原始麦克风输入交给游戏。',
@@ -686,6 +696,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         ('Game decides', '游戏决定'), ('Locked 30 fps', '锁定 30 帧'), ('Locked 60 fps', '锁定 60 帧'),
         ('Match screen', '匹配屏幕'), ('iPhone Duo screen', 'iPhone Duo 屏幕'),
         ('Automatic', '自动'), ('Game default', '游戏默认'),
+        ('Shared', '共享'), ('Separate', '独立'), ('Per keyboard', '每键盘'), ('Default', '默认'),
         ('No limit', '不限制'),
         ('Fit', '适配'), ('Fill', '填充'),
     )
@@ -699,7 +710,9 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
             fields[2] = fields[2]
             for old, new in options: fields[2] = fields[2].replace(old, new)
             fields[6] = labels[fields[0]]
-            if fields[0] in notes: fields[7] = notes[fields[0]]
+            if fields[0] in notes:
+                if len(fields) < 8: fields.extend([''] * (8 - len(fields)))
+                fields[7] = notes[fields[0]]
             body = '\t'.join(fields)
         out.append(body + ending)
     t = ''.join(out)
