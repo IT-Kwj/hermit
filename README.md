@@ -72,6 +72,9 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Kirby and the Forgotten Land – Nintendo Switch 2 Edition + Star-Crossed World | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/b5ef57be5446bc5f86b3a1509f0a44cdd2ee47a3/dm/games/04004D300C5AE001). | [games/kirby-and-the-forgotten-land-nintendo-switch-2-edition-star-crossed-world](games/kirby-and-the-forgotten-land-nintendo-switch-2-edition-star-crossed-world) |
 | Red Dead Redemption: Nintendo Switch 2 Edition | update v458752 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/db1f0560dc1235d10021fa24597386d5966591db/dm/games/040000B0196AA000). | [games/red-dead-redemption-nintendo-switch-2-edition](games/red-dead-redemption-nintendo-switch-2-edition) |
 | The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/5e76f31a9b7418c1f7b80ce94f94a902a2274386/dm/games/040012F028BC2000). | [games/the-witcher-3-wild-hunt-nintendo-switch-2-edition](games/the-witcher-3-wild-hunt-nintendo-switch-2-edition) |
+| The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c6523f33573efcf15242bf0400f1e42dbceea9be/dm/games/0400F2C0115B6001). | [games/the-legend-of-zelda-tears-of-the-kingdom-nintendo-switch-2-edition](games/the-legend-of-zelda-tears-of-the-kingdom-nintendo-switch-2-edition) |
+| ELDEN RING Tarnished Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/7f791a84152a8d3b24e232e5848d37cc98d57d82/dm/games/0400F5802371E000). | [games/elden-ring-tarnished-edition](games/elden-ring-tarnished-edition) |
+| Xenoblade Chronicles 3 – Nintendo Switch 2 Edition | update v786432 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c1ee242c04ac5b1a2604bad9bf6acabf6b7596e6/dm/games/040074F013262001). | [games/xenoblade-chronicles-3-nintendo-switch-2-edition](games/xenoblade-chronicles-3-nintendo-switch-2-edition) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -108,6 +111,9 @@ The files your dump tool wrote, for example:
 | Kirby and the Forgotten Land – Nintendo Switch 2 Edition + Star-Crossed World | `base/` (exefs and romfs) |
 | Red Dead Redemption: Nintendo Switch 2 Edition | `base/` and `updates/458752/` |
 | The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| The Legend of Zelda: Tears of the Kingdom – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| ELDEN RING Tarnished Edition | `base/` (exefs and romfs) |
+| Xenoblade Chronicles 3 – Nintendo Switch 2 Edition | `base/` and `updates/786432/` |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
