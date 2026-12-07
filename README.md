@@ -78,6 +78,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Resident Evil 7 Biohazard Gold Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/8efc673d2780acf204184156661285a1b1cd9e37/dm/games/0400101024F7A000). | [games/resident-evil-7-biohazard-gold-edition](games/resident-evil-7-biohazard-gold-edition) |
 | Devil May Cry 5 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/fbc16fb603f674dd4862d405aa13fe5a8f3db07a/dm/games/0400CA902660C000). | [games/devil-may-cry-5](games/devil-may-cry-5) |
 | Hollow Knight: Silksong – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c9b656d46cbd4b709b0fd835e46f067afbec692f/dm/games/040013C00E930000). | [games/hollow-knight-silksong-nintendo-switch-2-edition](games/hollow-knight-silksong-nintendo-switch-2-edition) |
+| Hogwarts Legacy | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/0b88bef31c8edbbae0d2e35a4b2c86e3f0da9b10/dm/games/04009570209F8000). | [games/hogwarts-legacy](games/hogwarts-legacy) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -120,6 +121,7 @@ The files your dump tool wrote, for example:
 | Resident Evil 7 Biohazard Gold Edition | `base/` (exefs and romfs) |
 | Devil May Cry 5 | `base/` (exefs and romfs) |
 | Hollow Knight: Silksong – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Hogwarts Legacy | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
