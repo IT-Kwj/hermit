@@ -30,7 +30,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "ba97cd07c1fa52eec29a8476a1e49ef9a268e562"
+    "commit": "c718f7ea7e76ca25467a59f61ab5086fec5eb3d5"
    },
    "shader_list": "shader_list.tsv",
    "about": "Upstream nxnative with Hermit's overlay and key-2 settings: nxnative's own Ocarina of Time profile, kept up to date with its main branch.",
