@@ -1,0 +1,25 @@
+{
+ "title_id": "0100F7901971C000",
+ "name": "Dungeons 4 - Nintendo Switch™ Edition",
+ "version": "v1.11",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "19fc0b20e540ddecabefc40cf3e956b21297ea8a"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (v1.11) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
