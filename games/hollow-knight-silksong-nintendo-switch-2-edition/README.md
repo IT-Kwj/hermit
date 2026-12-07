@@ -1,12 +1,12 @@
 # Hollow Knight: Silksong – Nintendo Switch 2 Edition
 
-Title ID `040013C00E930000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/c9b656d46cbd4b709b0fd835e46f067afbec692f/dm/games/040013C00E930000) for how far it plays and on which Mac.
+Title ID `040013C00E930000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/7479b1d38898d28c27af318ef3d74ab33e006a4d/dm/games/040013C00E930000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040013C00E930000`](https://github.com/seedds/nxnative/tree/c9b656d46cbd4b709b0fd835e46f067afbec692f/dm/games/040013C00E930000) |
+| Profile and notes | [nxnative `dm/games/040013C00E930000`](https://github.com/seedds/nxnative/tree/7479b1d38898d28c27af318ef3d74ab33e006a4d/dm/games/040013C00E930000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
