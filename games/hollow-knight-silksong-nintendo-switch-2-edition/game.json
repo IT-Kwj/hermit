@@ -1,0 +1,11 @@
+{
+ "title_id": "040013C00E930000",
+ "name": "Hollow Knight: Silksong – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "c9b656d46cbd4b709b0fd835e46f067afbec692f"
+ },
+ "disk_gb": 50
+}
