@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=0100670014482003	engine=nxnative-4a1d37560854
-# Assassin’s Creed Revelations — The Lost Archive, built with nxnative at 4a1d37560854. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=0100670014482003	engine=nxnative-da369ef9ada7
+# Assassin’s Creed Revelations — The Lost Archive, built with nxnative at da369ef9ada7. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
