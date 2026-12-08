@@ -1,0 +1,11 @@
+{
+ "title_id": "0400101024F7A000",
+ "name": "Resident Evil 7 Biohazard Gold Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "1d4838df8318569ff925896d1eaffce1765b54d7"
+ },
+ "disk_gb": 50
+}

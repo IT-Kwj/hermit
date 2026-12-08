@@ -1,0 +1,27 @@
+{
+ "title_id": "01000AD01F94A000",
+ "name": "Tony Hawk's™ Pro Skater™ 3 + 4",
+ "version": "1.07",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.07"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5c88cf9a6285d4c2581367f1ce0743bf4b84e469"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.07) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
