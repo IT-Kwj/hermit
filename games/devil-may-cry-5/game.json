@@ -1,0 +1,11 @@
+{
+ "title_id": "0400CA902660C000",
+ "name": "Devil May Cry 5",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "3e59c1665d59d54fda74d037e99957ffd5add6f7"
+ },
+ "disk_gb": 50
+}

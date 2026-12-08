@@ -1,3 +1,3 @@
-# switch2mac shared shader list	game=01007C50132C8000	engine=nxnative-0b02a811308c
-# Ace Angler: Fishing Spirits, built with nxnative at 0b02a811308c. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
+# switch2mac shared shader list	game=01007C50132C8000	engine=nxnative-1d4838df8318
+# Ace Angler: Fishing Spirits, built with nxnative at 1d4838df8318. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.

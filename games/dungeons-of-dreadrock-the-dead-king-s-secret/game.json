@@ -1,0 +1,27 @@
+{
+ "title_id": "0100DC601B96E000",
+ "name": "Dungeons of Dreadrock - The Dead King's Secret",
+ "version": "1.07",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.07"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "72bec7ba4452348df4d7b6177114a7c511e7905d"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.07) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
