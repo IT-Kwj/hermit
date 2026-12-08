@@ -33,7 +33,8 @@
    "watch": [
     "games/worldend"
    ],
-   "about": "ly05010419's MacNativeGames (MIT), its worldend port: Community port, experimental. The title, the story scenes, name entry and the first choice were played by its contributor, up to the end of the first loop; not every route. Base game 1.0.0 (.nsp or .xci) only. Needs Xcode with the macOS 26 SDK. Not built through Hermit yet.",
+   "check": "never",
+   "about": "ly05010419's MacNativeGames (MIT), its worldend port: Community port, experimental. The title, the story scenes, name entry and the first choice were played by its contributor, up to the end of the first loop; not every route. Base game 1.0.0 (.nsp or .xci) only. Needs Xcode with the macOS 26 SDK. Not built through Hermit yet. MacNativeGames removed games/worldend in e2cbf2951539, so Hermit stays pinned at its last commit (52c76a72d228).",
    "plays": "the base game 1.0.0 only (no update)",
    "update_versions": [],
    "no_update": true,
