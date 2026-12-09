@@ -1,0 +1,11 @@
+{
+ "title_id": "04000470212CE000",
+ "name": "Kunitsu-Gami: Path of the Goddess",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "0ada6d3948138829022430f73f5655c45ba67868"
+ },
+ "disk_gb": 50
+}

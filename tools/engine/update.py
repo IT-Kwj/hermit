@@ -21,7 +21,7 @@
 A game's build is: for hermit-builds, every commit; for nxnative, the commits that change its profile (dm/games/<title ID>; game.json "watch" lists other paths); for pokopia-native, every commit
 of that repository. The newest such commit on the default branch (or the engine's "branch") is the one taken. Uses gh (signed in) or GitHub's public API.
 """
-import time, json, os, re, shutil, subprocess, sys, urllib.request
+import base64, time, json, os, re, shutil, subprocess, sys, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,11 +31,19 @@ ENGINES = ROOT / 'engines'
 def say(m): print(m, flush=True)
 
 
-def api(path):   # GitHub REST, through gh when it is signed in (higher rate limit), else anonymously
+def api(path):   # GitHub REST, through GH_TOKEN/GITHUB_TOKEN or gh when signed in (higher rate limit), else anonymously
+    url = f'https://api.github.com/{path}'
+    hdr = {'User-Agent': 'switch2mac', 'Accept': 'application/vnd.github+json'}
+    tok = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+    if tok:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=dict(hdr, Authorization=f'Bearer {tok}')), timeout=30) as f:
+            return json.load(f)
     if shutil.which('gh'):
         r = subprocess.run(['gh', 'api', path], capture_output=True, text=True)
         if r.returncode == 0: return json.loads(r.stdout)
-    with urllib.request.urlopen(urllib.request.Request(f'https://api.github.com/{path}', headers={'User-Agent': 'switch2mac', 'Accept': 'application/vnd.github+json'}), timeout=30) as f:
+        m = re.search(r'\bHTTP (403|404|410|422)\b', r.stderr)
+        if m: raise urllib.error.HTTPError(url, int(m[1]), r.stderr.strip(), None, None)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=30) as f:
         return json.load(f)
 
 
@@ -45,7 +53,8 @@ def games():   # one entry a game and build (Mario Kart World has two: Hermit's 
         g = json.loads(p.read_text())
         bs = g.get('builds') or ([{'id': g['engine']['kind'], 'engine': g['engine'], 'shader_list': 'shader_list.tsv'}] if g.get('engine') else [])
         for b in bs:
-            out.append(dict(g, **({'watch': b['watch']} if 'watch' in b else {}), engine=b['engine'], dir=p.parent, json=p, list=p.parent / b.get('shader_list', 'shader_list.tsv'),
+            out.append(dict(g, **({'watch': b['watch']} if 'watch' in b else {}), **({'check': b['check']} if 'check' in b else {}),
+                            engine=b['engine'], dir=p.parent, json=p, list=p.parent / b.get('shader_list', 'shader_list.tsv'),
                             name=g['name'] + (f' ({b["id"]} build)' if len(bs) > 1 else '')))
     return out
 
@@ -112,7 +121,7 @@ def prepare(g, sha, compile_host):   # the new engine with the front end added, 
             for s in b['steps']:
                 if s['cmd'][0] == 'make': targets |= {x for x in s['cmd'][1:] if '=' not in x}
                 files += [f'{cwd}/{x}' for x in s['cmd'] if x.endswith('.py') and '{' not in x]
-        else: files = [b['script']] if b else ['build_app.py', 'games/totk']   # a community port: its own builder script
+        else: files = [b['script']] if b else list(dict.fromkeys(['build_app.py'] + [p for p in g.get('watch', ['games/totk']) if p and p != 'build_app.py']))   # a community port: its own builder script
         for f in dict.fromkeys(files):
             if not (d / f).exists(): raise RuntimeError(f'the new commit has no {f}')
         if b.get('steps'):
@@ -155,22 +164,39 @@ def slug(name):   # a folder name: letters and digits, accents dropped ("Pokémo
     return re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower()).strip('-')
 
 
-def new_games():   # [(title ID, name, version, newest commit of its profile)]: nxnative's Switch 2 profiles Hermit has no folder for
+def _nx_game_info(tid):   # (title ID, name, version, newest commit sha, commit subject) from nxnative's dm/games/<tid>
+    tsv = base64.b64decode(api(f'repos/seedds/nxnative/contents/dm/games/{tid}/game.tsv?ref=main')['content']).decode('utf-8', 'replace')
+    name = next((l.split('\t', 1)[1].strip() for l in tsv.splitlines() if l.startswith('name\t')), tid)
+    build = next((l.split('\t') for l in tsv.splitlines() if l.startswith('build\t')), ['build', 'v0'])
+    c = api(f'repos/seedds/nxnative/commits?per_page=1&path=dm/games/{tid}')[0]
+    return (tid, name, build[1] if tid.startswith('04') else versions_of(tsv), c['sha'], c['commit']['message'].split('\n')[0])
+
+
+def new_games(check=False):   # [(title ID, name, version, newest commit of its profile)]: nxnative's Switch 2 and Switch profiles Hermit has no folder for
     have = {g['title_id'] for g in games()} | {json.loads(p.read_text())['title_id'] for p in (ROOT / 'games').glob('*/game.json')}
-    out = []
-    for item in api('repos/seedds/nxnative/contents/dm/games?ref=main'):
-        tid = item['name']
-        if item['type'] != 'dir' or not re.fullmatch(r'0[14][0-9A-F]{14}', tid) or tid in have: continue   # Switch 2 (04...) and Switch (01...) games
-        import base64, urllib.error
-        try: tsv = base64.b64decode(api(f'repos/seedds/nxnative/contents/dm/games/{tid}/game.tsv?ref=main')['content']).decode('utf-8', 'replace')
-        except urllib.error.HTTPError as x:   # a folder nxnative is still making (no game.tsv yet): not a profile, and it must not hide the others
-            if x.code != 404: raise
-            say(f'new games: {tid} in nxnative has no game.tsv yet, skipped'); continue
-        name = next((l.split('\t', 1)[1].strip() for l in tsv.splitlines() if l.startswith('name\t')), tid)
-        build = next((l.split('\t') for l in tsv.splitlines() if l.startswith('build\t')), ['build', 'v0'])
-        c = api(f'repos/seedds/nxnative/commits?per_page=1&path=dm/games/{tid}')[0]
-        out.append((tid, name, build[1] if tid.startswith('04') else versions_of(tsv), c['sha'], c['commit']['message'].split('\n')[0]))
-    return out
+    dm = api('repos/seedds/nxnative/contents/dm?ref=main')
+    games_sha = next((x['sha'] for x in dm if x['name'] == 'games'), None)
+    tree = api(f'repos/seedds/nxnative/git/trees/{games_sha}?recursive=1') if games_sha else {'truncated': True}
+    if not tree.get('truncated'):
+        tids = sorted(x['path'].split('/')[0] for x in tree['tree']
+                      if x['type'] == 'blob' and x['path'].endswith('/game.tsv') and x['path'].count('/') == 1
+                      and re.fullmatch(r'0[14][0-9A-F]{14}', x['path'].split('/')[0]) and x['path'].split('/')[0] not in have)
+    else:   # fallback if the tree ever truncates
+        tids = []
+        for item in api('repos/seedds/nxnative/contents/dm/games?ref=main'):
+            tid = item['name']
+            if item['type'] == 'dir' and re.fullmatch(r'0[14][0-9A-F]{14}', tid) and tid not in have:
+                tids.append(tid)
+    if check: return [(tid, tid, '', '', '') for tid in tids]
+    def iter_games():
+        for tid in tids:
+            try: yield _nx_game_info(tid)
+            except urllib.error.HTTPError as x:
+                if x.code == 404: say(f'new games: {tid} in nxnative has no game.tsv yet, skipped')
+                else: say(f'new games: {tid} skipped ({x})')
+            except Exception as x:
+                say(f'new games: {tid} skipped ({x})')
+    return iter_games()
 
 
 MNG_REPO = 'ly05010419/MacNativeGames'
@@ -337,6 +363,7 @@ def main():
     hour = time.gmtime().tm_hour
     for g in games():
         e = g['engine']
+        if g.get('check') == 'never': continue
         if g.get('check') == 'daily' and os.environ.get('GITHUB_ACTIONS') and int(g['title_id'][2:12], 16) % 24 != hour: continue   # checked in its own hour of the day on GitHub (the rate limit), every run here
         try: sha, date, subj = newest(g)
         except Exception as x: say(f'{g["name"]}: could not check {e["repo"]} ({x})'); continue
@@ -356,19 +383,24 @@ def main():
         subprocess.run(['git', '-C', str(ROOT), 'commit', '-q', '-m', msg], env=dict(os.environ, TZ='UTC'), check=True)
         say(f'  updated: {git("-C", str(ROOT), "log", "--oneline", "-1")}')
     if '--new-games' in sys.argv:
-        try: found = new_games()
+        try: found = new_games(check=check)
         except Exception as x: say(f'new games: could not check nxnative ({x})'); found = []
-        for tid, name, version, sha, subj in found:
-            changed += 1; say(f'new game in nxnative: {name} ({tid}, {version}) at {sha[:12]} ({subj})')
-            if not apply_: continue
-            g = {'name': name, 'title_id': tid, 'engine': {'kind': 'nxnative', 'repo': NX_REPO, 'commit': sha}}
-            try: prepare(g, sha, compile_host)
-            except RuntimeError as x: say(f'  NOT added: {x}'); continue
-            d = add_switch1_game(tid, name, version, sha) if tid.startswith('01') else add_game(tid, name, version, sha)
-            git('-C', str(ROOT), 'add', '-A', str(d), 'README.md')
-            subprocess.run(['git', '-C', str(ROOT), 'commit', '-q', '-m', f'New game: {name} (nxnative {sha[:12]})\n\nnxnative added its profile ({subj}); Hermit builds it with nxnative\'s builder and its front end (tools/engine/update.py --new-games).\n{sign}'],
-                           env=dict(os.environ, TZ='UTC'), check=True)
-            say(f'  added: {git("-C", str(ROOT), "log", "--oneline", "-1")}')
+        if check:
+            if found:
+                changed += len(found)
+                say(f'new games in nxnative: {len(found)} ({", ".join(tid for tid, *_ in found[:10])}{", ..." if len(found) > 10 else ""})')
+        else:
+            for tid, name, version, sha, subj in found:
+                changed += 1; say(f'new game in nxnative: {name} ({tid}, {version}) at {sha[:12]} ({subj})')
+                if not apply_: continue
+                g = {'name': name, 'title_id': tid, 'engine': {'kind': 'nxnative', 'repo': NX_REPO, 'commit': sha}}
+                try: prepare(g, sha, compile_host)
+                except RuntimeError as x: say(f'  NOT added: {x}'); continue
+                d = add_switch1_game(tid, name, version, sha) if tid.startswith('01') else add_game(tid, name, version, sha)
+                git('-C', str(ROOT), 'add', '-A', str(d), 'README.md')
+                subprocess.run(['git', '-C', str(ROOT), 'commit', '-q', '-m', f'New game: {name} (nxnative {sha[:12]})\n\nnxnative added its profile ({subj}); Hermit builds it with nxnative\'s builder and its front end (tools/engine/update.py --new-games).\n{sign}'],
+                               env=dict(os.environ, TZ='UTC'), check=True)
+                say(f'  added: {git("-C", str(ROOT), "log", "--oneline", "-1")}')
     if '--ports' in sys.argv:   # reported, never added by itself: each port needs a build entry made from its README (and does not set changed: the Mac job has nothing to do for it)
         try: ports = mng_ports()
         except Exception as x: say(f'new ports: could not check MacNativeGames ({x})'); ports = []
