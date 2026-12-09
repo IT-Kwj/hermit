@@ -423,6 +423,15 @@ public func dmMacRecordLaunchKeys() {
     setenv("DM_ENV_LAUNCH_KEYS", keys, 1)
 }
 
+// Newer nxnative Mac launchers expose --update-prewarm and call this symbol from launcher.c.
+// Hermit disables the automatic prewarm upload and has no update row in its window, so keep
+// the command-line hook present without enabling a network upload path.
+@_cdecl("dm_prewarm_manifest_update_cli")
+public func dmPrewarmManifestUpdateCLI() -> Int32 {
+    fputs("launcher: prewarm manifest updates are disabled in Hermit builds\n", stderr)
+    return 1
+}
+
 @_cdecl("dm_mac_launcher")
 public func dmMacLauncher() -> Int32 {
     guard let url = Bundle.main.resourceURL?.appendingPathComponent("dm/launcher.json"), let data = try? Data(contentsOf: url) else { return 2 }

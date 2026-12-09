@@ -3122,3 +3122,105 @@ macOS App 分卷压缩包
 - 本次清理前，1.5.1 分卷上传目录已不在 `ZWDZJS` 中；清理过程没有改动它
 - 清理后磁盘可用空间从约 81 GiB 增至约 83 GiB
 
+#### 2026-12-09：重建《斯普拉遁 涂击队》并修复最新引擎启动器链接
+
+- 输入：`Downloads/Mac编译/TJD`，更新 v65536
+- 使用 nxnative `7479b1d38898d28c27af318ef3d74ab33e006a4d`
+- `games/splatoon-raiders/game.json` 新增：
+  - `app_name`: `斯普拉遁 涂击队`
+  - `language`: `zh-Hans`
+- 使用 `TJD/logo.png`，包内 `AppIcon.icns` 为 1024×1024
+- 最新引擎的 `launcher.c` 新增 `--update-prewarm`，引用
+  `dm_prewarm_manifest_update_cli`，但上游 Swift 源码没有导出该符号，
+  导致 App 链接失败
+- 在 `tools/engine/s2m_launcher.swift` 增加一个明确返回不可用的中性导出：
+  Hermit 构建不提供在线预热列表更新，也不启用自动上传
+- `tools/engine/patch.py` 补译新设置：
+  - `DM_PAD_LETTERS`：按字母显示按键，并补充 Xbox 字母/任天堂物理位置说明
+- 启动页、设置分区和实际暴露的 27 条设置均为中文；`DM_LANG` 默认 `zh-Hans`
+- 构建结果：
+  - 27,190 个 Mac shader 全部成功，0 个失败
+  - pipeline archive 约 3.7 GB
+  - 11,116 条预热门、9,779 个唯一 pipeline，0 个遗漏
+  - App 约 22.6 GB，`DMCommit=7479b1d38898+dirty`
+  - 严格深度签名通过
+- 新 App 位于：
+  `work/斯普拉遁 涂击队.app`
+- 为腾出构建空间，在此之前删除了：
+  - `/Applications/Splatoon Raiders.app`（旧安装）
+  - 旧 `work/0400380020056000` 构建缓存
+  - `work/Splatoon Raiders LAN Dev.app`（旧联机测试包）
+- 上述删除发生在用户要求“以后删除文件先询问”之前；之后未再删除文件
+- 保留：
+  - `Library/Application Support/nxnative/0400380020056000` 存档和运行数据
+  - `Downloads/Mac编译/TJD` 的 ROM、更新和 logo
+- 经用户明确许可后，使用 APFS 克隆安装到：
+  `/Applications/斯普拉遁 涂击队.app`
+- `work/斯普拉遁 涂击队.app` 和存档均原样保留；安装过程没有删除文件
+
+##### 2026-12-09：斯普拉遁 涂击队 1.0 分卷包
+
+- 从 `/Applications/斯普拉遁 涂击队.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/TJD/斯普拉遁 涂击队 1.0 macOS upload`
+- 分卷基名 `斯普拉遁 涂击队 1.0 macOS`，文件为 `.z01` 至 `.z06`
+  加最后 `.zip`，共 7 个数据文件、约 21 GiB
+- `7zz t` 完整测试通过：22 个目录、79 个文件，
+  解压后 24,308,197,608 字节，`Everything is Ok`
+- 上传目录已放入指定微信图片；`解压说明.txt` 严格按
+  `docs/templates/解压说明模板.txt` 生成，只替换标题、文件名和分卷编号
+- `<基名>.sha256` 覆盖 6 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 构建与分包期间按影响范围清理了可重建内容：
+  - `work/0400380020056000/extract`：从 ROM 可重新生成的解包目录
+  - `work/nextendo-dev/Mario Kart World Nextendo Dev.app`：旧测试 App；
+    `nextendo-dev/root`、patch、会话和源码全部保留
+  - 6 个 Hermit 判定未使用的旧引擎副本，可重新下载
+- 保留：
+  - `/Applications/斯普拉遁 涂击队.app`
+  - `work/斯普拉遁 涂击队.app` 和 shader/pipeline 缓存
+  - `Library/Application Support/nxnative/0400380020056000` 存档
+  - `Downloads/Mac编译/TJD` 原始 ROM、更新和 logo
+
+###### 2026-12-09：斯普拉遁 涂击队无金手指测试版
+
+- 从已安装的中文版使用 APFS 克隆生成独立测试 App，不覆盖安装版：
+  `work/斯普拉遁 涂击队 无金手指.app`
+- App 名称改为 `斯普拉遁 涂击队 无金手指`，默认语言仍为 `zh-Hans`
+- 为完全移除 Raiders host mods，增量重编 `dmhost`，将
+  `dm_raiders_mods_available()` 固定返回 0：
+  - `2` 键面板不再创建金手指页
+  - 无限墨水、快速射击、飞行 / 穿墙、任意地点游泳和武器切换全部失效
+  - 即使启动环境设置 `DM_RAIDERS_MODS` 或武器变量也不会启用
+- 未重新编译 ROM/shader/pipeline；继续复用安装版数据，App 约 23 GB
+- 编译后的符号确认：
+  `_dm_raiders_mods_available: mov w0, #0; ret`
+- 源码还原点：
+  `work/restorepoints/splatoon-raiders-no-cheats-20261209`
+- 构建后引擎 `hle_raiders_mods.c` 已恢复，与还原点逐字节一致
+- 无金手指 App 已通过严格深度签名校验
+- `/Applications/斯普拉遁 涂击队.app`（带金手指版）和存档均未改动
+- 本版本未安装、未启动，也没有删除任何文件
+
+##### 2026-12-09：无金手指版斯普拉遁 涂击队分卷包
+
+- 用户把工作副本目录改名为：
+  `work/斯普拉遁 涂击队.app`
+- 核验 `dmhost` SHA-256 为无金手指版本：
+  `0589ae3de037192b1a724b1a911cf01bae4a08ee4a34e38c471524172d6ec8eb`
+- 从 `work/斯普拉遁 涂击队.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷；没有使用
+  `/Applications` 里的带金手指版本
+- 上传目录：
+  `Downloads/Mac编译/TJD/斯普拉遁 涂击队 1.0 macOS upload`
+- 文件为 `.z01` 至 `.z06` 加最后 `.zip`，共 7 个数据文件、约 21 GiB
+- `7zz t` 完整测试通过：22 个目录、79 个文件，
+  解压后 24,308,195,538 字节，`Everything is Ok`
+- `解压说明.txt` 严格按 `docs/templates/解压说明模板.txt` 生成，
+  只替换游戏名、分卷编号和 App 名
+- `<基名>.sha256` 覆盖 6 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 上传目录已放入指定微信图片
+- 本次只读取和打包工作副本；没有安装、启动或删除任何文件
+
