@@ -1,0 +1,11 @@
+{
+ "title_id": "040091C0232EE000",
+ "name": "Persona 3 Reload",
+ "version": "update v262144",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "f8a045a7fd8b44a8a252869b19ef37a879891a3f"
+ },
+ "disk_gb": 50
+}
