@@ -1,0 +1,27 @@
+{
+ "title_id": "01009C8009026000",
+ "name": "LIMBO",
+ "version": "1.0.3",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.0.3"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "d8927075c940d391d5030f5372c962884366ea90"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.3) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

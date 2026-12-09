@@ -1,0 +1,27 @@
+{
+ "title_id": "01005B901F8EE000",
+ "name": "LEGO® Voyagers",
+ "version": "1.1.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.1.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "aaf55f1660f20d8e2c79c018fa0365881e728851"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.1.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

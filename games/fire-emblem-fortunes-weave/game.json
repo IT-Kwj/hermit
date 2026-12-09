@@ -2,10 +2,42 @@
  "title_id": "04007EF01F8AE000",
  "name": "Fire Emblem Fortune's Weave",
  "version": "v131072",
- "engine": {
-  "kind": "nxnative",
-  "repo": "https://github.com/seedds/nxnative",
-  "commit": "7479b1d38898d28c27af318ef3d74ab33e006a4d"
- },
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "0ada6d3948138829022430f73f5655c45ba67868"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "Upstream nxnative with Hermit's overlay and key-2 settings: nxnative's own Fire Emblem Fortune's Weave profile (v131072), kept up to date with its main branch."
+  },
+  {
+   "id": "macnativegames",
+   "name": "MacNativeGames",
+   "engine": {
+    "kind": "macnativegames",
+    "repo": "https://github.com/ly05010419/MacNativeGames",
+    "commit": "f7d5b2a63324be743228801cc387d906677f38ce"
+   },
+   "watch": [
+    "games/fefw",
+    "build_app.py",
+    "tools"
+   ],
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {
+    "v131072": "1.1.1"
+   },
+   "app_ids": [
+    "org.macnativegames.fortunesweave"
+   ],
+   "about": "ly05010419's MacNativeGames (MIT): its own Fire Emblem: Fortune's Weave port (games/fefw) on its own runtime and Metal 4 renderer, not nxnative. Verified by its author on an M5 (macOS 27.2.1): title screen, AV1 movies, menus, exploration, tactical battle maps and saves, ~96-100 fps at native 1080p. Its own settings on key 1 (Hermit's overlay and key-2 settings are not added): resolution (720p-4K), Native TAA or MetalFX upscale, frame lock (off or 30-120) and MetalFX frame interpolation. Builds from a 1.1.1 (v131072) .nup or dump folder (base/ and updates/131072/), without keys; needs Homebrew's python@3.14 and Xcode with its Metal toolchain. Not built through Hermit yet."
+  }
+ ],
  "disk_gb": 60
 }

@@ -14,7 +14,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "e602e5cf0393af51a0d5b3bb1d26643cca49eeec"
+    "commit": "0ada6d3948138829022430f73f5655c45ba67868"
    },
    "shader_list": "shader_list.tsv",
    "about": "nxnative's profile (1.4.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays.",
@@ -28,7 +28,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "2150a1ef6cbbf9b8e0cedaba4df9f8f1eeb23a5f",
+    "commit": "d99d6daaa87880915b97e73113d8a494c3b6cf85",
     "builder": {
      "script": "games/odyssey/scripts/build_odyssey.py",
      "cwd": "games/odyssey",
