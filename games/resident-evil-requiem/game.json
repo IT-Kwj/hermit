@@ -1,0 +1,11 @@
+{
+ "title_id": "0400A58024718000",
+ "name": "Resident Evil Requiem",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "b005d99b8ebf2ae1bbac2a8a75d7352ef1ac6d0a"
+ },
+ "disk_gb": 50
+}
