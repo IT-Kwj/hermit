@@ -1,0 +1,27 @@
+{
+ "title_id": "01003A8019D74000",
+ "name": "R-Type Tactics I • II Cosmos",
+ "version": "1.0.11",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v720896"
+   ],
+   "version_names": {
+    "v720896": "1.0.11"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "4dce0efa9f9c1ced8939cdadddbfcfe0dff2ca0e"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.11) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
