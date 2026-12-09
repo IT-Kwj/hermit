@@ -1,0 +1,27 @@
+{
+ "title_id": "010059D020C26000",
+ "name": "MARVEL Cosmic Invasion",
+ "version": "1.10",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "1.10"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "1b7ed33089a2b9ffc6e4829917ce7972be2a0fa4"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.10) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
