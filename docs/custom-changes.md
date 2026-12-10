@@ -2159,10 +2159,14 @@ DM_FOCUS_KEEP=1
 - 以后每个上传文件夹都必须附带
   `/Users/amid031799/Downloads/Mac编译/加微信进群获取免费更新，请备注mac原生游戏.png`。
   原图为 820×1013 PNG；上传目录中使用同样的文件名，不要改名或重新压缩。
-- 以后所有 mac App 分卷继续使用 3 GiB：
-  `zip -s 3g -r -y "<name>.zip" "<name>.app"`。`-y` 是必需项，不能省略；
-  它让 ZIP 保存 App 内指向 Helpers bundle 的符号链接，而不是跟随链接把
-  RomFS、着色器和 pipeline 再打包一份。
+- 以后打包前先检查 App 或预计压缩包大小：
+  - 小于 3 GiB 时直接生成一个普通 ZIP，不分卷：
+    `zip -q -y -fz -n .img -r "<name>.zip" "<name>.app"`。
+  - 3 GiB 及以上时使用 3 GiB 分卷：
+    `zip -q -y -fz -n .img -s 3g -r "<name>.zip" "<name>.app"`。
+  - `-y` 在任何情况下都是必需项，不能省略；它让 ZIP 保存 App 内指向
+    Helpers bundle 的符号链接，而不是跟随链接把 RomFS、着色器和 pipeline
+    再打包一份。
 - 打包前先检查链接：
   `find "<name>.app" -type l -print`。王国之泪 1.4.3 正常版应有
   `shader-seed`、`pipelines`、`shader-libs` 和 `romfs.bin` 四个链接；
@@ -2180,13 +2184,11 @@ DM_FOCUS_KEEP=1
   在拆分压缩超大 `.img` 时可能生成 CRC 错误的 deflate 流；这类分卷应直接用
   `7zz t "<name>.zip"` 对分卷测试，不能依赖 `zip -s 0` 合并后再由
   `unzip -t` 判断，因为 Apple 的合并实现也可能误报或破坏超大 Zip64 条目。
-- 上传目录的说明文件统一命名为 `解压说明.txt`，正文只用中文，不再使用
-  英文说明文件。内容必须同时包含：
-  1. macOS 终端里用 `zip -s 0` 合并分卷并按顺序解压的命令；
-  2. 第三方软件 Keka 的图形界面步骤，包括所有 `.z01` 到 `.zNN` 和最后的
-     `.zip` 必须放在同一目录、用 Keka 打开最后的 `.zip`、选择解压位置，
-     以及必须保留 App 内的符号链接；
-  3. 校验 `.sha256` 的方法和最终把 `.app` 放入 `/Applications` 的说明。
+- 上传目录的说明文件统一命名为 `解压说明.txt`，并严格使用
+  `docs/templates/解压说明模板.txt` 的 **fastzip 版本**。正文只用中文；
+  只允许替换标题、分卷基名、实际分卷编号与数量、SHA-256 文件名和 App
+  文件名。不要改写其他正文，不要加入 macOS 命令行 `zip -s 0`、`ditto`、
+  Keka 或其他额外说明。
 
 #### 2026-11-21：王国之泪清理
 
@@ -2793,6 +2795,356 @@ macOS App 分卷压缩包
 - 清理后磁盘可用空间约 97 GiB
 - 本次没有安装或启动游戏
 
+#### 2026-12-09：构建《马车世界》1.9.0 Neo 低内存版
+
+- 输入：
+  `Downloads/Mac编译/MKWROM/Mario Kart World (v1.9.0).nup`
+- 从 `Downloads/Mac编译/MKWROM/MKW ios1.9.0/recovered_mac_seed`
+  接入 1.9.0 profile、shader map、shader facts、pipeline manifest 和 patch 表
+- 用户要求以 nxnative `5e76f31a9b74` 为基础，并合入 mkw-neo 的 8 GB
+  低内存设置；明确禁止使用 `dev` 分支的 Nextendo/LAN 授权功能：
+  - 没有 `DM_XC_NX_CLIENT`
+  - 没有 `nxc_*`
+  - 没有 `lan-auth`、Nextendo session 或 release 授权代码
+  - 保留 nxnative 5e76 自带的通用 `DM_NETWORK` 开关，但默认关闭
+- 1.9.0 主程序：
+  - build ID `f5d2aabbe31e639e38132f8d23aa5e3d`
+  - 包版本 `v0`，RomFS 内部版本 `1.9.0`
+- 为 1.9.0 帧步进函数计算并加入新指纹：
+  `35677550be2457ef3b0a27d14426c7b9412bf7e1d6107a779bfdbc30a8fd26ca`
+  - 函数起始 `main+0x1b29f0`
+  - 帧步进站点 `main+0x1b2a94`，函数内偏移 `+0xa4`
+  - 重写日志确认 `frame_step: 1`，站点从 `681242b9` 改为 `3fc0df14`
+- Neo 低内存适配：
+  - `mem_map_limit on`
+  - `op_mode handheld`
+  - `fps_hold off`
+  - 默认环境 `DM_GUEST_FILE=1`
+  - 默认环境 `DM_PRESENT_UPSCALE=metalfx`
+  - 默认环境 `DM_FPS_HOLD=off`
+  - 默认环境 `DM_GPU_KEEP=0`
+  - 默认语言 `zh-Hans`
+- 基础 5e76 已包含 guest memory files、`mem_map_limit` 和 handheld 支持；
+  mkw-neo 中关闭的 `DM_GUEST_FILE_CPU_UP` gate 没有加入，因为本次
+  `DM_GUEST_FILE_CPU_UP=0` 的路径本身不在 5e76 中，且不是启用文件承载
+  guest 内存所必需
+- 没有为当前 M3 Max 生成 GPU 专属 pipeline archive，原因是目标机是
+  MacBook Neo/A18 Pro；App 携带 1.9.0 的 12,577 条预热清单
+  (`R=12,265`, `C=241`, `M=17`)，由目标 Neo 首次启动时编译对应管线
+- 构建结果：
+  - 解包 v0：22.0 GB
+  - shader split：11,601 个 shader
+  - Mac shader：11,601 / 11,601 成功，0 失败，链 `a631c2b3d069`
+  - Mac host 构建和 ad-hoc 签名通过
+  - App：24.3 GB，版本 1.9.0
+  - Bundle ID：`org.nxnative.0400c3f00006e000.neo190`
+  - 启动页实际 28 项设置，标签和选项均为中文
+- 第一次构建在 shader split 后缺少 `shader_facts.tsv` 而停止；从本次
+  split 生成的临时表补入 profile 后，第二次构建成功。该文件是生成表，
+  不含游戏内容
+- 成品：
+  `work/马车世界 1.9.0 Neo低配版.app`
+- 严格深度签名通过；没有安装到 `/Applications`，也没有启动游戏
+- 构建缓存：
+  `work/mkw190-neo`，约 25 GB
+- 还原点：
+  `work/restorepoints/mkw-190-neo-20261209`
+  - `engine.diff`
+  - 完整 `profile-0400C3F00006E000/`
+  - `s2m_ui.m`、`s2m_share.m`
+  - `mkw190-neo.env`
+  - `launcher-built.json`
+  - `app-hashes.sha256`
+  - `build-command.txt`
+  - `README.txt`
+
+###### 2026-12-10：No Lag Kart 1.9 移植版首次运行结果
+
+- 用户实际运行后确认 FPS 明显提高
+- 日志中的稳定区间：
+  - frame time p50 约 16.65–16.73 ms
+  - 多数 300 帧窗口 60.0 FPS、dropped 0
+  - GPU p50 约 8.25–9.08 ms，p95 约 9.5–10.95 ms
+  - pso/pipeline 编译耗时 0，运行时没有新 pipeline 编译
+  - footprint 约 11.8–12.5 GB
+- 与普通 5e76 1.9 构建的最近日志相比：
+  - 普通版 GPU p50 约 13.9 ms
+  - No Lag 版 GPU p50 降至约 8.3–9.1 ms，约降低 35%–40%
+- 提升主要来自 No Lag profile：
+  - whole pipelines (`pso_whole`)
+  - 反射贴图 layered pass / `fs_split`
+  - upload ring (`up_copy=128`)
+  - segmented submission (`nvn_cut=8`)
+  - MetalFX、Game Mode、全屏和 GPU clock keeper
+- 仍存在的短板：
+  - 大多数区间稳定 60 FPS，但少数区间有 1–5 个 dropped frames
+  - 进入复杂场景或大批纹理上传时出现 20–50 ms 长帧
+  - 有一个 300 帧窗口 dropped 43；同一窗口 residency set 新增约
+    3.0 GB，说明剩余顿挫主要在大纹理/residency 更新，而不是 shader
+    pipeline 编译
+- 结论：No Lag 1.9 性能移植有效，保留为后续 1.9 性能基线；
+  普通 5e76 版继续作为兼容和功能回退版本
+
+##### 2026-12-10：马车世界 1.9.0 NoLag 分卷包
+
+- 从 `work/马车世界 1.9.0 NoLag.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/MKWROM/马车世界 1.9.0 NoLag macOS upload`
+- 分卷基名 `马车世界 1.9.0 NoLag macOS`；文件为 `.z01` 至 `.z07`
+  加最后 `.zip`，共 8 个数据文件、约 24 GiB
+- `7zz t` 完整测试通过：8 个目录、47 个文件，
+  解压后 25,456,033,537 字节，`Everything is Ok`
+- NoLag App 使用完整 `romfs.img` 和 `msl/b-d167000758c5.img`：
+  - `romfs.img` 23,593,161,899 字节
+  - `msl/b-d167000758c5.img` 1,735,172,923 字节
+  - 没有 App 内部符号链接
+- 上传目录已放入指定微信图片；`解压说明.txt` 严格按
+  `docs/templates/解压说明模板.txt` 的 fastzip 版本生成，只替换标题、
+  `.z01` 至 `.z07`、SHA-256 文件名和 App 文件名
+- `<基名>.sha256` 覆盖 7 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 本次只新增 NoLag 分卷目录；普通版、低配版分包、构建缓存、还原点、
+  ROM 和存档均未删除
+
+##### 2026-12-09：马车世界 1.9.0 Neo低配版分卷包
+
+- 从 `work/马车世界 1.9.0 Neo低配版.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷；没有使用已安装 App
+- 上传目录：
+  `Downloads/Mac编译/MKWROM/马车世界 1.9.0 Neo低配版 macOS upload`
+- 分卷基名 `马车世界 1.9.0 Neo低配版 macOS`；文件为 `.z01` 至 `.z08`
+  加最后 `.zip`，共 9 个数据文件、约 24 GiB
+- `7zz t` 完整测试通过：17 个目录、60 个文件，
+  解压后 26,136,600,827 字节，`Everything is Ok`
+- `zipinfo` 确认 2 个 App 内部符号链接按 `lrwxr-xr-x` 保存：
+  `romfs.img`、`msl`
+- 上传目录已放入指定微信图片；`解压说明.txt` 严格使用
+  `docs/templates/解压说明模板.txt` 的 fastzip 版本，只替换标题、
+  `.z01` 至 `.z08` 分卷、SHA-256 文件名和 App 文件名
+- `<基名>.sha256` 覆盖 8 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 由于磁盘余量不足以再完整解压一份 24 GiB App，本次验证使用
+  `7zz t` 全量读取原始分卷并检查 ZIP 符号链接，没有执行第二次完整解压
+- 工作 App、`work/mkw190-neo` 构建缓存、还原点、ROM 和存档均未删除
+
+###### 2026-12-09：删除 Neo 低配 App 并构建普通版 1.9.0
+
+- 按用户要求只删除：
+  - `work/马车世界 1.9.0 Neo低配版.app`，约 24.3 GiB
+  - 对应的 App key（如果存在）
+- 保留：
+  - `Downloads/Mac编译/MKWROM/马车世界 1.9.0 Neo低配版 macOS upload`
+    的分卷、fastzip 说明、群图片和 SHA-256
+  - `work/restorepoints/mkw-190-neo-20261209`
+  - `work/mkw190-neo` 构建缓存
+  - 原始 1.9.0 NUP、iOS seed、存档和其他游戏
+- `work/mkw190-neo` 经确认仍可用于普通版：1.9.0 解包、代码重写、
+  shader split 和 11,601 个 Mac shader 均与普通版相同，因此没有删除
+- 普通版 profile：
+  - `op_mode console`
+  - `fps_hold on`
+  - `mem_map_limit on`（Switch 2 默认）
+  - 环境文件只设 `DM_LANG=zh-Hans`
+  - 不使用 `DM_GUEST_FILE`、Neo handheld、MetalFX 默认和关闭 GPU keeper
+- 复用缓存结果：
+  - 解包、重写、shader split 全部 reused
+  - 11,601 个 Mac shader reused，0 个重新编译
+  - 仅重编 Mac host 并重新打包/签名
+- 普通版结果：
+  - App：24.3 GB
+  - 版本：1.9.0
+  - Name：`马车世界 1.9.0`
+  - Bundle ID：`org.nxnative.0400c3f00006e000`
+  - 默认语言：简体中文
+  - 主机模式：开
+  - 掉帧时保持帧：开
+  - 启动页 28 项设置均为中文
+  - 严格深度签名通过
+- 成品：
+  `work/马车世界 1.9.0.app`
+- 本次没有安装到 `/Applications`，也没有启动游戏
+- 成品中再次检查确认没有 Nextendo、`DM_XC_NX_CLIENT`、`nxc_*`、
+  LAN 授权或 session/release 授权代码；通用 `DM_NETWORK` 默认关闭
+- 普通版还原点：
+  `work/restorepoints/mkw-190-normal-20261209`
+  - `profile-0400C3F00006E000/`
+  - `engine.diff`
+  - `mkw190-normal.env`
+  - `launcher-built.json`
+  - `app-hashes.sha256`
+  - `build-command.txt`
+- 删除低配 App 后可用空间没有明显增加，因为 App 与构建缓存大量共用
+  APFS 数据块
+
+###### 2026-12-09：修复马车世界 1.9.0 启动页布局与中文
+
+- 问题原因：
+  - 直接调用 nxnative builder 只运行了通用设置页，没有运行项目的
+    `games/mario-kart-world/launcher.py`
+  - nxnative 5e76 的 Swift 启动器仍有英文界面字符串
+- 新增专用启动页生成脚本：
+  `work/mkw190-launcher.py`
+  - 使用 NUP 的 `control.nacp` 保留完整游戏语言列表
+  - 分区顺序恢复为：游戏 → 性能 → 控制
+  - 恢复“性能模式”和“性能悬浮层”
+  - 移除面向玩家的“性能信息”诊断项
+  - `Game's HDR` 改为“游戏 HDR”
+- 汉化 Swift 启动器源码：
+  - `dm/mac/Launcher.swift`
+  - `dm/ios/Sources/LauncherRow.swift`
+  - `dm/ios/Sources/LauncherUsers.swift`
+  - `dm/ios/Sources/SaveSyncReport.swift`
+- 常见界面已改为中文：
+  - 开始游戏、返回、高级设置
+  - 启动时显示此窗口及 Option 提示
+  - 用户、添加用户、重命名、在访达中显示存档
+  - 云存档、选择文件夹、检查云存档提示和冲突对话框
+  - 麦克风输入和系统默认设备
+  - 游戏、性能、控制分区标题
+  - 环境文件、网络、恢复测试默认值
+- 成品检查：
+  - 启动器二进制中不再出现常见英文界面文字
+  - 28 项设置标签全部为中文
+  - 英文仅剩 `HDR`、`MetalFX`、`BT.2446`、分辨率倍率和数值等
+    专有名词或技术文本
+  - App 严格深度签名通过
+  - 没有 Nextendo、`DM_XC_NX_CLIENT`、`nxc_*`、LAN 授权或
+    session/release 授权代码
+- 成品仍为：
+  `work/马车世界 1.9.0.app`
+- 没有安装、没有启动
+- 普通版还原点已更新：
+  `work/restorepoints/mkw-190-normal-20261209`
+  - `engine.diff` 包含 Swift 汉化
+  - `mkw190-launcher.py`
+  - `launcher-built.json`
+  - `app-hashes.sha256`
+  - `build-command.txt` 包含最终设置页替换和重新签名步骤
+
+###### 2026-12-09：补全马车世界启动页剩余汉化
+
+- 用户复查发现启动页仍有 `Env file`、`Update prewarm list`、
+  `Set by an env file` 等英文
+- 继续修改共享 Swift 启动器：
+  - `dm/ios/Sources/PrewarmUpload.swift`
+    - “自动贡献预热列表”
+    - “更新预热列表”
+    - 下载、检查 GitHub、已是最新、无在线列表、更新失败等状态
+  - `dm/ios/Sources/LauncherRow.swift`
+    - “由启动参数固定”“由 env 文件固定”
+    - 预热列表更新行、状态和环境文件区
+  - `dm/ios/Sources/LauncherUsers.swift`
+    - `Add`、`Cancel`、`Save`、昵称输入提示
+    - 默认 `Player` / `Player N` 显示为“玩家”/“玩家 N”
+  - `dm/mac/Launcher.swift`
+    - 剩余云存档、用户、麦克风按钮和菜单提示
+- 重新编译 `nxnative` 启动器并替换 1.9.0 专用 `launcher.json`，随后重新签名
+- 二进制复查：
+  - 不再包含 `Contribute prewarm`、`Update prewarm`、
+    `Set by an env file`、`Checking GitHub`、`Update failed` 等 UI 字符串
+  - `Player` 仅作为内部识别字符串保留，显示层已映射为“玩家”
+  - 28 项设置标签仍全部为中文
+  - App 严格深度签名通过
+- 仍位于：
+  `work/马车世界 1.9.0.app`
+- 没有安装、没有启动
+- 普通版还原点中的 `engine.diff`、`launcher-built.json` 和
+  `app-hashes.sha256` 已更新
+
+#### 2026-12-10：移植 No Lag Kart 性能修复到马车世界 1.9.0
+
+- 用户要求把 No Lag Kart 的性能修复移植到 1.9.0
+- 没有使用本地 `dev`/`-lan` 引擎，也没有把 Nextendo 或 LAN 授权代码
+  合入；使用干净的 No Lag Kart：
+  - repo: `https://github.com/kingbumi31/no-lag-kart`
+  - commit: `033cbe594bf8e0553320bc1dc343869921b541d2`
+- 创建独立引擎副本：
+  `engines/nxnative-033cbe594bf8-nolag190`
+- 使用干净工作树而不是 `engines/nxnative-033cbe594bf8-lan` 的未提交
+  dev 修改
+- 1.9.0 接入：
+  - main build ID `f5d2aabbe31e639e38132f8d23aa5e3d`
+  - 新增 1.9 帧步进指纹：
+    `35677550be2457ef3b0a27d14426c7b9412bf7e1d6107a779bfdbc30a8fd26ca`
+  - 使用 recovered seed 的 1.9 shader map、pairs、pipeline 清单和事实表
+- No Lag 与 recovered seed 的旧 shader splitter有 36 条映射差异：
+  - 为保证 No Lag 引擎内部一致，采用 No Lag splitter 重新生成的
+    11,601 条 1.9 shader 映射，而不是混用 5e76 的旧映射
+  - shader 表：11,601 shader，`shader_facts` 729 行，
+    `shader_pairs` 5,181 行，`pso_pairs` 4,412 行
+- 性能 profile 已启用：
+  - `mac_game_mode on`
+  - `fullscreen on`
+  - `shader_border_emu 0`
+  - `shader_nan_coord cube`
+  - `fps_target 60`
+  - `fps_step_max 2`
+  - `fps_hold off`
+  - `render_cond on`
+  - `pso_whole on`
+  - `fs_split 765844f5609bb11b:4096 4744589bb8f9f7dd:64`
+  - `enc_thread on`
+  - `present_upscale metalfx`
+  - `gpu_keep full`
+  - `nvn_cut 8`
+  - `up_copy 128`
+- 运行时额外固定：
+  - `DM_NETWORK=off`
+  - `DM_NVN_SKIP_FS=none`，不使用会破坏画面的诊断跳 shader
+  - `DM_FULLSCREEN=1`
+  - `DM_LANG=zh-Hans`
+- App 使用独立 Bundle ID：
+  `org.nxnative.0400c3f00006e000.nolag190`
+  - 避免继承旧普通版 bundle 的 LAN、trace 和开发设置
+- 构建结果：
+  - 11,601 / 11,601 Mac shader 成功，链 `d167000758c5`
+  - App 约 23.7 GB
+  - `LSSupportsGameMode=true`
+  - 严格深度签名通过
+  - 启动器 17 项设置均为中文
+  - 没有 Nextendo、`DM_XC_NX_CLIENT`、`nxc_*`、LAN 授权或
+    session/release 授权代码
+- 成品：
+  `work/马车世界 1.9.0 NoLag.app`
+- 没有安装、没有启动，尚未实机测帧
+- 为复用 22 GB 解包数据，本次继续使用 `work/mkw190-neo`；
+  No Lag 构建完成后该工作目录的 shader library 链已从
+  `a631c2b3d069` 转为 `d167000758c5`，并删除旧链的 2.3 GB 缓存。
+  已构建的普通版 App 不受影响，但以后增量重编普通版时需要重新编译
+  5e76/a631 着色器
+- 新增还原点：
+  `work/restorepoints/mkw-190-nolag-20261210`
+  - `engine.diff`
+  - `profile-0400C3F00006E000/`
+  - `s2m_ui.m`、`s2m_share.m`
+  - `mkw190-nolag.env`
+  - `mkw190-launcher.py`
+  - `launcher-built.json`
+  - `app-hashes.sha256`
+  - `build-command.txt`
+  - `README.txt`
+
+##### 2026-12-10：马车世界 1.9.0 普通版分卷包
+
+- 从 `work/马车世界 1.9.0.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷
+- 上传目录：
+  `Downloads/Mac编译/MKWROM/马车世界 1.9.0 macOS upload`
+- 分卷基名 `马车世界 1.9.0 macOS`；文件为 `.z01` 至 `.z08`
+  加最后 `.zip`，共 9 个数据文件、约 24 GiB
+- `7zz t` 完整测试通过：17 个目录、60 个文件，
+  解压后 26,136,600,902 字节，`Everything is Ok`
+- `zipinfo` 确认 2 个 App 内部符号链接按 `lrwxr-xr-x` 保存：
+  `romfs.img`、`msl`
+- 上传目录已放入指定微信图片；`解压说明.txt` 严格按
+  `docs/templates/解压说明模板.txt` 的 fastzip 版本生成，只替换标题、
+  `.z01` 至 `.z08`、SHA-256 文件名和 App 文件名
+- `<基名>.sha256` 覆盖 8 个分卷、最后 `.zip`、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 本次使用最终汉化并重新签名的普通版 App；低配版分包目录、构建缓存、
+  还原点和存档均未改动
+
 ##### 2026-11-30：塞尔达传说：王国之泪 1.4.3 特殊版分卷包
 
 - 从 `/Applications/The Legend of Zelda - Tears of the Kingdom.app`
@@ -3223,4 +3575,161 @@ macOS App 分卷压缩包
   `shasum -a 256 -c` 逐项复核全部为 `OK`
 - 上传目录已放入指定微信图片
 - 本次只读取和打包工作副本；没有安装、启动或删除任何文件
+
+#### 2026-12-09：重新构建并安装植物大战僵尸：重植版 1.5.1
+
+- 输入：`Downloads/Mac编译/ZWDZJS`，本体 v0、更新 v393216、DLC v0
+- 使用项目推荐 nxnative
+  `cbb889fe3e81140632db81760c6ada1244b2cf45`
+- 使用 `ZWDZJS/logo.png`，App 图标为 1024×1024
+- `game.json` 保持中文名称和默认语言：
+  - `app_name`: `植物大战僵尸：重植版`
+  - `language`: `zh-Hans`
+- DLC 已加入：
+  `Contents/PlugIns/AddOnContent.bundle/Contents/Resources/aoc/1.img`
+- 启动页实际包含 25 条设置，全部为中文
+- 已确认“键盘模式”菜单存在：
+  - 位置：高级设置 → 控制
+  - 选项：共享、独立、每键盘
+  - 默认：共享
+- 同时确认后台控制器、左右摇杆死区等新增设置已汉化
+- 构建结果：
+  - 2,008 个 Mac shader 全部成功
+  - pipeline archive 约 42.2 MB
+  - 44 条 render pipeline 预热，0 失败
+  - App 约 1.9 GB，版本 1.5.1
+- 使用 APFS 克隆安装到：
+  `/Applications/植物大战僵尸：重植版.app`
+- 安装版严格深度签名通过；`work/植物大战僵尸：重植版.app` 和存档均保留
+- 本次构建和安装未删除文件
+
+##### 2026-12-09：植物大战僵尸：重植版 1.5.1 单卷压缩包
+
+- App 约 1.9 GiB，小于 3 GiB，按用户要求不制作分卷
+- 从 `/Applications/植物大战僵尸：重植版.app` 使用
+  `zip -q -y -fz -n .img -r` 生成单个普通 ZIP
+- 上传目录：
+  `Downloads/Mac编译/ZWDZJS/植物大战僵尸：重植版 1.5.1 macOS upload`
+- 压缩包为 `植物大战僵尸：重植版 1.5.1 macOS.zip`，约 1.8 GiB；
+  原来的 `.z01` 和分卷 `.zip` 已删除并由单卷包替换
+- `7zz t` 完整测试通过：38 个目录、103 个文件，
+  解压后 2,060,074,544 字节，`Everything is Ok`
+- `zipinfo` 确认 4 个 App 内部符号链接按 `lrwxr-xr-x` 保存：
+  `aoc`、`romfs.img`、`msl`、`pso`
+- 使用说明中的 `ditto -x -k` 实际恢复测试通过；
+  恢复后的 App 严格深度签名有效，4 个符号链接均保留
+- 上传目录已放入指定微信图片；中文 `解压说明.txt` 同时包含
+  SHA-256 校验、macOS 命令行解压、Finder/Keka 图形界面解压和签名检查步骤
+- `植物大战僵尸：重植版 1.5.1 macOS.sha256` 覆盖单卷 ZIP、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 本次只替换了刚生成的分卷上传包；App、存档、ROM、构建缓存和其他游戏均未删除
+
+###### 2026-12-09：删除植物大战僵尸：重植版构建缓存
+
+- 按用户要求只删除：
+  - `work/01008C50239BE000`，约 4.9 GiB
+  - `work/01008C50239BE000-engine-seed.tsv`，0 字节
+- 保留：
+  - `/Applications/植物大战僵尸：重植版.app` 和工作副本
+    `work/植物大战僵尸：重植版.app`
+  - `work/植物大战僵尸：重植版.app.key`
+  - `work/switch-files/01008C50239BE000` 中的 ROM 链接
+  - `Library/Application Support/nxnative/01008C50239BE000` 存档和运行数据
+  - `Downloads/Mac编译/ZWDZJS` 原始 ROM、更新、DLC 和单卷上传包
+  - 其他游戏的 App、缓存、引擎和存档
+- 删除后安装版严格深度签名仍通过，上传包 SHA-256 复核全部为 `OK`
+- 磁盘可用空间约从 44 GiB 增至 47 GiB；逻辑缓存为 4.9 GiB，
+  差额来自部分 ROM 与原始 NSZ 共用 APFS 数据块
+- 本次没有启动游戏
+
+#### 2026-12-09：构建《合金装备：和平使者》
+
+- 输入：`Downloads/Mac编译/HPSZ`
+  - 本体：
+    `METAL GEAR SOLID Peace Walker - Master Collection Version [010099801C4FA000][v0][US][Base].nsp`
+  - 更新：
+    `METAL GEAR SOLID Peace Walker - Master Collection Version [010099801C4FA800][v131072][US][Up v1.3.0].nsp`
+  - 图标：`HPSZ/logo.png`
+  - 密钥：`Downloads/Mac编译/prod.keys`
+- 游戏实际名称：
+  `METAL GEAR SOLID: Peace Walker - Master Collection Version`
+- `game.json` 新增中文 App 显示名：
+  `app_name`: `合金装备：和平使者`
+- 游戏本体只提供 `en-US ja fr de es it pt-BR`，没有简体中文；
+  `DM_LANG` 默认保持 `en-US`，游戏内语言可在启动页选择
+- 使用项目当前固定的 nxnative
+  `abf9a0cadc211fcca0cb642c2b087d462194a398`
+- 构建结果：
+  - 主程序 752 个 Mac shader 全部成功
+  - Peace Walker HD Edition（程序 1）104 个 Mac shader 全部成功
+  - pipeline archive 约 20.0 MB，6 条 render pipeline 预热 0 失败
+  - App 约 6.1 GB，版本 1.3.0
+  - `CFBundleIdentifier`: `org.nxnative.010099801c4fa000`
+  - 图标为 `HPSZ/logo.png`，包内 `AppIcon.icns` 为 1024×1024
+- 产物：
+  `/Users/amid031799/Documents/GitHub/switch2mac/work/合金装备：和平使者.app`
+- 产物严格深度签名通过；`romfs.img`、`msl`、`pso` 三个符号链接正常
+- 启动页实际暴露 20 条设置，Game 8 条、Controls 6 条、
+  Performance 6 条；标签、说明和选项均为中文
+- 主程序重写日志保留了 Unity `ALLOC_BUCKET` 的原有保留区：
+  `the name is not loaded into x1`。该规则在部分 Unity 版本中可跳过，
+  本次构建继续使用游戏原始大小
+- 构建缓存：
+  `work/010099801C4FA000`，约 6.2 GB
+- 磁盘可用空间约 39 GiB
+- 本次没有安装、启动或删除现有游戏、存档和上传包
+
+##### 2026-12-09：合金装备：和平使者 1.3.0 分卷包
+
+- App 约 6.1 GiB，超过 3 GiB，按固定规则使用 3 GiB 分卷：
+  `zip -q -y -fz -n .img -s 3g -r`
+- 从工作副本 `work/合金装备：和平使者.app` 打包；没有使用或改动其他游戏
+- 上传目录：
+  `Downloads/Mac编译/HPSZ/合金装备：和平使者 1.3.0 macOS upload`
+- 分卷基名 `合金装备：和平使者 1.3.0 macOS`；文件为 `.z01`
+  加最后 `.zip`，共 2 个数据文件、约 6.0 GiB
+- `7zz t` 完整测试通过：50 个目录、132 个文件，
+  解压后 6,547,602,537 字节，`Everything is Ok`
+- `zipinfo` 确认 3 个 App 内部符号链接按 `lrwxr-xr-x` 保存：
+  `romfs.img`、`msl`、`pso`
+- 归档制作时另外用 `zip -s 0`、`ditto -x -k` 做过实际恢复测试；
+  恢复后的 App 严格深度签名有效，3 个符号链接均保留；
+  这些测试命令不写入面向用户的中文 `解压说明.txt`
+- 上传目录已放入指定微信图片；中文 `解压说明.txt` 严格使用固定模板的
+  fastzip 版本，只替换游戏、分卷和 App 文件名
+- `合金装备：和平使者 1.3.0 macOS.sha256` 覆盖 2 个分卷、中文说明和群图片；
+  `shasum -a 256 -c` 逐项复核全部为 `OK`
+- 本次只新增分卷上传目录；App、存档、ROM、构建缓存和其他游戏均未删除
+
+###### 2026-12-09：修正合金装备：和平使者解压说明
+
+- 首次生成的 `解压说明.txt` 错误写成了 macOS 命令行和 Keka 步骤
+- 按用户要求改为 `docs/templates/解压说明模板.txt` 的 fastzip 固定模板
+- 只替换了标题、分卷基名、实际 `.z01` 数量、SHA-256 文件名和
+  `合金装备：和平使者.app`，没有增加其他正文
+- 更新后又生成了
+  `合金装备：和平使者 1.3.0 macOS.sha256`，两个分卷、说明和群图片
+  全部复核为 `OK`
+- 以后所有上传包的 `解压说明.txt` 都使用 fastzip 固定模板；
+  不要再写命令行、Keka、游戏语言或帧率等模板外的内容
+
+###### 2026-12-09：删除合金装备：和平使者 App 与构建缓存
+
+- 按用户要求只删除：
+  - `work/合金装备：和平使者.app`，约 6.1 GiB
+  - `work/合金装备：和平使者.app.key`
+  - `work/010099801C4FA000`，约 6.2 GiB
+  - `work/010099801C4FA000-engine-seed.tsv`
+  - `work/switch-files/010099801C4FA000` 中的 ROM 链接
+- 保留：
+  - `Downloads/Mac编译/HPSZ` 本体、1.3.0 更新和 logo
+  - `Downloads/Mac编译/HPSZ/合金装备：和平使者 1.3.0 macOS upload`
+    的 fastzip 分卷包、说明、群图片和 SHA-256
+  - `Library/Application Support/nxnative/010099801C4FA000`
+  - `engines/nxnative-abf9a0cadc21`
+  - 其他游戏的 App、缓存、引擎和存档
+- 删除后分卷上传包 SHA-256 复核全部为 `OK`
+- 磁盘可用空间约从 33 GiB 增至 40 GiB；逻辑删除约 12.3 GiB，
+  差额来自 App 与构建缓存共用 APFS 数据块
+- 本次没有安装或启动游戏
 
