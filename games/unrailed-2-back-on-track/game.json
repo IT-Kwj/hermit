@@ -1,0 +1,25 @@
+{
+ "title_id": "01006D00241E6000",
+ "name": "Unrailed 2: Back on Track",
+ "version": "v1032.4e57e661",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v458752"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "5393d8f83052b6e513322b2fe058764fcb821bf4"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (v1032.4e57e661) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
