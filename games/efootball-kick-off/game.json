@@ -1,0 +1,11 @@
+{
+ "title_id": "0400984020BE8000",
+ "name": "eFootball Kick-Off!",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "799c0493fa9e121e1f00eb05512afb37a69f94c2"
+ },
+ "disk_gb": 50
+}
