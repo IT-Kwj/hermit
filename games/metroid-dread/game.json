@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "90980394d5a2d7ddd847cfda1c05664fa28725f8",
+    "commit": "5179ff88ab38314f59da9bb4d3784348dd86c1b0",
     "builder": {
      "script": "games/dread/build.py",
      "args": [
