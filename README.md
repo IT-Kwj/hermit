@@ -91,6 +91,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | The Adventures of Elliot: The Millennium Tales | update v196608 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/eb51f380a50928705bdd0fef8fb68dc26483f53f/dm/games/0400B6302227E000). | [games/the-adventures-of-elliot-the-millennium-tales](games/the-adventures-of-elliot-the-millennium-tales) |
 | Pokémon Scarlet – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/a7963b2c4109e9018d3bce85bf5efb975af74cd6/dm/games/0400A3D008C5C000). | [games/pokemon-scarlet-nintendo-switch-2-edition](games/pokemon-scarlet-nintendo-switch-2-edition) |
 | Mario Kart 8 Deluxe | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/2f4fb43ecbaa1fa66cc55a3f481be9c4465653ac/dm/games/0400152000022000). | [games/mario-kart-8-deluxe](games/mario-kart-8-deluxe) |
+| The Elder Scrolls IV: Oblivion Remastered | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/37002f90a43a5579b19d2b4a8a861b3d685b059f/dm/games/0400A71024D16000). | [games/the-elder-scrolls-iv-oblivion-remastered](games/the-elder-scrolls-iv-oblivion-remastered) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -146,6 +147,7 @@ The files your dump tool wrote, for example:
 | The Adventures of Elliot: The Millennium Tales | `base/` and `updates/196608/` |
 | Pokémon Scarlet – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Mario Kart 8 Deluxe | `base/` (exefs and romfs) |
+| The Elder Scrolls IV: Oblivion Remastered | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 

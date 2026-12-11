@@ -1,0 +1,11 @@
+{
+ "title_id": "0400A71024D16000",
+ "name": "The Elder Scrolls IV: Oblivion Remastered",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "37002f90a43a5579b19d2b4a8a861b3d685b059f"
+ },
+ "disk_gb": 50
+}
