@@ -1,0 +1,11 @@
+{
+ "title_id": "0400B6302227E000",
+ "name": "The Adventures of Elliot: The Millennium Tales",
+ "version": "update v196608",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "eb51f380a50928705bdd0fef8fb68dc26483f53f"
+ },
+ "disk_gb": 50
+}
