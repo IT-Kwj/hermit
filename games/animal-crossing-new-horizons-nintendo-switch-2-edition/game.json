@@ -1,0 +1,11 @@
+{
+ "title_id": "04006F8002326000",
+ "name": "Animal Crossing: New Horizons – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "0a87362eadfee18972642c7327cbf4f74ff70188"
+ },
+ "disk_gb": 50
+}
