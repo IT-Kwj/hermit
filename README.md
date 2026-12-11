@@ -85,6 +85,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Persona 3 Reload | update v262144 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/f8a045a7fd8b44a8a252869b19ef37a879891a3f/dm/games/040091C0232EE000). | [games/persona-3-reload](games/persona-3-reload) |
 | Resident Evil Requiem | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/b005d99b8ebf2ae1bbac2a8a75d7352ef1ac6d0a/dm/games/0400A58024718000). | [games/resident-evil-requiem](games/resident-evil-requiem) |
 | eFootball Kick-Off! | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/799c0493fa9e121e1f00eb05512afb37a69f94c2/dm/games/0400984020BE8000). | [games/efootball-kick-off](games/efootball-kick-off) |
+| The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/00248bb2e34e6ea86896f659bf71c1b22eace0b0/dm/games/04007EF00011E001). | [games/the-legend-of-zelda-breath-of-the-wild-nintendo-switch-2-edition](games/the-legend-of-zelda-breath-of-the-wild-nintendo-switch-2-edition) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -134,6 +135,7 @@ The files your dump tool wrote, for example:
 | Persona 3 Reload | `base/` and `updates/262144/` |
 | Resident Evil Requiem | `base/` (exefs and romfs) |
 | eFootball Kick-Off! | `base/` (exefs and romfs) |
+| The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 

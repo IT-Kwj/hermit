@@ -1,0 +1,11 @@
+{
+ "title_id": "04007EF00011E001",
+ "name": "The Legend of Zelda: Breath of the Wild – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "00248bb2e34e6ea86896f659bf71c1b22eace0b0"
+ },
+ "disk_gb": 50
+}
