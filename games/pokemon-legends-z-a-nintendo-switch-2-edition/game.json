@@ -1,0 +1,11 @@
+{
+ "title_id": "0400F43008C44001",
+ "name": "Pokémon Legends: Z-A – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "aa2f6ea9575a185597e28d789fad936485c46fc2"
+ },
+ "disk_gb": 50
+}
