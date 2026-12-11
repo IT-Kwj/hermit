@@ -1,0 +1,27 @@
+{
+ "title_id": "0100DEC01622A000",
+ "name": "Chicory: A Colorful Tale",
+ "version": "1.0.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.0.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "98b2020c199f4cdd84d1540067e045518d2092aa"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
