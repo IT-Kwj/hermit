@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "90980394d5a2d7ddd847cfda1c05664fa28725f8",
+    "commit": "c60f793853b09864cd49e76afef1f2ce9eedb68a",
     "builder": {
      "cwd": "games/mj2013",
      "pip": [
