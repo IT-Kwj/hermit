@@ -1,0 +1,27 @@
+{
+ "title_id": "010057D00B612000",
+ "name": "Into The Breach",
+ "version": "1.2.88",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "1.2.88"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "e4c9f59c8d5b7b06f175c80af3583d93f045727b"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.88) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
