@@ -1,0 +1,27 @@
+{
+ "title_id": "010099801870E000",
+ "name": "Atari 50: The Anniversary Celebration",
+ "version": "1.0.11",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v720896"
+   ],
+   "version_names": {
+    "v720896": "1.0.11"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "6a9292e291cb06cb94210e51490c09373cb63991"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.11) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
