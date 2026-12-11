@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "5179ff88ab38314f59da9bb4d3784348dd86c1b0",
+    "commit": "f51cb91b1c44d9bbe3cdc3a37566739371086144",
     "builder": {
      "cwd": "games/tomodachi",
      "pip": [
