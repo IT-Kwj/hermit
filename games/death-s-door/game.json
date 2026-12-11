@@ -1,0 +1,25 @@
+{
+ "title_id": "0100B31015AF8000",
+ "name": "Death's Door",
+ "version": "1.1.6a",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "6b2e798233977cd9701a75cec48d5e41c322b5b5"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.1.6a) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
