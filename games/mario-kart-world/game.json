@@ -40,7 +40,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/MenAtCafe/mkw-neo",
-    "commit": "9fa0e67d5e0a1b2e0cdba56262e5fb696f89ca07"
+    "commit": "61362d0d05f3d1f0652cb03314fa814b7cfd0b30"
    },
    "versions": [
     "v0"
