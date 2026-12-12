@@ -20,7 +20,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "02eedf562e4b4f610579e36acfdac3131a82c54e"
+    "commit": "f0e7125060c558018dac58962b7376443e2a8b06"
    },
    "watch": [
     "games/fefw",
