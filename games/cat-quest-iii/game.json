@@ -1,0 +1,27 @@
+{
+ "title_id": "010088501B8F2000",
+ "name": "Cat Quest III",
+ "version": "1.4.7",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v983040"
+   ],
+   "version_names": {
+    "v983040": "1.4.7"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f2121b5143b3f65f5681e7facfa1ea1f8214fa6c"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.4.7) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
