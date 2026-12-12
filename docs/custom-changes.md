@@ -3733,3 +3733,137 @@ macOS App 分卷压缩包
   差额来自 App 与构建缓存共用 APFS 数据块
 - 本次没有安装或启动游戏
 
+#### 2026-12-12：准备火焰纹章：万缕千丝 iPadOS 未签名构建
+
+目标产物为：
+
+- 一个较小的未签名 IPA，内含分离保存的 iOS shader 文件
+- 一个约 28–29 GiB 的 `RomFS.img`
+- 如游戏 profile 启用 Metal 4 pipeline archive，则同时保留对应的
+  `.mtl4a` / 预热管线文件；当前 profile 没有默认启用，因此不强制生成
+
+独立工作区：
+
+```text
+/Users/amid031799/Downloads/Mac编译/HYWZ-ios
+  engine/                       NX2Apple v1.5.4 随附的 nxnative
+  tools/app/NX2Apple.app/       已解包并通过严格签名检查
+  tools/NX2Apple-*.zip          原始下载包
+  venv/                         Python 3.12 构建虚拟环境
+  build/04007EF01F8AE000/       完整 NUP 到位后的构建目录
+  output/                       未签名 IPA、RomFS.img 和校验文件
+  build-unsigned-ipa.sh         构建与预检脚本
+  README.md                     构建、签名和 RomFS 放置说明
+```
+
+工具版本：
+
+- NX2Apple `v1.5.4`
+- nxnative engine
+  `100a5f2fe9e5ec6425ac80c54e3ea555ca089baf`
+- Xcode `27.2`
+- iOS SDK `27.2`
+- Python `3.12.10`
+- .NET SDK `10.0.403`
+- NX2Apple macOS 包 SHA-256：
+  `057ad714f683563218c6f0a7036f3d7e7638b3bf908d6d1cafee0126efcc7fc5`
+- NX2Apple engine 包 SHA-256：
+  `ab789d4f9cbec2ac43868c24dc2bbd99c40d219b750269c7c0bd136f0f1fe214`
+
+构建命令固定使用：
+
+```text
+--platform ios
+--romfs separate
+--shader-files
+-l zh-Hans
+--bundle-id com.switch2mac.fireemblemfortunesweave
+```
+
+默认 App 名称为 `火焰纹章：万缕千丝`；脚本允许在完整 NUP 到位后通过
+`BUNDLE_ID=...` 覆盖 Bundle ID。若以后确认需要测试 M4 iPad
+（`applegpu_g16g`）的 Metal 4 离线管线归档，可用：
+
+```bash
+PSO_GPU=g16g ./build-unsigned-ipa.sh
+```
+
+预检结果：
+
+- `bash -n` 语法检查通过
+- `REQUIRED_FREE_GB=0 ... --preflight-only` 正确识别当前只有
+  `.nup.qkdownloading`、没有完整 `.nup`
+- 默认预检正确识别当前可用空间不足 70 GiB
+- 当前 NUP 下载仍在进行；检查时约 12.1 GB
+- 本次没有开始 IPA 构建，没有安装、签名或启动 App
+- 已按用户要求在 `HYWZ/实用说明.txt` 增加中文实用说明，覆盖文件用途、
+  SHA-256 校验、免费签名、Increased Memory Limit、RomFS.img 放置、
+  首次启动和常见问题
+
+###### 2026-12-12：备份 NoLag 1.9.0 / iOS 参考并完成火焰纹章 iPadOS 构建
+
+删除 NoLag App 和旧构建缓存前，先建立：
+
+```text
+work/restorepoints/mkw190-nolag-ios-reference-20261212
+```
+
+备份约 1.8 GB，包含：
+
+- `mkw-190-nolag-20261210` 和 `mkw-190-neo-20261209` 两份完整还原点副本
+- 最终构建命令、环境文件、启动页生成脚本、`engine.diff`
+- iOS 1.9.0 recovered profile、11,601 条 shader map、shader facts、
+  shader pairs、pso pairs 和 12,577 条预热管线清单
+- NoLag App 的 `Info.plist`、`launcher.json`、patched 模块、
+  `dmhost` / `nxnative` 和 `msl/b-d167000758c5.img`
+- NoLag 构建方法、性能 profile、iOS 借鉴内容和 10 条已知坑
+- `SHA256SUMS.txt` 已逐项复核通过
+
+原始 `MKW ios1.9.0/recovered_mac_seed` 已不在 MKWROM 中，本次还原点中的
+`mkw-190-neo-20261209` 副本是后续联机版开发时的主要参考。
+
+按用户明确授权删除：
+
+- `work/马车世界 1.9.0 NoLag.app`
+- `work/mkw190-neo`
+- `work/0400380020056000/shader/cache`
+- `work/0400C3F00006E000`
+
+保留 `work/lan-single-mac`、NoLag 引擎、MKWROM NUP、分卷上传包、存档、
+两份原恢复点和本次综合备份。
+
+随后使用 NX2Apple `v1.5.4` / nxnative
+`100a5f2fe9e5ec6425ac80c54e3ea555ca089baf` 构建火焰纹章：
+
+- 输入：
+  `HYWZ/Fire Emblem꞉ Fortune's Weave + Update 1.1.1.nup`
+- 平台：iPadOS，未签名 IPA，`--romfs separate --shader-files`
+- App 名称：`火焰纹章：万缕千丝`
+- Bundle ID：`com.switch2mac.fireemblemfortunesweave`
+- 默认语言：`zh-Hans`
+- 版本：`v131072 / 1.1.1`
+- iOS shader chain：`e35f77e5041d`
+- 16,888 / 16,888 个 iOS shader 编译成功
+- IPA 1,797,243,152 字节，约 1.7 GB
+- RomFS.img 29,051,813,685 字节，约 27 GiB
+- IPA 内没有 `romfs.img` 或 `romfs/`
+- IPA 内以 57,199 个独立文件保存 shader，没有生成默认 Metal 4
+  pipeline archive
+- arm64 可执行文件包含
+  `com.apple.developer.kernel.increased-memory-limit`
+- `SHA256SUMS.txt` 中的 IPA 与 RomFS 均校验为 `OK`
+- 输出目录补充 `RomFS.img.id`，内容为：
+  `DMROMFSID1 title=04007EF01F8AE000 version=1.1.1 build=v131072
+  size=29051813685 index=072f2b1c0dbeb366`
+- SHA-256：
+  - IPA：
+    `d390959c015cd5c966f89b503980925aa2076bfb86e8c5a19c3409b6e304735d`
+  - RomFS.img：
+    `e1b4e63b5209668203c61619651fead8803c0f0100b1b0940a9a404f502c5d21`
+  - RomFS.img.id：
+    `3dc033e897f2162229e3888b1c9c1fa61049f07be0a24d4c5348f307fc3eadbb`
+- 输出目录：
+  `HYWZ-ios/output`
+- 构建完成后磁盘可用约 29 GiB
+- 本次没有签名、安装或启动 iPadOS App
+
