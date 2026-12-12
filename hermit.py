@@ -88,7 +88,8 @@ def plays_text(b):   # the game versions a build plays, in words: game.json buil
     return ' or '.join(vs)
 
 
-def fit_note(b, ver, upd=None, name=''):   # why a build does not play this dump, in words, '' when it does (game.json build "plays", "update_versions", "needs_update", "no_update")
+def fit_note(b, ver, upd=None, name=''):   # why a build does not play this dump, in words, '' when it does (game.json build "plays", "update_versions", "needs_update", "no_update", "nup_only")
+    if b.get('nup_only') and not DUMP_NUP: return f'{b["name"]} builds this game from its .nup file, not from a dump folder: choose the .nup, or another build'
     has_upd = bool(upd) or (ver not in (None, '', 'v0'))
     name = name or update_name(b, ver, upd)
     plays = plays_text(b)
@@ -106,6 +107,7 @@ def fits(b, ver):   # whether a build plays this game version (game.json build "
     # Switch 1 files (NSP / XCI, opened with the player's keys) to the builders that take them (S1_KINDS)
     if DUMP_NUP and b['engine']['kind'] == 'switch2mac': return False
     if DUMP_S1 and b['engine']['kind'] not in S1_KINDS: return False
+    if b.get('nup_only') and ver and not DUMP_NUP: return False
     return not ver or not b.get('versions') or ver in b['versions']
 
 
@@ -1294,6 +1296,7 @@ def build(a):
     if True:
         ver = dump_version(a.dump); GAMES[tid] = with_build(GAMES[tid], a.engine, ver); chosen = GAMES[tid]['build']   # not `b`: that is the build folder
         print(f'  {GAMES[tid]["name"]} ({tid})' + (f', {chosen["name"]}' + ('' if a.engine else f' ({recommend(GAMES[tid], this_mac(), ver)[1] or "this Mac"})') if len(builds(GAMES[tid])) > 1 else ''))
+        if chosen.get('nup_only') and not DUMP_NUP: sys.exit(fit_note(chosen, ver))   # its builder takes no dump folder: said before anything is fetched
         if not fits(chosen, ver) and not (DUMP_NUP and chosen['engine']['kind'] == 'switch2mac'): print(f'  NOTE: {chosen["name"]} lists {", ".join(chosen["versions"])}, and this dump is {ver}: it may not build or start')
         if DUMP_NUP and ((not NUP_BASE and chosen.get('nup_needs_base')) or own_engine(GAMES[tid])):   # a builder that cannot read this .nup (one from before NUPs without a base
             # game, nxnative 777a5f6c, or Hermit's engine, which reads folders): Hermit reads it itself into the dump folder layout, as it reads a Switch game's .xci
