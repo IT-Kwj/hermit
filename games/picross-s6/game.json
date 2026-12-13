@@ -1,0 +1,27 @@
+{
+ "title_id": "010025901432A000",
+ "name": "Picross S6",
+ "version": "1.3.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.3.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "4b7f64fc5c049c4e55dde2d6bbd515f0ec2ed7ba"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.3.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
