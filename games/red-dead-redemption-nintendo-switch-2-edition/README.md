@@ -1,12 +1,12 @@
 # Red Dead Redemption: Nintendo Switch 2 Edition
 
-Title ID `040000B0196AA000`, update v458752. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/8cf2c14e0d599d270423d01930f6dfc27187c469/dm/games/040000B0196AA000) for how far it plays and on which Mac.
+Title ID `040000B0196AA000`, update v458752. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/460bc00b6c043cdac2e232ceb380c5f459f827f1/dm/games/040000B0196AA000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040000B0196AA000`](https://github.com/seedds/nxnative/tree/8cf2c14e0d599d270423d01930f6dfc27187c469/dm/games/040000B0196AA000) |
+| Profile and notes | [nxnative `dm/games/040000B0196AA000`](https://github.com/seedds/nxnative/tree/460bc00b6c043cdac2e232ceb380c5f459f827f1/dm/games/040000B0196AA000) |
 | Dump folder | `base/` and `updates/458752/` |
 
 ## Shared shader list
