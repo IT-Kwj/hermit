@@ -95,6 +95,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Animal Crossing: New Horizons – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/0a87362eadfee18972642c7327cbf4f74ff70188/dm/games/04006F8002326000). | [games/animal-crossing-new-horizons-nintendo-switch-2-edition](games/animal-crossing-new-horizons-nintendo-switch-2-edition) |
 | Bravely Default Flying Fairy HD Remaster | update v131072 | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/2d0ac6807d3f1523a70c1e28cfff14fc4b8f961e/dm/games/0400DC401FCE6000). | [games/bravely-default-flying-fairy-hd-remaster](games/bravely-default-flying-fairy-hd-remaster) |
 | Pikmin 4 – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/b46c4e43e6deedd1718552148e7ef5a02d69fac1/dm/games/0400B7C00933A000). | [games/pikmin-4-nintendo-switch-2-edition](games/pikmin-4-nintendo-switch-2-edition) |
+| FINAL FANTASY VII REMAKE INTERGRADE | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c0c465fae981cc9b35f61e4042525d8ab8767568/dm/games/040093D0233B0000). | [games/final-fantasy-vii-remake-intergrade](games/final-fantasy-vii-remake-intergrade) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -154,6 +155,7 @@ The files your dump tool wrote, for example:
 | Animal Crossing: New Horizons – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Bravely Default Flying Fairy HD Remaster | `base/` and `updates/131072/` |
 | Pikmin 4 – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| FINAL FANTASY VII REMAKE INTERGRADE | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
