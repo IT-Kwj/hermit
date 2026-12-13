@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "1b65532f81c6edd98599f42b0ae60ab16d23fcad"
+    "commit": "787dd61b521fc45e941867bdec46a6e2ef7d0a22"
    },
    "shader_list": "shader_list-macnativegames.tsv",
    "watch": [
