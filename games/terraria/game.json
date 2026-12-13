@@ -1,0 +1,27 @@
+{
+ "title_id": "0100E46006708000",
+ "name": "Terraria",
+ "version": "4.6.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1638400"
+   ],
+   "version_names": {
+    "v1638400": "4.6.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "43099813124010a22414f16ad17d2ae1858b778e"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (4.6.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
