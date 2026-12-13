@@ -1,0 +1,25 @@
+{
+ "title_id": "010037C022390000",
+ "name": "Hitman: Absolution",
+ "version": "1.4_107768",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "6ccfbe9270099bf0566cdffac938b6d9bb0b4e3b"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.4_107768) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
