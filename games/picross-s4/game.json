@@ -1,0 +1,27 @@
+{
+ "title_id": "0100C250115DC000",
+ "name": "Picross S4",
+ "version": "1.4.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v589824"
+   ],
+   "version_names": {
+    "v589824": "1.4.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "dfd7ecad72a37d7cee67b61efe0b06cc0bdb87ac"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.4.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
