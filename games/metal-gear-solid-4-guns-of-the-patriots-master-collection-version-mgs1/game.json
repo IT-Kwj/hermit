@@ -1,0 +1,27 @@
+{
+ "title_id": "0100D0B01C4F4003",
+ "name": "METAL GEAR SOLID 4: Guns of the Patriots - Master Collection Version (MGS1)",
+ "version": "1.4.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.4.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "f9834636692f9d9a76fb054ce5affd18201a2dbb"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.4.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
