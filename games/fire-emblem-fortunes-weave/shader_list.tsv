@@ -1,5 +1,5 @@
-# switch2mac shared shader list	game=04007EF01F8AE000	engine=nxnative-8cf2c14e0d59
-# Fire Emblem Fortune's Weave, built with nxnative at 8cf2c14e0d59. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
+# switch2mac shared shader list	game=04007EF01F8AE000	engine=nxnative-b147631d6499
+# Fire Emblem Fortune's Weave, built with nxnative at b147631d6499. Added to nxnative's own seed list (its profile's pso_manifest.tsv) at build time; shipped in the app as pso_manifest.tsv.
 # Rows: S<TAB>shader key<TAB>stage / C<TAB>compute shader key / R<TAB>render pipeline key (hex): identifiers and render state only, no game data. Row order = first-use order; do not sort.
 C	c683452aca957fc6_b
 C	8f207704e19fce85_b
