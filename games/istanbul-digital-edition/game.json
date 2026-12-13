@@ -1,0 +1,27 @@
+{
+ "title_id": "01008E700CAAC000",
+ "name": "Istanbul: Digital Edition",
+ "version": "1.2.6",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v524288"
+   ],
+   "version_names": {
+    "v524288": "1.2.6"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "2e671ae9d2307d4e0b11738cb705642a4f7e87b7"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.6) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
