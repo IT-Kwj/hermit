@@ -1,0 +1,27 @@
+{
+ "title_id": "0100F2900B3E2000",
+ "name": "Killer Queen Black",
+ "version": "1.67",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v851968"
+   ],
+   "version_names": {
+    "v851968": "1.67"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "75a4f89b95ab3fff2bf7567292cc076c5a74c4bc"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.67) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
