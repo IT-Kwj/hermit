@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "104a22bd8786e57d1ebaa7c543b599255f889233",
+    "commit": "1b65532f81c6edd98599f42b0ae60ab16d23fcad",
     "builder": {
      "script": "games/ori/scripts/build_ori.py",
      "args": [
