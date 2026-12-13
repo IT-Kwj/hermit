@@ -1,12 +1,12 @@
 # Pokémon Scarlet – Nintendo Switch 2 Edition
 
-Title ID `0400A3D008C5C000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/737686a03213e8636ce77c5565b9f01bde6e8db9/dm/games/0400A3D008C5C000) for how far it plays and on which Mac.
+Title ID `0400A3D008C5C000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/71f334fd55c218184b8e693a5a183d1ce003bc77/dm/games/0400A3D008C5C000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400A3D008C5C000`](https://github.com/seedds/nxnative/tree/737686a03213e8636ce77c5565b9f01bde6e8db9/dm/games/0400A3D008C5C000) |
+| Profile and notes | [nxnative `dm/games/0400A3D008C5C000`](https://github.com/seedds/nxnative/tree/71f334fd55c218184b8e693a5a183d1ce003bc77/dm/games/0400A3D008C5C000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
