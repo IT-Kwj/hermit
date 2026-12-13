@@ -1,0 +1,27 @@
+{
+ "title_id": "0100B36008F90000",
+ "name": "INAZUMA ELEVEN: Victory Road",
+ "version": "7.3.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v1376256"
+   ],
+   "version_names": {
+    "v1376256": "7.3.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "24eead29c7b2a783d27aa2af64accebafb013543"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (7.3.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
