@@ -7,6 +7,7 @@ aoc	later	Hyrule Warriors: Age of Calamity 1.3.0. Experimental community port (s
 aocx	no	Age of Calamity 1.4.1 rewritten on the Zelda runtime: reaches the first battle, no Mac app yet.
 botw	no	Breath of the Wild's lists only: the game builds with games/totk's runtime and build_app.py (Hermit's Breath of the Wild build watches games/totk).
 by3	later	Bayonetta 3. Work in progress; patch scripts only, no app builder yet.
+dave	later	DAVE THE DIVER, base game v1.0.0.209 only (the update's code is too large for its rewriter yet). Experimental community port: title menu and opening scenes checked; built by hand in several steps (extract with prod.keys and unpacked firmware, then make rewrite, runtime and app), no single builder script yet. A second build for games/dave-the-diver.
 dkb	later	Donkey Kong Bananza (Switch 2), built by build_app.py from a .nup or dump folder, as Ocarina of Time's port is (hermit.py takes Switch 2 dumps for MacNativeGames since Ocarina of Time's build). A second build for games/donkey-kong-bananza.
 eow	later	The Legend of Zelda: Echoes of Wisdom. Community port, early, with a Mac app (build.py; MNG Launcher builds it). A second build for its game here.
 hwdex	later	Hyrule Warriors: Definitive Edition 1.0.1 on the Zelda runtime. Bring-up (9 December 2026): only the first difficulty prompt draws, no app builder yet. A second build for games/hyrule-warriors-definitive-edition once it plays.
