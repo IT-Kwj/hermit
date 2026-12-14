@@ -1,12 +1,12 @@
 # Hogwarts Legacy
 
-Title ID `04009570209F8000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/39c183536b3e58aeb1727deb107f32efe5810c06/dm/games/04009570209F8000) for how far it plays and on which Mac.
+Title ID `04009570209F8000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/8e92abc30c206c247c2d53b14e30a29cea13e8fa/dm/games/04009570209F8000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04009570209F8000`](https://github.com/seedds/nxnative/tree/39c183536b3e58aeb1727deb107f32efe5810c06/dm/games/04009570209F8000) |
+| Profile and notes | [nxnative `dm/games/04009570209F8000`](https://github.com/seedds/nxnative/tree/8e92abc30c206c247c2d53b14e30a29cea13e8fa/dm/games/04009570209F8000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
