@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 (2)
+
+- **Pokopia: pokopia-native is now version 1.6.7**, from xFractals' new home for the project, pokopia-native.vercel.app. Hermit's copy at azmasm/pokopia-native checks the site every 6 hours and copies each new release, and Hermit follows it from there. 1.6.7 reads a `.nup` directly, converts more of the game's shaders, and built the whole game in about 25 minutes on an M1 Max. It stays the default build.
+- **Pokopia has a new build: Recompia**, Dittobyte's recompilation of the game (GPL-3.0), which grew out of pokopia-native. Hermit installs its v0.25.4 Mac release, checked against its fingerprint, and adds an app to your Library that opens it; you set the game up in Recompia's own window. It keeps the game, saves and shaders (about 26 GB) in its own folder and updates itself. It's made for the game's update 3.0.0 and still accepts 2.0.1 for now. Not tested here beyond installing.
+
 ## 2026-12-14 (1)
 
 - **Pokémon Legends: Z-A has a new build: MonZaMac**, lucabravi's own port of the game (MIT, based on Hexveil404's ZA Recomp). Hermit installs MonZaMac's v0.4.8 app and checks it against its fingerprint; then you set the game up in MonZaMac's own window from your base game, update 2.0.2 and prod.keys, or a Switch 2 Edition `.nup`. It has its own settings menu (F1) with resolution up to 4x, SMAA, MetalFX and a 60 fps mode, plus texture mods, save import from a console or emulator, and Play online through Lumiose Online, a separate fan-run service that asks your permission first. nxnative stays the default build. Its author plays it on an M5; it hasn't been tested on other Macs yet.

@@ -33,7 +33,8 @@
      "tag": "v0.4.8",
      "asset": "MonZaMac-v0.4.8-Online-macOS.dmg",
      "sha256": "8112d714be059058e7bbb821712310ff3ca28a44e400326e336bd68120c5757c",
-     "app": "MonZaMac.app"
+     "app": "MonZaMac.app",
+     "next": "open the game from the Library, choose \"Set up game files\" (\"Switch 2 Edition (.nup)\" for a .nup), confirm you own the game and pick {files}. MonZaMac builds the game on your Mac from them (it needs about 27 GB free)."
     }
    },
    "check": "never",

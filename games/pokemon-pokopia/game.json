@@ -6,18 +6,47 @@
  "builds": [
   {
    "id": "pokopia-native",
-   "name": "pokopia-native (xFractals)",
+   "name": "pokopia-native",
    "engine": {
     "kind": "pokopia-native",
     "repo": "https://github.com/azmasm/pokopia-native",
-    "commit": "028deee1a825241db5b480e32b8429c7da44d29b"
+    "commit": "8cd7095f5d90d1a770d0461c78f0315921a96a91"
    },
    "shader_list": "shader_list.tsv",
-   "about": "xFractals' Pokopia builder, from the copy kept at azmasm/pokopia-native (its original repository is gone): builds only the ~3,800 shaders the game needs (about an hour), takes update v327680 or 2.0.1.",
+   "about": "xFractals' Pokopia Native (MIT) for the Mac, from the copy kept at azmasm/pokopia-native, which follows each release on the project's site (pokopia-native.vercel.app). Builds only the ~3,900 shaders the game needs (about 25 minutes on an M1 Max) and takes update v327680 or 2.0.1, from a dump folder or a .nup.",
    "versions": [
     "v327680",
     "v655360"
    ]
+  },
+  {
+   "id": "recompia",
+   "name": "Recompia",
+   "engine": {
+    "kind": "recompia",
+    "repo": "https://github.com/Dittobyte/Recompia",
+    "commit": "7ff70660af3170c9e6991c01ac1aa4600bfe06b8",
+    "release": {
+     "tag": "v0.25.4",
+     "asset": "Recompia-0.25.4-macos-aarch64.zip",
+     "sha256": "263f95c7651881cffe1ef5d7270562154ab7b838b4f94024692d9d135e406c25",
+     "folder": "Recompia-0.25.4",
+     "launcher": "Recompia",
+     "bundle_id": "io.github.azmasm.hermit.recompia",
+     "next": "open the game from the Library. Recompia's own window asks for your game: pick {files}, confirm it is your own copy, and press Set up. It builds the game (a few minutes), then its shaders (about 1 to 2 hours, and about 26 GB of disk)."
+    }
+   },
+   "check": "never",
+   "versions": [
+    "v655360"
+   ],
+   "version_names": {
+    "v655360": "2.0.1"
+   },
+   "app_ids": [
+    "io.github.azmasm.hermit.recompia"
+   ],
+   "about": "Dittobyte's Recompia (GPL-3.0): a recompilation of Pokopia that grew out of pokopia-native's own Windows and Linux port, with a Mac version. It keeps the game, your saves and its shaders (about 26 GB) in its own folder (~/Library/Application Support/Hermit/ports/recompia) and updates itself from its launcher. Made for the game's update 3.0.0; a 2.0.1 dump still works while Recompia supports it. Link Play with pokopia-native players on 2.0.1. Hermit installs its v0.25.4 Mac release, checked against its fingerprint (SHA-256), and an app that opens it; you set the game up in Recompia's window. Not notarized by Apple. Hermit's overlay and key-2 settings are not added."
   },
   {
    "id": "nxnative",
@@ -65,7 +94,7 @@
   },
   {
    "build": "pokopia-native",
-   "why": "pokopia-native builds in about an hour and has more player reports; nxnative's full build takes hours and over 200 GB of disk"
+   "why": "pokopia-native builds in about 25 minutes and has more player reports; nxnative's full build takes hours and over 200 GB of disk"
   }
  ]
 }
