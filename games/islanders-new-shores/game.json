@@ -1,0 +1,27 @@
+{
+ "title_id": "0100522020894000",
+ "name": "ISLANDERS: New Shores",
+ "version": "1.0.7",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v458752"
+   ],
+   "version_names": {
+    "v458752": "1.0.7"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "db6531ecdf356fe562983807fa37ced0cf9f9c8a"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.7) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

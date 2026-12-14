@@ -1,0 +1,27 @@
+{
+ "title_id": "01003D90058FC000",
+ "name": "CrossCode",
+ "version": "1.0.19",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v983040"
+   ],
+   "version_names": {
+    "v983040": "1.0.19"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "967d23061909ad58cbc385bd30ce81297e55ea6a"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.19) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

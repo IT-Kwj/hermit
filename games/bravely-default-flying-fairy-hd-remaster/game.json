@@ -1,0 +1,11 @@
+{
+ "title_id": "0400DC401FCE6000",
+ "name": "Bravely Default Flying Fairy HD Remaster",
+ "version": "update v131072",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "2d0ac6807d3f1523a70c1e28cfff14fc4b8f961e"
+ },
+ "disk_gb": 50
+}

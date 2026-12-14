@@ -1,0 +1,11 @@
+{
+ "title_id": "0400303021AAC000",
+ "name": "DELTARUNE",
+ "version": "update v655360",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "43ff3b7906a5ae50da814c356bb4013a167a0115"
+ },
+ "disk_gb": 50
+}

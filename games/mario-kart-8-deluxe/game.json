@@ -1,29 +1,11 @@
 {
- "title_id": "0100152000022000",
+ "title_id": "0400152000022000",
  "name": "Mario Kart 8 Deluxe",
- "version": "4.0.0, 4.0.1",
- "console": "switch",
- "check": "daily",
- "builds": [
-  {
-   "id": "nxnative",
-   "name": "nxnative",
-   "versions": [
-    "v1441792",
-    "v1507328"
-   ],
-   "engine": {
-    "kind": "nxnative",
-    "repo": "https://github.com/seedds/nxnative",
-    "commit": "1d4838df8318569ff925896d1eaffce1765b54d7"
-   },
-   "shader_list": "shader_list.tsv",
-   "about": "nxnative's profile (4.0.0, 4.0.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays.",
-   "version_names": {
-    "v1441792": "4.0.0",
-    "v1507328": "4.0.1"
-   }
-  }
- ],
- "disk_gb": 30
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "737686a03213e8636ce77c5565b9f01bde6e8db9"
+ },
+ "disk_gb": 50
 }

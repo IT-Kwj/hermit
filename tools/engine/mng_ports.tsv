@@ -9,6 +9,7 @@ botw	no	Breath of the Wild's lists only: the game builds with games/totk's runti
 by3	later	Bayonetta 3. Work in progress; patch scripts only, no app builder yet.
 dkb	later	Donkey Kong Bananza (Switch 2), built by build_app.py from a .nup or dump folder, as Ocarina of Time's port is (hermit.py takes Switch 2 dumps for MacNativeGames since Ocarina of Time's build). A second build for games/donkey-kong-bananza.
 eow	later	The Legend of Zelda: Echoes of Wisdom. Community port, early, with a Mac app (build.py; MNG Launcher builds it). A second build for its game here.
+hwdex	later	Hyrule Warriors: Definitive Edition 1.0.1 on the Zelda runtime. Bring-up (9 December 2026): only the first difficulty prompt draws, no app builder yet. A second build for games/hyrule-warriors-definitive-edition once it plays.
 jamboree	later	Super Mario Party Jamboree. Experimental community port (scripts/build_jamboree.py). A second build for its game here.
 la	later	The Legend of Zelda: Link's Awakening. Experimental community port (scripts/build_la.py, package_la.py). A second build for its game here.
 lm3	later	Luigi's Mansion 3. Work in progress, playable; no builder script in its folder yet.

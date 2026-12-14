@@ -1,0 +1,27 @@
+{
+ "title_id": "0100F4300BF2C000",
+ "name": "New Pokémon Snap",
+ "version": "2.0.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "2.0.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "50e6cf75de140c4d2f27c728c9f05b8361c5819c"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.0.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

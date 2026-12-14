@@ -1,0 +1,11 @@
+{
+ "title_id": "040093D0233B0000",
+ "name": "FINAL FANTASY VII REMAKE INTERGRADE",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "34b3341786e19f64c68b8efc8628cc1dbd1cf963"
+ },
+ "disk_gb": 50
+}

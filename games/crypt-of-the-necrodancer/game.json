@@ -1,0 +1,25 @@
+{
+ "title_id": "0100CEA007D08000",
+ "name": "Crypt of the NecroDancer",
+ "version": "4.2.1-b5668",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v720896"
+   ],
+   "version_names": {},
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "fdbc3d0d49537524a6e18fb760927bca8e132545"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (4.2.1-b5668) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

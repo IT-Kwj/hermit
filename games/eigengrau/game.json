@@ -1,0 +1,27 @@
+{
+ "title_id": "010079701C15C000",
+ "name": "Eigengrau",
+ "version": "1.3.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.3.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "49efd67a893639490ebd35942df35b1481efa1e8"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.3.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

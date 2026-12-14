@@ -1,0 +1,11 @@
+{
+ "title_id": "0400A3D008C5C000",
+ "name": "Pokémon Scarlet – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "71f334fd55c218184b8e693a5a183d1ce003bc77"
+ },
+ "disk_gb": 50
+}

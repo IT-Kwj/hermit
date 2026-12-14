@@ -1,0 +1,27 @@
+{
+ "title_id": "01009B2016104000",
+ "name": "Picross S7",
+ "version": "1.2.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {
+    "v131072": "1.2.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "2f07390a03b4a27a803df5e2418efca1ac92ba31"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

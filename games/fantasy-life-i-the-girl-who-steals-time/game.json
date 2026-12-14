@@ -1,0 +1,27 @@
+{
+ "title_id": "0100755017EE0000",
+ "name": "FANTASY LIFE i: The Girl Who Steals Time",
+ "version": "2.1.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v786432"
+   ],
+   "version_names": {
+    "v786432": "2.1.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "8cf2c14e0d599d270423d01930f6dfc27187c469"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (2.1.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

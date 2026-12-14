@@ -1,0 +1,27 @@
+{
+ "title_id": "0100C9600A88E000",
+ "name": "Picross S2",
+ "version": "1.5.2",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v458752"
+   ],
+   "version_names": {
+    "v458752": "1.5.2"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "88ff189fbe42113d4bbf92b2abc0026ad83e64ce"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.5.2) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

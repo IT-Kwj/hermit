@@ -1,12 +1,17 @@
 # Mario Kart 8 Deluxe
 
-Title ID `0100152000022000`. A **Switch** game: built from your own copy's `.xci` / `.nsp` files with your own `prod.keys` (see [LEGAL.md](../../LEGAL.md)). Versions: 4.0.0, 4.0.1.
+Title ID `0400152000022000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/737686a03213e8636ce77c5565b9f01bde6e8db9/dm/games/0400152000022000) for how far it plays and on which Mac.
 
-Added automatically from [nxnative](https://github.com/seedds/nxnative)'s profile: see [its notes](https://github.com/seedds/nxnative/tree/1d4838df8318569ff925896d1eaffce1765b54d7/dm/games/0100152000022000) for how far it plays and on which Mac. Built with nxnative's builder at the commit `game.json` names, with Hermit's front end: the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
+Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
+
+| What | |
+|---|---|
+| Profile and notes | [nxnative `dm/games/0400152000022000`](https://github.com/seedds/nxnative/tree/737686a03213e8636ce77c5565b9f01bde6e8db9/dm/games/0400152000022000) |
+| Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
 
-[`shader_list.tsv`](shader_list.tsv): shaders and pipelines players have met. When you close the game, the app offers to send what it built.
+[`shader_list.tsv`](shader_list.tsv): this game's own list of shaders and pipelines players have met, for this engine version only. It starts empty: when you close the game, the app offers to send what it built.
 
 ## How it runs on players' Macs
 
@@ -14,8 +19,8 @@ Added automatically from [nxnative](https://github.com/seedds/nxnative)'s profil
 
 ## Build
 
-In the Hermit app: **+ Build game**, choose the game's file (or the folder with its base game, update and DLC), then your `prod.keys`. In Terminal:
+In the Hermit app: choose your dump folder on the **Builds** page and press **Build**. In Terminal:
 
 ```bash
-./hermit.py build "<the game's .xci or .nsp, or its folder>" --keys <path of prod.keys>
+./hermit.py build "<your dump folder>"
 ```
