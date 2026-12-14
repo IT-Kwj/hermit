@@ -1068,6 +1068,46 @@ def portable_app(g, w, pkg, app):   # a release that is a portable folder (its l
     run(['codesign', '--force', '--sign', '-', app])
 
 
+FIRST_RUN_BLACK = ('\n  FIRST RUN: parts of the game, or all of it, look black the first time. The game makes some of its shaders while it runs, and they are not in\n'
+                   '  its files, so no build has them yet. Play 2-3 minutes (the opening, menus, the first area), quit, then build the game again: the new\n'
+                   '  build adds the shaders the game recorded. In Terminal, ./hermit.py refresh does the same in a few minutes. Repeat if new places are black.')
+
+
+def pokopia_prep(g, tid, d, e):   # pokopia-native at its pin, with Hermit's overlay, settings and switches: for a build and for a refresh
+    nx = d / 'nxnative'; e = dict(e, NXNATIVE=str(nx))
+    run([py(), d / 'nxs2.py', 'setup', '--no-ios'], env=e, cwd=d)   # nxnative at its pinned commit with pokopia-native's Switch 2 patch, and its shader lowering
+    run([py(), ROOT / 'tools/engine/patch.py', nx], env=e); launcher_window(nx)
+    ship_list(tid, d / f'profile/{tid}/pso_manifest.tsv')   # pokopia-native ships no list of its own: the game's shared list is the app's
+    script = d / 'nxs2.py'; t = script.read_text()   # once: its app's baked switches (APP_ENV) get Hermit's, and its profile step copies the list
+    if 'S2M_ENGINE=' not in t:
+        k = "DM_NVN_SHDUMP=shdump\\n'\n"
+        if t.count(k) != 1: sys.exit(f'{script}: its APP_ENV line is not the one Hermit knows')
+        t = t.replace(k, k[:-2] + app_switches(g).replace('\n', '\\n') + "\\n'   # (switch2mac)\n", 1)
+    if "'shader_facts.seed.tsv', 'pso_manifest.tsv')" not in t:
+        k = "'shader_facts.seed.tsv'):"
+        if t.count(k) != 1: sys.exit(f'{script}: its profile step is not the one Hermit knows')
+        t = t.replace(k, "'shader_facts.seed.tsv', 'pso_manifest.tsv'):", 1)
+    script.write_text(t)
+    return script, e
+
+
+def pokopia_refresh(a, tid, w, e):   # pokopia-native's own refresh: the shaders the installed game recorded, added to the build folder, then the app packed again
+    g = GAMES[tid]; out = w / tid
+    if not (out / 'shader').is_dir() or not (out / 'extract/RomFS.img').is_file():   # the game's files, which trim_build removes after an install
+        sys.exit(f"{g['name']}: the build files were removed after its install, to save space: build the game again instead (it adds the recorded shaders too; HERMIT_KEEP_BUILD=1 keeps the files for a refresh)")
+    rec = Path.home() / f'Library/Application Support/nxnative/{tid}/shdump'
+    n = sum(1 for _ in rec.glob('*.ctl')) if rec.is_dir() else 0
+    if not n and not a.force: sys.exit('the game has recorded no shaders yet: play it a few minutes first (or --force)')
+    print(f'{n} shaders recorded by the game in {rec}')
+    d = engine_dir(g); script, e = pokopia_prep(g, tid, d, e)
+    run([py(), script, 'refresh', out], env=e, cwd=d)   # it reads the installed app's recordings itself; it packs the app again only where the app still is
+    app = w / app_file(g); packed = out / 'out' / f'{g["name"]}.app'
+    run([py(), '-c', 'import sys, nxs2; nxs2.st_mac_app(nxs2.Build(sys.argv[1]))', out], env=e, cwd=d)   # the app was moved out at the build: pack it here
+    if app.exists(): shutil.rmtree(app)
+    shutil.move(str(packed), app)
+    print(f'\nrefreshed: {app}\n./hermit.py install moves it to /Applications (your save stays).')
+
+
 def engine_build(a, tid, w, e):   # a game on another engine: its own builder does it all (game files, code, shaders, host, app), checking the version itself
     g = GAMES[tid]; eng = g['engine']; d = None if eng.get('release') else engine_dir(g); dump = Path(a.dump).expanduser().resolve()   # a pinned release: no source to fetch
     if sys.version_info < (3, 12): sys.exit(f'{eng["kind"]}\'s builder needs Python 3.12 or later: make .venv again with a newer python3 (./hermit.py setup)')
@@ -1199,26 +1239,14 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
         mng_fixes(app, g['build'].get('fixes', []))   # Hermit's fixes for this build, on any MacNativeGames commit (game.json "fixes")
     elif DUMP_S1: sys.exit(f'{g["name"]}: {KINDS[eng["kind"]]} builds Switch 2 games only')
     elif eng['kind'] == 'pokopia-native':
-        nx = d / 'nxnative'; e = dict(e, NXNATIVE=str(nx)); P.plan(4)
-        P.stage('engine', f'pokopia-native {eng["commit"][:12]} with Hermit\'s overlay and settings')
-        run([py(), d / 'nxs2.py', 'setup', '--no-ios'], env=e, cwd=d)   # nxnative at its pinned commit with pokopia-native's Switch 2 patch, and its shader lowering
-        run([py(), ROOT / 'tools/engine/patch.py', nx], env=e); launcher_window(nx)
-        ship_list(tid, d / f'profile/{tid}/pso_manifest.tsv')   # pokopia-native ships no list of its own: the game's shared list is the app's
-        script = d / 'nxs2.py'; t = script.read_text()   # once: its app's baked switches (APP_ENV) get Hermit's, and its profile step copies the list
-        if 'S2M_ENGINE=' not in t:
-            k = "DM_NVN_SHDUMP=shdump\\n'\n"
-            if t.count(k) != 1: sys.exit(f'{script}: its APP_ENV line is not the one Hermit knows')
-            t = t.replace(k, k[:-2] + app_switches(g).replace('\n', '\\n') + "\\n'   # (switch2mac)\n", 1)
-        if "'shader_facts.seed.tsv', 'pso_manifest.tsv')" not in t:
-            k = "'shader_facts.seed.tsv'):"
-            if t.count(k) != 1: sys.exit(f'{script}: its profile step is not the one Hermit knows')
-            t = t.replace(k, "'shader_facts.seed.tsv', 'pso_manifest.tsv'):", 1)
-        script.write_text(t)
+        P.plan(4); P.stage('engine', f'pokopia-native {eng["commit"][:12]} with Hermit\'s overlay and settings')
+        script, e = pokopia_prep(g, tid, d, e)
         P.stage('build', 'game files, code, shaders (the long step) and host, by pokopia-native')
         run([py(), script, 'build', dump, '--out', w / tid, '--mac-app', '--no-ios'], env=e, cwd=d)
         P.stage('app')
         if app.exists(): shutil.rmtree(app)
         shutil.move(str(w / tid / 'out' / f'{g["name"]}.app'), app)
+        print(FIRST_RUN_BLACK)
     else: sys.exit(f'{g["name"]}: engine kind {eng["kind"]!r} is not one Hermit builds with')
     if not app.is_dir(): sys.exit(f'{g["name"]}: the build finished without creating {app.name}')
     (w / 'title.txt').write_text(tid + '\n'); (w / 'build.txt').write_text(g['build']['id'] + '\n')
@@ -1413,7 +1441,8 @@ def build(a):
 def refresh(a):
     e = env(); w, ex, b, sh, cache = paths(a)
     tid = built_game(w)
-    if not own_engine(GAMES[tid]): sys.exit(f'{GAMES[tid]["name"]} is built with another engine: refresh is for the games on Hermit\'s engine (build again instead)')
+    if GAMES[tid].get('engine', {}).get('kind') == 'pokopia-native': return pokopia_refresh(a, tid, w, e)
+    if not own_engine(GAMES[tid]): sys.exit(f'{GAMES[tid]["name"]} is built with another engine: refresh is for the games on Hermit\'s engine and pokopia-native (build again instead)')
     if not ex.is_dir(): sys.exit("the game's unpacked files were removed after its install, to save space: build it again first (HERMIT_KEEP_BUILD=1 keeps them)")
     use_engine(GAMES[tid])
     caps = w / 'captures'; caps.mkdir(exist_ok=True); new = []

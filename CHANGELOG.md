@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 (3)
+
+- **Pokopia: pokopia-native's black first run is now explained.** The first time you play, parts of the game look black (at first nearly everything): the game makes some of its shaders while it runs, so no build has them yet, and they're part of the game, so Hermit can't ship them. The build description, the message at the end of the build and the game page now say so, with the fix: play 2-3 minutes, quit, and build the game again, which adds the shaders the game recorded. Repeat if a new place is black later.
+- **`./hermit.py refresh` works for pokopia-native builds**, for anyone building in Terminal with the build files kept (`HERMIT_KEEP_BUILD=1`): it adds the recorded shaders and packs the app again in a few minutes, instead of a full build. On an M1 Max the first refresh added 106 shaders in about 4 minutes.
+
 ## 2026-12-14 (2)
 
 - **Pokopia: pokopia-native is now version 1.6.7**, from xFractals' new home for the project, pokopia-native.vercel.app. Hermit's copy at azmasm/pokopia-native checks the site every 6 hours and copies each new release, and Hermit follows it from there. 1.6.7 reads a `.nup` directly, converts more of the game's shaders, and built the whole game in about 25 minutes on an M1 Max. It stays the default build.

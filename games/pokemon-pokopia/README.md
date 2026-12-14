@@ -26,6 +26,19 @@ The dump is a `.nup` or a folder holding `base/exefs` and `updates/<version>/` (
 
 **Recompia** is Dittobyte's recompilation of Pokopia (GPL-3.0), which started from pokopia-native's Windows and Linux port and plays together with it on 2.0.1 (Link Play). It comes ready-made, so Hermit downloads its Mac release (pinned with its SHA-256), unpacks it once into `~/Library/Application Support/Hermit/ports/recompia` and makes a small app that opens it; the game, your saves and its shader cache stay in that folder, and Recompia updates itself from its launcher. You set the game up in Recompia's own window: pick your dump and press Set up. Hermit's overlay and key-2 settings are not added. Recompia is made for the game's update 3.0.0 and will stop taking 2.0.1 dumps in a later release.
 
+## Black screen on the first run (pokopia-native)
+
+The first time you play a pokopia-native build, parts of the game look black, and at first it can be nearly everything. This is known and expected: the game makes some of its shaders while it runs, and they aren't in the game's files, so no build has them yet. Hermit can't ship them for you, because they are part of the game itself. The game records them as you play.
+
+To fix it:
+
+1. Play for 2-3 minutes: the opening, the menus, the first area.
+2. Quit the game.
+3. Build the game again in Hermit. The new build adds the shaders the game recorded. In Terminal, `./hermit.py refresh` does the same in a few minutes, if the build files are still there (`HERMIT_KEEP_BUILD=1` keeps them after the install), then `./hermit.py install`.
+4. If a new place is black later, play there a little and do it again.
+
+Your save stays as it is. On an M1 Max the first refresh added 106 shaders and took about 4 minutes, and the game then played normally.
+
 ## Shared shader lists
 
 [`shader_list.tsv`](shader_list.tsv) (pokopia-native), [`shader_list-horizon-nx2.tsv`](shader_list-horizon-nx2.tsv) and [`shader_list-nxnative.tsv`](shader_list-nxnative.tsv): each build's own list of shaders and pipelines players have met, for its engine version only (the first line says which). When you close the game, the app offers to send what it built (every 100 new rows), as described in the main README's Contributing section.

@@ -13,7 +13,7 @@
     "commit": "8cd7095f5d90d1a770d0461c78f0315921a96a91"
    },
    "shader_list": "shader_list.tsv",
-   "about": "xFractals' Pokopia Native (MIT) for the Mac, from the copy kept at azmasm/pokopia-native, which follows each release on the project's site (pokopia-native.vercel.app). Builds only the ~3,900 shaders the game needs (about 25 minutes on an M1 Max) and takes update v327680 or 2.0.1, from a dump folder or a .nup.",
+   "about": "xFractals' Pokopia Native (MIT) for the Mac, from the copy kept at azmasm/pokopia-native, which follows each release on the project's site (pokopia-native.vercel.app). Builds only the ~3,900 shaders the game needs (about 25 minutes on an M1 Max) and takes update v327680 or 2.0.1, from a dump folder or a .nup. The first run looks black in places (at first nearly everything): play 2-3 minutes, quit, then build the game again to add the shaders it recorded (see the game page).",
    "versions": [
     "v327680",
     "v655360"
