@@ -1,0 +1,27 @@
+{
+ "title_id": "010000C013C42000",
+ "name": "Ken Follett's The Pillars of the Earth",
+ "version": "1.2.13170",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v0"
+   ],
+   "version_names": {
+    "v0": "1.2.13170"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "6304ee3c50f92b400dc1fc8dd4e2c35950b70c69"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.13170) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
