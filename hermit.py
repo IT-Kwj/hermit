@@ -129,9 +129,9 @@ def recommend(g, mac, ver=None):   # (build id, why): the first game.json "choos
     return (ok or builds(g))[0]['id'], ''
 
 
-S1_KINDS = ('nxnative', 'macnativegames')   # the engines whose builders take a Switch 1 game's NSP / XCI files and the player's prod.keys
-NO_UNTESTED = ('macnativegames',)   # builders made for their own games only (MacNativeGames' build_app.py: Tears of the Kingdom and Breath of the Wild): never offered as a guess for others
-KINDS = {'macnativegames': 'MacNativeGames', 'switch2mac': "azmasm's build", 'nxnative': 'nxnative', 'pokopia-native': 'pokopia-native'}   # a build's name in the app: the project it comes from
+S1_KINDS = ('nxnative', 'macnativegames', 'monzamac')   # the engines whose builders take a Switch 1 game's NSP / XCI files and the player's prod.keys (MonZaMac: in its own window)
+NO_UNTESTED = ('macnativegames', 'monzamac')   # builders made for their own games only (MacNativeGames' build_app.py: Tears of the Kingdom and Breath of the Wild; MonZaMac: Pokémon Legends: Z-A): never offered as a guess for others
+KINDS = {'macnativegames': 'MacNativeGames', 'switch2mac': "azmasm's build", 'nxnative': 'nxnative', 'pokopia-native': 'pokopia-native', 'monzamac': 'MonZaMac'}   # a build's name in the app: the project it comes from
 RISK = ' Nobody has built the game this way yet: it may stop partway, or build and not start. Try it at your own risk; Stop ends it at any time.'
 ABOUT = {
     'switch2mac': "Untested: azmasm's build with a profile guessed from this game's own files." + RISK,
@@ -997,10 +997,50 @@ def mng_fixes(app, fixes, sign=True):   # game.json build "fixes": small code fi
     return done
 
 
+def file_sha256(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''): h.update(chunk)
+    return h.hexdigest()
+
+
+def release_app(tid, w, g, app):   # a port that ships as a ready-made app (MonZaMac): the release game.json pins ("release": tag, asset, sha256, app), checked against
+    # its SHA-256 and copied as this game's app. The app holds no game: the player sets the game up in its own window, where it asks them to confirm they own it
+    # (Hermit never answers that for them). The build's "check": "never" keeps the update bot off it: a new release is pinned by hand, with its SHA-256
+    eng = g['engine']; rel = eng['release']; name = KINDS.get(eng['kind'], eng['kind'])
+    url = f'{eng["repo"].rstrip("/")}/releases/download/{rel["tag"]}/{rel["asset"]}'
+    dmg = w / rel['asset']; w.mkdir(parents=True, exist_ok=True)
+    P.plan(3); P.order = ['download', 'check', 'app']
+    P.stage('download', f'{name} {rel["tag"]}, the app its author released ({rel["asset"]})')
+    if not (dmg.is_file() and file_sha256(dmg) == rel['sha256']):
+        part = dmg.with_name(dmg.name + '.part'); part.unlink(missing_ok=True)
+        run(['curl', '-fsSL', '--retry', '3', '-o', part, url]); part.rename(dmg)
+    P.stage('check', 'the download against the SHA-256 Hermit pins for it')
+    got = file_sha256(dmg)
+    if got != rel['sha256']:
+        dmg.unlink(missing_ok=True)
+        sys.exit(f'{rel["asset"]} is not the file Hermit pins (SHA-256 {got[:16]}…, expected {rel["sha256"][:16]}…): it was removed. Press Build again; if it happens again, tell Hermit\'s maintainers')
+    P.stage('app', f'{rel["app"]} copied as {app.name}')
+    mnt = w / 'release-mount'; shutil.rmtree(mnt, ignore_errors=True); mnt.mkdir()
+    try:
+        run(['hdiutil', 'attach', '-quiet', '-nobrowse', '-readonly', '-noautoopen', '-mountpoint', mnt, dmg])
+        src = mnt / rel['app']
+        if not (src / 'Contents/Info.plist').is_file(): sys.exit(f'{rel["asset"]} has no {rel["app"]}')
+        if app.exists(): shutil.rmtree(app)
+        run(['ditto', src, app])
+    finally:
+        subprocess.run(['hdiutil', 'detach', '-quiet', str(mnt)], capture_output=True); shutil.rmtree(mnt, ignore_errors=True)
+    dmg.unlink(missing_ok=True)   # the app is whole without it
+    files = (f'your Switch 2 Edition file {DUMP_NUP.name} (choose "Switch 2 Edition (.nup)")' if DUMP_NUP else
+             f'your base game, {plays_text(g["build"]) or "its update"} and your prod.keys' if DUMP_S1 else 'your game files')
+    print(f'\n  NEXT, IN {name.upper()}: open the game from the Library, choose "Set up game files", confirm you own the game and pick {files}.'
+          f'\n  {name} builds the game on your Mac from them (it needs about 27 GB free); Hermit does not do that step for you.')
+
+
 def engine_build(a, tid, w, e):   # a game on another engine: its own builder does it all (game files, code, shaders, host, app), checking the version itself
-    g = GAMES[tid]; eng = g['engine']; d = engine_dir(g); dump = Path(a.dump).expanduser().resolve()
+    g = GAMES[tid]; eng = g['engine']; d = None if eng.get('release') else engine_dir(g); dump = Path(a.dump).expanduser().resolve()   # a pinned release: no source to fetch
     if sys.version_info < (3, 12): sys.exit(f'{eng["kind"]}\'s builder needs Python 3.12 or later: make .venv again with a newer python3 (./hermit.py setup)')
-    print(f'  {g["name"]} ({tid}): built with {eng["kind"]} {eng["commit"][:12]}')
+    print(f'  {g["name"]} ({tid}): built with {eng["kind"]} ' + (eng['release']['tag'] if eng.get('release') else eng['commit'][:12]))
     e = {k: v for k, v in e.items() if k != 'DMSH_BORDER_EMU'}   # Mario Kart World's translator setting, not this engine's
     w.mkdir(parents=True, exist_ok=True); app = w / app_file(g)
     untested = g['build'].get('untested')
@@ -1010,7 +1050,8 @@ def engine_build(a, tid, w, e):   # a game on another engine: its own builder do
         if not quick_ok(dict(g, title_id=tid), g['build']): sys.exit(f'{g["name"]}: no list of the shaders players used yet, so a quick try has nothing to build from: build it whole (without --quick)')
         seen = w / 'quick-shaders.tsv'; ship_list(tid, seen); e = dict(e, S2M_SEEN=str(seen))   # the game's shared list joins the profile's shader_seen.tsv (tools/engine/patch.py teaches the builder S2M_SEEN)
         print('  QUICK TRY: only the shaders players have used (the game\'s shared shader list, its profile\'s playtests and what your last runs reported missing): about half the time. Places nobody has played yet may miss parts until a full build')
-    if eng['kind'] == 'nxnative' or (untested and eng['kind'] == 'pokopia-native'):
+    if eng.get('release'): release_app(tid, w, g, app)
+    elif eng['kind'] == 'nxnative' or (untested and eng['kind'] == 'pokopia-native'):
         nx = d
         P.plan(2); P.stage('engine', f'{eng["kind"]} {eng["commit"][:12]} with Hermit\'s overlay and settings')
         if eng['kind'] == 'pokopia-native':   # its nxnative tree, patched with xFractals' Switch 2 changes: nxnative's own builder, which guesses a profile for any game

@@ -9,6 +9,13 @@ Built with nxnative's own builder at the commit `game.json` names (fetched once 
 | Profile and notes | [nxnative `dm/games/0400F43008C44001`](https://github.com/seedds/nxnative/tree/8cf2c14e0d599d270423d01930f6dfc27187c469/dm/games/0400F43008C44001) |
 | Dump folder | `base/` (exefs and romfs) |
 
+## MonZaMac
+
+Switch 2 Edition dumps come in two kinds, and Hermit sorts them by the program inside:
+
+- **This page:** the Switch 2 program (`0400F43008C44001`), which has its own game code. Only nxnative builds it. [MonZaMac](https://github.com/lucabravi/MonZaMac) refuses this file.
+- **[Pokémon Legends: Z-A](../pokemon-legends-z-a/README.md):** a `.nup` whose program is the Switch game's (`0100F43008C44000`). Its code is the same as the Switch game's 2.0.2, so both nxnative and MonZaMac build it there, as they do from the Switch files.
+
 ## Shared shader list
 
 [`shader_list.tsv`](shader_list.tsv): this game's own list of shaders and pipelines players have met, for this engine version only. It starts empty: when you close the game, the app offers to send what it built.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-14 (1)
+
+- **Pokémon Legends: Z-A has a new build: MonZaMac**, lucabravi's own port of the game (MIT, based on Hexveil404's ZA Recomp). Hermit installs MonZaMac's v0.4.8 app and checks it against its fingerprint; then you set the game up in MonZaMac's own window from your base game, update 2.0.2 and prod.keys, or a Switch 2 Edition `.nup`. It has its own settings menu (F1) with resolution up to 4x, SMAA, MetalFX and a 60 fps mode, plus texture mods, save import from a console or emulator, and Play online through Lumiose Online, a separate fan-run service that asks your permission first. nxnative stays the default build. Its author plays it on an M5; it hasn't been tested on other Macs yet.
+- **Pokémon Legends: Z-A – Switch 2 Edition:** the page now explains which `.nup` goes where. One with the Switch program goes to the Z-A page, where nxnative and MonZaMac both build it. One with the Switch 2 program stays here, with nxnative.
+
 ## 2026-11-29 (2): Hermit 0.5.1
 
 - **Hermit updates itself more reliably** when it opens and when you check for updates.
