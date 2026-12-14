@@ -1,7 +1,9 @@
 {
  "title_id": "0100E65002BB8000",
  "name": "Stardew Valley",
+ "app_name": "星露谷物语",
  "version": "1.6.15.13",
+ "language": "zh-Hans",
  "console": "switch",
  "check": "daily",
  "builds": [

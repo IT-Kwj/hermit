@@ -3867,3 +3867,178 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
 - 构建完成后磁盘可用约 29 GiB
 - 本次没有签名、安装或启动 iPadOS App
 
+#### 2026-12-14：构建《星露谷物语》1.6.15.13
+
+- 输入：`Downloads/Mac编译/XLGWY`
+  - 本体：
+    `Stardew Valley-0100E65002BB8000--US--v0-.nsz`
+  - 更新：
+    `Stardew Valley v1.6.15.13 [0100E65002BB8800][v1310720][UPD].nsz`
+  - 图标：`XLGWY/logo.png`
+  - 密钥：使用项目共用的 `Downloads/Mac编译/prod.keys`
+- `games/stardew-valley/game.json` 增加：
+  - `app_name`: `星露谷物语`
+  - `language`: `zh-Hans`
+- 使用项目正式 profile 和推荐 nxnative
+  `1d4838df8318569ff925896d1eaffce1765b54d7`
+- 构建结果：
+  - 65 / 65 个 Mac shader 成功
+  - shader chain：`6cd714702b19`
+  - pipeline archive：`applegpu_g15s`，74.5 KB
+  - 10 条预热门记录，导出 2 个唯一 pipeline，0 个遗漏
+  - App：826 MB
+  - 版本：1.6.15
+  - Bundle ID：`org.nxnative.0100e65002bb8000`
+  - `CFBundleDisplayName` 和 `CFBundleName` 均为 `星露谷物语`
+  - 默认语言：`zh-Hans`
+  - 游戏支持简体中文，构建器确认语言列表包含 `zh-Hans`
+  - 启动页共 26 条设置，标签全部为中文
+  - 图标来自 `XLGWY/logo.png`，包内 `AppIcon.icns` 为 1024×1024
+  - 严格深度签名校验通过
+- 成品：
+  `work/星露谷物语.app`
+- 构建缓存：
+  `work/0100E65002BB8000`，约 2.4 GB
+- 存档路径：
+  `Library/Application Support/nxnative/0100E65002BB8000/`
+- 日志路径：
+  `Library/Logs/nxnative/0100E65002BB8000.log`
+- 构建后磁盘可用约 48 GiB
+- 本次没有安装、启动或删除现有游戏、存档和上传包
+
+##### 2026-12-14：星露谷物语 1.6.15 压缩包
+
+- App 约 826 MB，小于 3 GiB，按固定规则生成单个普通 ZIP，不使用分卷
+- 上传目录：
+  `Downloads/Mac编译/XLGWY/星露谷物语 1.6.15 macOS upload`
+- 压缩包：
+  `星露谷物语 1.6.15 macOS.zip`，690,401,917 字节
+- 使用 `zip -q -y -fz -n .img -r`，保留 macOS 符号链接语义
+- `7zz t` 完整测试通过：31 个目录、81 个文件，
+  解压后 865,461,751 字节，`Everything is Ok`
+- 实际使用 `ditto -x -k` 解压测试通过
+- 恢复后的 `星露谷物语.app` 严格深度签名有效
+- 恢复后确认 `CFBundleDisplayName=星露谷物语`、`DMLanguage=zh-Hans`
+- 上传目录包含指定微信图片和中文 `解压说明.txt`
+- `星露谷物语 1.6.15 macOS.sha256` 覆盖 ZIP、说明和群图片；
+  `shasum -a 256 -c` 全部为 `OK`
+- 本次没有删除 App、构建缓存、存档或其他游戏文件
+- 按用户要求将 `解压说明.txt` 调整为先用 fastzip 解压，失败后再执行
+  SHA-256 完整性检查；已重新生成并复核 `.sha256`
+- 同步修改固定模板 `docs/templates/解压说明模板.txt`：第二节改为先用
+  fastzip 解压，第三节改为失败后检查 SHA-256；后续上传说明沿用此顺序
+- 在 `Downloads/Mac编译/通用解压说明.txt` 新增不含具体游戏名的通用说明：
+  使用“游戏名”占位，同时覆盖单 ZIP 和 `.z01` 分卷，顺序为先 fastzip
+  解压、失败后再执行 SHA-256 校验
+- 按用户要求删除星露谷物语构建缓存：
+  - `work/0100E65002BB8000`，约 2.4 GB
+  - `work/0100E65002BB8000-engine-seed.tsv`
+  - `work/switch-files/0100E65002BB8000` 两个 ROM 链接
+- 保留 `XLGWY` 原始 NSZ、logo、压缩包上传目录，以及
+  `Library/Application Support/nxnative/0100E65002BB8000` 存档和运行数据
+- 删除后磁盘可用空间约 41 GiB
+
+#### 2026-12-14：构建《皇牌空战7：未知空域 豪华版》
+
+- 输入：`Downloads/Mac编译/HPKZ`
+  - 本体：`[010001C01D662000][v0].xci`
+  - 13 个 DLC
+  - 图标：`HPKZ/logo.png`
+  - 金手指：`HPKZ/8C0EA24721D1C684.txt`
+  - 密钥：项目共用的 `Downloads/Mac编译/prod.keys`
+- 当前 Title ID 没有正式 profile，因此新增未测试 profile：
+  `games/ace-combat-7-skies-unknown-deluxe-edition-010001c01d662000/`
+  - App 名称：`皇牌空战7：未知空域 豪华版`
+  - 默认语言：`zh-Hans`
+  - nxnative `e7946ec1fcc636f54fc5efdb9e2f85b9ce9756e1`
+- 构建器使用 provisional profile，并在完成时警告游戏可能无法启动
+- 主程序 Build ID：
+  `8c0ea24721d1c68497c13bf3ca8745a3`
+- 游戏支持语言：韩语、繁体中文、简体中文
+- 构建结果：
+  - 19,913 / 19,913 个 Mac shader 成功
+  - shader chain：`346e07cdd38b`
+  - pipeline archive：`applegpu_g15s`，33.0 MB
+  - 498 个唯一预管线，0 个遗漏
+  - 13 个 DLC 全部写入 `AddOnContent.bundle`
+  - App：约 16.8 GB
+  - 版本：1.0.0
+  - Bundle ID：`org.nxnative.010001c01d662000`
+  - 中文 App 名、默认简体中文和 1024×1024 logo 均已核验
+  - 启动页 26 条设置标签均为中文
+- 金手指与构建器修复：
+  - 当前 nxnative 的 `mac_app` 调用形式没有被
+    `tools/engine/patch.py` 原有匹配规则覆盖，第一次打包遗漏了金手指
+  - 补上 `prebake` 形式调用的匹配规则，使以后构建会把
+    `--cheats` 传到 `pack_app.py`
+  - 本次成品已手动放入：
+    `Contents/Resources/cheats/8C0EA24721D1C684.txt`
+  - 包内金手指 SHA-256：
+    `55ae816b8777724321540f225b9fd0073f97589aa4c665cf4c6ee3cbdc41587d`
+  - 与 HPKZ 源文件 SHA-256 一致
+  - 中文条目：激活修改、无限弹药、弹药装填无 CD、开发免费（主体 /
+    武器2 / 武器3）、无限烈焰弹、烈焰弹无 CD、对我无伤
+  - 加入金手指后重新进行深度签名，严格校验通过
+- 构建缓存：`work/010001C01D662000`，约 18 GB
+- 成品：`work/皇牌空战7：未知空域 豪华版.app`
+- 构建后磁盘可用约 24 GiB
+- 本次没有安装或启动 App；provisional profile 的实际启动和游玩仍需验证
+- 用户实测游戏可运行，但当前 provisional profile 未设置帧率，日志稳定在
+  33.33 ms / 30 fps；GPU p50 约 14 ms，存在 60 fps 余量
+- 启动页加入“帧率”选项：30 帧 / 60 帧，默认 60 帧：
+  - 当前 App 的 `Contents/Resources/dm/launcher.json` 增加
+    `DM_FPS_TARGET` 的 choice 行
+  - 删除 App `dm/env.txt` 和
+    `Library/Application Support/nxnative/010001C01D662000/env.txt`
+    中的固定 `DM_FPS_TARGET=60`，否则会锁死面板选项
+  - 临时 profile `work/010001C01D662000/profile/010001C01D662000/game.tsv`
+    增加 `fps_target 60`；后续从该构建目录刷新时可重新生成同一行
+  - 修改后重新深度签名，严格校验通过
+  - 预期 60 fps 下以 55–60 帧为主，复杂场景可能掉帧
+- 用户报告一片云渲染异常；当前日志没有 `[RED]`，但 trueSKY 云层和
+  Unreal 内联 shader 是 provisional profile 的未测试区域，需截图、任务名和
+  对应日志进一步定位
+- 已定位云层相关 shader：
+  `1ab0afe629408955_b`
+  = trueSKY `clouds_CS_CoarseRaytrace_c`
+  - reflection 将 slot 131 声明为 `texture2d<float>`
+  - 上游皇牌空战 profile 记录该槽可能实际绑定 CubeArray 类型 2D
+    纹理视图（类型 7），原因和画面影响仍标记为 open
+  - 当前运行日志没有 `[RED]`，因此暂不能确定是这一个 shader、
+    trueSKY 其他 pass，还是 60 fps 下的采样/深度问题
+- 2026-12-14 新日志定位到实际绑定：
+  `2D binding fallback: texture ID 262428 is 3D 256x256x32; zero 2D bound`
+  - `1ab0afe629408955_b` 只对 slot 131 调用 `get_width()` / `get_height()`，
+    并不采样它；但宿主原先改绑 1×1 的 2D 零纹理，宽高查询因此从
+    `256×256` 变成 `1×1`
+  - trueSKY 把该宽度用于云体粗光线追踪的采样参数，会造成随视角变化的
+    矩形云层缺口
+- 宿主增加 3D 纹理的 2D 尺寸查询替身：
+  - 当 shader 声明 2D / 2D array、实际绑定 3D 纹理且 Metal 无法创建
+    layer 视图时，建立一个同宽高的零替身
+  - 替身按纹理 ID 缓存；若 shader 仍意外采样，保持原来的“读到 0”，
+    但 `get_width()` / `get_height()` 返回真实 3D 纹理的宽高
+  - 替身限制为最大 4 MiB，避免任意大体积纹理额外占用显存
+  - 测试 `t_tex_fit_root` 覆盖 `64×32×8` 的 3D → 2D 查询：
+    GPU 读到 `64×32`，重复绑定复用，88 项检查全部通过
+  - `tools/engine/patch.py` 已加入幂等移植逻辑；以后 nxnative 更新到新的
+    引擎目录时会自动补回
+  - 宿主已用本项目临时 profile 重编
+  - 已用 APFS clone 建立不覆盖原游戏的测试成品：
+    `work/皇牌空战7：未知空域 豪华版 云雾修复.app`
+  - 测试成品只替换 `Contents/MacOS/dmhost`，沿用原 App 的游戏数据、DLC、
+    着色器库、启动页与存档位置；深度签名严格校验通过
+  - 本次没有启动游戏，也未修改正在运行的
+    `work/皇牌空战7：未知空域 豪华版.app`
+- 用户实测修复版的新账号首飞云层正常，矩形缺口消失
+  - 修复版已移动并安装为
+    `/Applications/皇牌空战7：未知空域 豪华版.app`
+  - 安装后再次通过 `codesign --verify --deep --strict`
+  - 已删除 `work` 下的旧 App、修复版测试副本和
+    `work/010001C01D662000` 构建缓存
+  - 保留 Application Support 中的存档，以及
+    `Downloads/Mac编译/HPKZ` 原始游戏文件
+  - App 与构建缓存都使用 APFS clone，因此删除后可用空间只从
+    约 21 GiB 增至约 22 GiB；逻辑上删除的两个 App 副本和 18 GB
+    缓存大部分仍作为已安装 App 的共享数据存在
+

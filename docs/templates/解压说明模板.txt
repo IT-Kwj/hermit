@@ -16,23 +16,14 @@ macOS App 分卷压缩包
 
 这个 App 不包含存档，也不会覆盖其他 App 的存档。
 
-二、先检查文件是否完整
-
-打开“终端”，进入所有分卷所在的文件夹，然后执行：
-
-  cd ~/Downloads
-  shasum -a 256 -c "The Legend of Zelda - Breath of the Wild Special.sha256"
-
-全部显示 OK 后再解压。如果有 FAILED，请重新下载对应的分卷。
-
-三、使用 fastzip 解压
+二、使用 fastzip 解压
 
 1. 安装fastzip。
 2. 找到最后那个
    “The Legend of Zelda - Breath of the Wild Special.zip”
    选中后鼠标右键选择解压到单独文件夹。
-4. fastzip 会自动读取同目录下的 .z01 至 .z04，不需要逐个打开。
-5. 解压完成后启动
+3. fastzip 会自动读取同目录下的 .z01 至 .z04，不需要逐个打开。
+4. 解压完成后启动
    “The Legend of Zelda - Breath of the Wild Special.app”。
 
 不要使用会丢失符号链接的在线解压，也不要只单独解压某个分卷。否则启动时可能出现：
@@ -41,5 +32,14 @@ macOS App 分卷压缩包
 
 如果出现这个提示，请删除本次解压出来的 App，改用上面的方法，从原始分卷重新解压。
 
-五、特殊版说明
+三、解压失败后再检查文件是否完整
+
+如果 fastzip 无法正常解压，打开“终端”，进入所有分卷所在的文件夹，然后执行：
+
+  cd ~/Downloads
+  shasum -a 256 -c "The Legend of Zelda - Breath of the Wild Special.sha256"
+
+全部显示 OK 表示文件完整，可以重新尝试解压。如果有 FAILED，请重新下载对应的分卷。
+
+四、特殊版说明
 第一次启动时 macOS 可能扫描 App 1～3 分钟；首次进入游戏时也可能需要加载着色器和管线。

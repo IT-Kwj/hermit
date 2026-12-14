@@ -1,0 +1,35 @@
+{
+ "title_id": "010001C01D662000",
+ "name": "ACE COMBAT 7 SKIES UNKNOWN DELUXE EDITION",
+ "app_name": "皇牌空战7：未知空域 豪华版",
+ "version": "v0",
+ "language": "zh-Hans",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative (untested)",
+   "untested": true,
+   "versions": [
+    "v0"
+   ],
+   "version_names": {
+    "v0": "1.0.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "e7946ec1fcc636f54fc5efdb9e2f85b9ce9756e1"
+   },
+   "about": "Untested title ID 010001C01D662000: nxnative derives a provisional profile from this game's files. The Chinese cheats are bundled for main build 8C0EA24721D1C684."
+  }
+ ],
+ "choose": [
+  {
+   "build": "nxnative",
+   "why": "Build the current Ace Combat 7 ROM with a provisional profile and bundled Chinese cheats"
+  }
+ ],
+ "disk_gb": 40
+}

@@ -87,6 +87,7 @@ def main():
     pokopia_language_zh(nx)
     opt_out_prewarm_upload(nx)
     clone_chain_shader_image(nx)
+    nvn_size_query_stub(nx)
     wonder_dlc_ounce(nx)
     raiders_mods(nx)
     hle_net_poll(nx)
@@ -143,6 +144,53 @@ def clone_chain_shader_image(nx):   # a finished b-<chain>.img is already a vali
     if old_copy in s: s = s.replace(old_copy, new_copy, 1); changed = True
     if old_clone in s: s = s.replace(old_clone, new_clone, 1); changed = True
     if changed: path.write_text(s); print('  pack_app.py: clone a finished shader image instead of copying 40+ GB')
+
+
+def nvn_size_query_stub(nx):
+    """Keep a 3D texture's extent when the same NVN handle is also reflected as a 2D size query.
+
+    Ace Combat 7's trueSKY cloud raytrace queries slot 131 as 2D while the bound texture is
+    256x256x32.  The 1x1 zero fallback made get_width() return 1, which changes the cloud
+    raymarch parameters and produces a moving rectangular hole.  The stand-in is zero if the
+    slot is sampled, so an unbridgeable mismatch keeps its previous defined-zero behaviour.
+    """
+    path = nx / 'dm/gfx/nvn/nvn_mtl.m'
+    s = path.read_text()
+    if 'v = tex_fit_query_stub(' in s and 'static id<MTLTexture> tex_fit_query_stub(' in s: return
+    anchor = '// Whether single-slot encode_args replaces t with a typed zero dummy (tex_fit / buffer-texture fallback) rather than binding t or a view of it.\n'
+    helper = '''// (switch2mac) A size query and a sample of one NVN handle can be translated with different types. Metal has no 2D view of a 3D texture, but the query still needs the 3D texture's extent:
+// a 1x1 zero dummy made get_width() 1, which Ace Combat 7's trueSKY cloud raytrace uses as a sampling parameter. Give such a slot a zero 2D texture of the queried extent.
+// A shader that also samples it keeps the previous defined-zero behaviour; only the size it observes becomes right. Cached like tex_fit_view's compatible view.
+static id<MTLTexture> tex_fit_query_stub(int tid, id<MTLTexture> t, MTLTextureType want, int dpf, uint64_t *rid) {
+    if (t.textureType != MTLTextureType3D || (want != MTLTextureType2D && want != MTLTextureType2DArray)) return nil;
+    if (tid < 0 || tid >= g_ntreg || !t.width || !t.height || t.width > 16384 || t.height > 16384) return nil;
+    MTLPixelFormat pf = dpf == NVN_DPF_DEPTH ? MTLPixelFormatDepth32Float : dpf == NVN_DPF_UINT ? MTLPixelFormatR32Uint : dpf == NVN_DPF_SINT ? MTLPixelFormatR32Sint : MTLPixelFormatR8Unorm;
+    uint64_t bytes = (uint64_t)t.width * t.height * (pf == MTLPixelFormatR8Unorm ? 1ull : 4ull);
+    if (bytes > 4ull << 20) return nil;
+    treg_t *r = &g_treg[tid];
+    if (r->alt && r->alt_of == (__bridge void *)t && r->alt_type == (uint8_t)want) { *rid = r->alt_rid; return (__bridge id<MTLTexture>)r->alt; }
+    if (r->alt) { defer_obj_unref((__bridge id)r->alt); CFRelease(r->alt); r->alt = r->alt_of = NULL; r->alt_rid = 0; }
+    MTLTextureDescriptor *d = [MTLTextureDescriptor new];
+    d.textureType = want; d.pixelFormat = pf; d.width = t.width; d.height = t.height; d.mipmapLevelCount = 1;
+    if (want == MTLTextureType2DArray) d.arrayLength = 1;
+    d.storageMode = MTLStorageModeShared; d.usage = MTLTextureUsageShaderRead;
+    id<MTLTexture> v = [g_dev newTextureWithDescriptor:d];
+    if (!v) { RED_ONCE(170, "cannot create a %lux%lu 2D size-query stub for a 3D texture: Metal format %lu", (unsigned long)t.width, (unsigned long)t.height, (unsigned long)pf); return nil; }
+    res_add(v);
+    r->alt = (void *)CFBridgingRetain(v); r->alt_of = (__bridge void *)t; r->alt_type = (uint8_t)want; r->alt_rid = v.gpuResourceID._impl;
+    static int noted; if (noted++ < 8)
+        MLOG("2D size-query stub: texture ID %d is 3D %lux%lux%lu; %lux%lu keeps its queried width and height (zero if sampled)", tid,
+             (unsigned long)t.width, (unsigned long)t.height, (unsigned long)t.depth, (unsigned long)t.width, (unsigned long)t.height);
+    *rid = r->alt_rid; return v;
+}
+'''
+    if 'static id<MTLTexture> tex_fit_query_stub(' not in s:
+        if anchor not in s: sys.exit(f'{path}: no tex_fit fallback anchor for the 3D size-query stub')
+        s = s.replace(anchor, helper + anchor, 1)
+    m = re.search(r'(static id<MTLTexture> tex_fit\(int tid.*?id<MTLTexture> v = tex_fit_view\(tid, t, want, rid\);\n    if \(v\) return v;\n)', s, re.S)
+    if not m: sys.exit(f'{path}: no tex_fit view call for the 3D size-query stub')
+    s = s[:m.end(1)] + '    v = tex_fit_query_stub(tid, t, want, dpf, rid);   // (switch2mac) keep a size query\'s 3D extent when Metal cannot make the declared 2D view\n' + s[m.end(1):]
+    path.write_text(s); print('  nvn_mtl.m: 3D size-query stand-in keeps the queried extent')
 
 
 def wonder_dlc_ounce(nx):   # the Switch 1 Wonder program only counts its add-on content when pl reports Switch 2
@@ -381,6 +429,10 @@ static void seed_cheats(const char *src, const char *dst) {
         build.write_text(s); print('  build_ipa_from_nsp.py: --cheats argument')
     s = build.read_text()
     calls = (
+        ("                gpu_opt, programs, control, prebake, runtime_python=runtime_python, romfs=romfs)\n",
+         "                gpu_opt, programs, control, prebake, runtime_python=runtime_python, romfs=romfs, cheats=args.cheats)\n"),
+        ("                gpu_opt, programs, control, prebake)\n",
+         "                gpu_opt, programs, control, prebake, cheats=args.cheats)\n"),
         ("                (args.gpu or PSO_GPUS).strip(), programs, control)\n",
          "                (args.gpu or PSO_GPUS).strip(), programs, control, args.cheats)\n"),
         ("                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake)\n",
