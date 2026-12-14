@@ -4060,3 +4060,52 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
   - 删除后 App Support 剩余约 1.5 MB；磁盘可用空间约 59 GiB
   - 上传分包目录在处理前已不在原路径，本次没有改动其内容
 
+#### 2026-12-14：火焰纹章：万缕千丝 iPadOS 中文启动页版本
+
+- 沿用已验证的 NX2Apple `v1.5.4` 和其 nxnative 引擎
+  `100a5f2fe9e5ec6425ac80c54e3ea555ca089baf`，没有改用尚未验证的
+  NX2Apple `main`
+- 输入：
+  `Downloads/Mac编译/HYWZ/Fire Emblem꞉ Fortune's Weave + Update 1.1.1.nup`
+- 构建参数：
+  - `--platform ios`
+  - `--romfs separate`
+  - `--shader-files`
+  - `--app-name 火焰纹章：万缕千丝`
+  - `--bundle-id com.switch2mac.fireemblemfortunesweave`
+  - `--language zh-Hans`
+- 启动页汉化脚本：
+  `tools/engine/nx2apple_zh.py`
+  - 只替换完整 Swift 字符串字面量，以及少量含嵌套插值的可见文本；
+    不修改标识符、日志和诊断信息
+  - 补全高级设置、旋转、视口、音频混合、触控按键、HDR 纹理、
+    用户重命名、预热列表状态等中文文案
+  - `settings.tsv` 的内部 section 保持
+    `Game / Controls / Performance`，只翻译 label、note 和选项；
+    这是构建器要求的格式
+  - 脚本可重复执行，第二次运行改动为 0
+- 构建脚本：
+  `Downloads/Mac编译/HYWZ-ios/build-unsigned-ipa.sh`
+- 验证：
+  - Xcode `27.2` / iOS SDK `27.2`
+  - iOS smoke build 成功，Swift/Objective-C 源文件全部编译、链接
+  - 16,888 / 16,888 个 iOS shader 编译成功，chain
+    `e35f77e5041d`
+  - App 名称、Bundle ID、默认语言、图标和 `RomFS.img.id` 已写入成品
+  - IPA 没有 `_CodeSignature`、`embedded.mobileprovision` 或
+    `CodeResources`，保持未签名
+  - 可执行文件包含
+    `com.apple.developer.kernel.increased-memory-limit` entitlement
+  - 启动页 `dm/launcher.json` 的可见 label 已检查；保留 HDR、MetalFX、
+    Metal 4、Switch 2、Joy-Con 等产品/技术名称；高级设置的分组标题
+    在显示层映射为“游戏 / 控制 / 性能 / 网络”，内部 section 保持英文
+- 输出：
+  - `Downloads/Mac编译/HYWZ-ios/output/FireEmblemFortunesWeave-unsigned.ipa`
+    - 1,797,244,182 字节，约 1.7 GB
+    - SHA-256 `367777679af4b697fbebeb48000fb3c8e2276f676aeb2b41dd7b93aebc93c20b`
+  - `Downloads/Mac编译/HYWZ-ios/output/RomFS.img`
+    - 29,051,813,685 字节，约 27 GiB
+    - SHA-256 `e1b4e63b5209668203c61619651fead8803c0f0100b1b0940a9a404f502c5d21`
+  - `RomFS.img.id` 和 `SHA256SUMS.txt`
+- 构建后可用空间约 25 GiB；本次没有签名、安装或启动游戏
+
