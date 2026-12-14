@@ -4041,4 +4041,22 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
   - App 与构建缓存都使用 APFS clone，因此删除后可用空间只从
     约 21 GiB 增至约 22 GiB；逻辑上删除的两个 App 副本和 18 GB
     缓存大部分仍作为已安装 App 的共享数据存在
+- 已从 `/Applications/皇牌空战7：未知空域 豪华版.app` 制作上传分包：
+  - 输出：`Downloads/Mac编译/皇牌空战7：未知空域 豪华版上传`
+  - 使用 `zip -y`，3 GiB 分卷，生成 `.z01` 至 `.z05` 和最终 `.zip`
+  - 归档包含 33 个目录、95 个文件；未压缩 18,048,272,914 字节，
+    压缩后 16,169,727,706 字节，上传目录约 15 GiB
+  - `7zz t` 直接读取全部分卷完成完整 CRC 测试：`Everything is Ok`
+  - 已生成 `.sha256`，六个分卷全部逐项校验为 `OK`
+  - 已按用户指定模板生成中文 `解压说明.txt`，并放入群二维码图片
+  - macOS 自带 `unzip` 不支持 Info-ZIP 分卷，不能用于该包；
+    使用说明中的 fastzip 解压
+- 用户确认云层修复有效并完成上传后，删除皇牌空战运行版本：
+  - 删除 `/Applications/皇牌空战7：未知空域 豪华版.app`
+  - `work/010001C01D662000` 此前已经删除，本次确认不存在
+  - 删除 Application Support 中的 `pso_archive`、`pso_user.tsv`、
+    `last_build.json` 和 `shader-list-contribution.txt`
+  - 保留 `save/SigmaSave`、金手指配置和 `Downloads/Mac编译/HPKZ`
+  - 删除后 App Support 剩余约 1.5 MB；磁盘可用空间约 59 GiB
+  - 上传分包目录在处理前已不在原路径，本次没有改动其内容
 
