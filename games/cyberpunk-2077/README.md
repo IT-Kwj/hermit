@@ -1,12 +1,12 @@
 # Cyberpunk 2077
 
-Title ID `0400DDB020648000`, update v262144. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/d0ec23b801c5971c1d4eb03dbf4f3a7a6ea0d0bf/dm/games/0400DDB020648000) for how far it plays and on which Mac.
+Title ID `0400DDB020648000`, update v262144. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/a95b99fa6cf281d9539f4d4019a2df727a6b4a1a/dm/games/0400DDB020648000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400DDB020648000`](https://github.com/seedds/nxnative/tree/d0ec23b801c5971c1d4eb03dbf4f3a7a6ea0d0bf/dm/games/0400DDB020648000) |
+| Profile and notes | [nxnative `dm/games/0400DDB020648000`](https://github.com/seedds/nxnative/tree/a95b99fa6cf281d9539f4d4019a2df727a6b4a1a/dm/games/0400DDB020648000) |
 | Dump folder | `base/` and `updates/262144/` |
 
 ## Shared shader list
