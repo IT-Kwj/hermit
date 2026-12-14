@@ -10,7 +10,7 @@ Built with [upstream nxnative](https://github.com/seedds/nxnative)'s own builder
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400D4201C6EA000`](https://github.com/seedds/nxnative/tree/34b3341786e19f64c68b8efc8628cc1dbd1cf963/dm/games/0400D4201C6EA000) |
+| Profile and notes | [nxnative `dm/games/0400D4201C6EA000`](https://github.com/seedds/nxnative/tree/a95b99fa6cf281d9539f4d4019a2df727a6b4a1a/dm/games/0400D4201C6EA000) |
 | Dump folder | `base/` and `updates/327680/` (the RomFS is 7.6 GB) |
 | Shaders | about 35,000 (nxnative ships 1,351 of them as a seed list); all translate |
 | Verified by nxnative | on an M4 Pro: Free Play singles on Stadium Court (Grass) with real rallies at 60 fps |
