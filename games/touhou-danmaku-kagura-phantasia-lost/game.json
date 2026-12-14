@@ -1,0 +1,27 @@
+{
+ "title_id": "010082301EC24000",
+ "name": "Touhou Danmaku Kagura Phantasia Lost",
+ "version": "1.18.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v2490368"
+   ],
+   "version_names": {
+    "v2490368": "1.18.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "62bd85d0615ab2698542d6ec6d6a21f3206e0017"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.18.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
