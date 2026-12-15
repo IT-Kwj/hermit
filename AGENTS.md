@@ -42,7 +42,7 @@ A GitHub workflow (`.github/workflows/update-builds.yml`, every 5 minutes) moves
 ```
 
 - **`identify`**: one JSON line for the app (the game, its builds, the one this Mac gets and why, players' reports).
-- **`run`** and **`refresh`** are for Hermit's own engine (Mario Kart World): `run` runs the build from `work/` with a log in `work/logs/`, and writes control commands to `work/run/ctl.txt`.
+- **`run`** and **`refresh`** are for Hermit's own engine (Mario Kart World): `run` runs the build from `work/` with a log in `work/logs/`, and writes control commands to `work/run/ctl.txt`. `refresh` also works for pokopia-native (Pokopia): it adds the shaders the installed game recorded (its first runs are black in places) to a build folder kept with `HERMIT_KEEP_BUILD=1`, then packs the app again for `install`.
 - **App log:** `~/Library/Logs/nxnative/<title ID>.log`.
 - **Performance summary:** `tools/porting/perf.sh [log]`.
 - **Several builds of a game:** `game.json` `builds` + `choose` (by chip generation and memory, from `games/<game>/reports.tsv`); `build --engine <id>` overrides, `builds <game>` explains. Mario Kart World 1.0.0: `mkw-neo` (MacBook Airs, and 16 GB or less), `nxnative` (M3 or newer, and under 24 GB) and `switch2mac` (other Macs); 1.8.0: `no-lag-kart`, with `nxnative-mkw` as the other choice.
