@@ -1,0 +1,27 @@
+{
+ "title_id": "0100011005D92000",
+ "name": "Batman - The Telltale Series",
+ "version": "1.0.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.0.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "103d48776620c6df6fcdce13ed35fb8bee5c7b70"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
