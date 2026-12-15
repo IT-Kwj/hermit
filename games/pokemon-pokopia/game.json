@@ -54,7 +54,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "46571d171d5059aa85fc4fdf7ef970c1eedea399"
+    "commit": "a46d011673151d17d5800953b08de2f6931f2098"
    },
    "shader_list": "shader_list-nxnative.tsv",
    "disk_gb": 250,
