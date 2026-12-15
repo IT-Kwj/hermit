@@ -1,0 +1,11 @@
+{
+ "title_id": "04008BE0262BC000",
+ "name": "FINAL FANTASY VII REBIRTH",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "4fc1a4fbdcfde62f261b4e54f625b3fd82c5a0e1"
+ },
+ "disk_gb": 50
+}

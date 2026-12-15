@@ -99,6 +99,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Metroid Prime 4: Beyond – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/5df5cca1d51d634dd8be5a516647f54d13fefa12/dm/games/040019A01E2F2001). | [games/metroid-prime-4-beyond-nintendo-switch-2-edition](games/metroid-prime-4-beyond-nintendo-switch-2-edition) |
 | Super Mario Party Jamboree – Nintendo Switch 2 Edition + Jamboree TV | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/77c6b875b1cc80837d0b0037dfac2903ef96f58a/dm/games/0400965017338001). | [games/super-mario-party-jamboree-nintendo-switch-2-edition-jamboree-tv](games/super-mario-party-jamboree-nintendo-switch-2-edition-jamboree-tv) |
 | Super Mario Odyssey | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/60a56b00afddb9098faec1ad28de9cc1b7e8df90/dm/games/0400000000010000). | [games/super-mario-odyssey](games/super-mario-odyssey) |
+| FINAL FANTASY VII REBIRTH | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/4fc1a4fbdcfde62f261b4e54f625b3fd82c5a0e1/dm/games/04008BE0262BC000). | [games/final-fantasy-vii-rebirth](games/final-fantasy-vii-rebirth) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -162,6 +163,7 @@ The files your dump tool wrote, for example:
 | Metroid Prime 4: Beyond – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Super Mario Party Jamboree – Nintendo Switch 2 Edition + Jamboree TV | `base/` (exefs and romfs) |
 | Super Mario Odyssey | `base/` (exefs and romfs) |
+| FINAL FANTASY VII REBIRTH | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
