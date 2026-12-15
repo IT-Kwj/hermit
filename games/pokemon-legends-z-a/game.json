@@ -21,6 +21,33 @@
    "version_names": {
     "v393216": "2.0.2"
    }
+  },
+  {
+   "id": "monzamac",
+   "name": "MonZaMac",
+   "engine": {
+    "kind": "monzamac",
+    "repo": "https://github.com/lucabravi/MonZaMac",
+    "commit": "76b0bdf5220422139351990b007adad37d683a6b",
+    "release": {
+     "tag": "v0.4.8",
+     "asset": "MonZaMac-v0.4.8-Online-macOS.dmg",
+     "sha256": "8112d714be059058e7bbb821712310ff3ca28a44e400326e336bd68120c5757c",
+     "app": "MonZaMac.app",
+     "next": "open the game from the Library, choose \"Set up game files\" (\"Switch 2 Edition (.nup)\" for a .nup), confirm you own the game and pick {files}. MonZaMac builds the game on your Mac from them (it needs about 27 GB free)."
+    }
+   },
+   "check": "never",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "2.0.2"
+   },
+   "app_ids": [
+    "com.monzamac.app"
+   ],
+   "about": "lucabravi's MonZaMac (MIT), online edition: its own port of Pokémon Legends: Z-A 2.0.2, made separately from nxnative. Playable from the intro through the story, battles, menus, saves and the Mega Dimension DLC, per its author (about 60 fps at 1.5x resolution on an M5). Its own settings menu (F1): resolution from 25% to 4x, Dynamic, SMAA, MetalFX upscaling, sharper textures, bigger shadows, a 60 fps mode, optional frame generation, and texture mods from its mods folder. Play online uses Lumiose Online, a separate fan-run service: it asks your permission first, and nothing goes online unless you press it. Hermit installs MonZaMac's v0.4.8 online release, checked against its fingerprint (SHA-256); then set the game up in MonZaMac's own window: your base game, update 2.0.2 and prod.keys, or a Switch 2 Edition .nup of this game. The app is not notarized by Apple. Hermit's overlay and key-2 settings are not added."
   }
  ],
  "disk_gb": 30
