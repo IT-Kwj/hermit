@@ -1,0 +1,11 @@
+{
+ "title_id": "04006CC0223D2000",
+ "name": "HITMAN World of Assassination",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "2673fc001252a4101200d92ff43429a65f71db8e"
+ },
+ "disk_gb": 50
+}
