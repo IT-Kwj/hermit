@@ -1,0 +1,11 @@
+{
+ "title_id": "0400BBB020FF0000",
+ "name": "Yakuza 0 Director's Cut",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "25f56896d79add1e644fa992f1f85a03074daec4"
+ },
+ "disk_gb": 50
+}
