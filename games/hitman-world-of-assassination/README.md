@@ -1,12 +1,12 @@
 # HITMAN World of Assassination
 
-Title ID `04006CC0223D2000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/2673fc001252a4101200d92ff43429a65f71db8e/dm/games/04006CC0223D2000) for how far it plays and on which Mac.
+Title ID `04006CC0223D2000`, base game. Added automatically when [nxnative](https://github.com/seedds/nxnative) added its profile: see [nxnative's notes on it](https://github.com/seedds/nxnative/tree/9a1915dcbf8cd9492c1191c3e0d4627e214009a8/dm/games/04006CC0223D2000) for how far it plays and on which Mac.
 
 Built with nxnative's own builder at the commit `game.json` names (fetched once into `./engines`), with Hermit's front end added (`tools/engine/patch.py`): the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04006CC0223D2000`](https://github.com/seedds/nxnative/tree/2673fc001252a4101200d92ff43429a65f71db8e/dm/games/04006CC0223D2000) |
+| Profile and notes | [nxnative `dm/games/04006CC0223D2000`](https://github.com/seedds/nxnative/tree/9a1915dcbf8cd9492c1191c3e0d4627e214009a8/dm/games/04006CC0223D2000) |
 | Dump folder | `base/` (exefs and romfs) |
 
 ## Shared shader list
