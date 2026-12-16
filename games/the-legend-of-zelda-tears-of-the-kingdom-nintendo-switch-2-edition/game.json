@@ -27,7 +27,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "1ccee50fc605bd0be5b0f1427a2f36abecdab911"
+    "commit": "1f5d9ba0337f812c4accdfc74a11cff1e96fc1d9"
    },
    "watch": [
     "games/totk2",
