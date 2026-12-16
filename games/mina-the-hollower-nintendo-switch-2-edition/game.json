@@ -1,0 +1,11 @@
+{
+ "title_id": "0400DCD01F306000",
+ "name": "Mina the Hollower – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "128bddda7b64bb9e88158fab85c38a6d6e1fcd67"
+ },
+ "disk_gb": 50
+}
