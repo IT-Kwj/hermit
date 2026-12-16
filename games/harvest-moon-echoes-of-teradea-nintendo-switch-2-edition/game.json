@@ -1,0 +1,11 @@
+{
+ "title_id": "0400839022642001",
+ "name": "Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "c19c4c99e3af094cfc6590fbda0a4e0523e77260"
+ },
+ "disk_gb": 50
+}
