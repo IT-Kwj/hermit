@@ -67,7 +67,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "05f71761735e5ca1c1ef567fd7cb6323d414f651"
+    "commit": "d18f1deba812683bc9e9a655440fe92119543e9d"
    },
    "watch": [
     "games/oot",
