@@ -106,6 +106,7 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Mina the Hollower – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/128bddda7b64bb9e88158fab85c38a6d6e1fcd67/dm/games/0400DCD01F306000). | [games/mina-the-hollower-nintendo-switch-2-edition](games/mina-the-hollower-nintendo-switch-2-edition) |
 | Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c19c4c99e3af094cfc6590fbda0a4e0523e77260/dm/games/0400839022642001). | [games/harvest-moon-echoes-of-teradea-nintendo-switch-2-edition](games/harvest-moon-echoes-of-teradea-nintendo-switch-2-edition) |
 | Overcooked! 2 – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/d217d469352e12c59b225ea08be421c1c8811bd5/dm/games/04006FD0080B2001). | [games/overcooked-2-nintendo-switch-2-edition](games/overcooked-2-nintendo-switch-2-edition) |
+| Lies of P: Complete Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/531bdddcdfa012321411962da3c52cf8cbd2177a/dm/games/0400F0E024D46000). | [games/lies-of-p-complete-edition](games/lies-of-p-complete-edition) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -176,6 +177,7 @@ The files your dump tool wrote, for example:
 | Mina the Hollower – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Overcooked! 2 – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Lies of P: Complete Edition | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
