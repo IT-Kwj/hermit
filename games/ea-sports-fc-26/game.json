@@ -1,25 +1,11 @@
 {
- "title_id": "01004FF021942000",
+ "title_id": "0400C460219B2000",
  "name": "EA SPORTS FC 26",
- "version": "1.8b.4f9e",
- "console": "switch",
- "check": "daily",
- "builds": [
-  {
-   "id": "nxnative",
-   "name": "nxnative",
-   "versions": [
-    "v1835008"
-   ],
-   "version_names": {},
-   "engine": {
-    "kind": "nxnative",
-    "repo": "https://github.com/seedds/nxnative",
-    "commit": "34b3341786e19f64c68b8efc8628cc1dbd1cf963"
-   },
-   "shader_list": "shader_list.tsv",
-   "about": "nxnative's profile (1.8b.4f9e) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
-  }
- ],
- "disk_gb": 30
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "44cce21c1b962b3588b5ee14add71f804abfbff3"
+ },
+ "disk_gb": 50
 }

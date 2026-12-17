@@ -1,0 +1,11 @@
+{
+ "title_id": "0400965017338001",
+ "name": "Super Mario Party Jamboree – Nintendo Switch 2 Edition + Jamboree TV",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "a967c4dd34edca7a0910d8154c83163cd55449b2"
+ },
+ "disk_gb": 50
+}

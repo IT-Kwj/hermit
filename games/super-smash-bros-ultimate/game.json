@@ -10,7 +10,7 @@
    "engine": {
     "kind": "macnativegames",
     "repo": "https://github.com/ly05010419/MacNativeGames",
-    "commit": "b09151ff4b651b3fa332e88fa0b497d491157e91",
+    "commit": "7c53efca8c1ad2d7019fd7cb4d5645c5b1f371fc",
     "builder": {
      "script": "games/ssbu/scripts/build_ssbu.py",
      "args": [
@@ -61,7 +61,7 @@
    "engine": {
     "kind": "nxnative",
     "repo": "https://github.com/seedds/nxnative",
-    "commit": "c6c1bad5cf6919e46bf026a3791e6feed8901f0c"
+    "commit": "76493b24e245072b4d3a227bd0b21332097927f8"
    },
    "shader_list": "shader_list-nxnative.tsv",
    "about": "nxnative's profile (13.0.5) with Hermit's overlay and key-2 settings.",

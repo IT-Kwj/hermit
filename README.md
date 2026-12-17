@@ -97,6 +97,14 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | Pikmin 4 – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/b46c4e43e6deedd1718552148e7ef5a02d69fac1/dm/games/0400B7C00933A000). | [games/pikmin-4-nintendo-switch-2-edition](games/pikmin-4-nintendo-switch-2-edition) |
 | FINAL FANTASY VII REMAKE INTERGRADE | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c0c465fae981cc9b35f61e4042525d8ab8767568/dm/games/040093D0233B0000). | [games/final-fantasy-vii-remake-intergrade](games/final-fantasy-vii-remake-intergrade) |
 | Metroid Prime 4: Beyond – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/5df5cca1d51d634dd8be5a516647f54d13fefa12/dm/games/040019A01E2F2001). | [games/metroid-prime-4-beyond-nintendo-switch-2-edition](games/metroid-prime-4-beyond-nintendo-switch-2-edition) |
+| Super Mario Party Jamboree – Nintendo Switch 2 Edition + Jamboree TV | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/77c6b875b1cc80837d0b0037dfac2903ef96f58a/dm/games/0400965017338001). | [games/super-mario-party-jamboree-nintendo-switch-2-edition-jamboree-tv](games/super-mario-party-jamboree-nintendo-switch-2-edition-jamboree-tv) |
+| Super Mario Odyssey | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/60a56b00afddb9098faec1ad28de9cc1b7e8df90/dm/games/0400000000010000). | [games/super-mario-odyssey](games/super-mario-odyssey) |
+| FINAL FANTASY VII REBIRTH | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/4fc1a4fbdcfde62f261b4e54f625b3fd82c5a0e1/dm/games/04008BE0262BC000). | [games/final-fantasy-vii-rebirth](games/final-fantasy-vii-rebirth) |
+| HITMAN World of Assassination | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/2673fc001252a4101200d92ff43429a65f71db8e/dm/games/04006CC0223D2000). | [games/hitman-world-of-assassination](games/hitman-world-of-assassination) |
+| Yakuza 0 Director's Cut | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/25f56896d79add1e644fa992f1f85a03074daec4/dm/games/0400BBB020FF0000). | [games/yakuza-0-director-s-cut](games/yakuza-0-director-s-cut) |
+| EA SPORTS FC 26 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/a54b63a09e02731bd120115b9738530580058aca/dm/games/0400C460219B2000). | [games/ea-sports-fc-26](games/ea-sports-fc-26) |
+| Mina the Hollower – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/128bddda7b64bb9e88158fab85c38a6d6e1fcd67/dm/games/0400DCD01F306000). | [games/mina-the-hollower-nintendo-switch-2-edition](games/mina-the-hollower-nintendo-switch-2-edition) |
+| Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c19c4c99e3af094cfc6590fbda0a4e0523e77260/dm/games/0400839022642001). | [games/harvest-moon-echoes-of-teradea-nintendo-switch-2-edition](games/harvest-moon-echoes-of-teradea-nintendo-switch-2-edition) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -158,6 +166,14 @@ The files your dump tool wrote, for example:
 | Pikmin 4 – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | FINAL FANTASY VII REMAKE INTERGRADE | `base/` (exefs and romfs) |
 | Metroid Prime 4: Beyond – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Super Mario Party Jamboree – Nintendo Switch 2 Edition + Jamboree TV | `base/` (exefs and romfs) |
+| Super Mario Odyssey | `base/` (exefs and romfs) |
+| FINAL FANTASY VII REBIRTH | `base/` (exefs and romfs) |
+| HITMAN World of Assassination | `base/` (exefs and romfs) |
+| Yakuza 0 Director's Cut | `base/` (exefs and romfs) |
+| EA SPORTS FC 26 | `base/` (exefs and romfs) |
+| Mina the Hollower – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 
