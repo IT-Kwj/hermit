@@ -1,0 +1,27 @@
+{
+ "title_id": "010071400F204000",
+ "name": "No More Heroes 2: Desperate Struggle",
+ "version": "1.2.0",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v196608"
+   ],
+   "version_names": {
+    "v196608": "1.2.0"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "ccc4b3716bb6f13b5003b15c024d0a4eb8b155da"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.0) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

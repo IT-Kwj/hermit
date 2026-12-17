@@ -1,0 +1,27 @@
+{
+ "title_id": "0100C56010FD8000",
+ "name": "Plants vs. Zombies: Battle for Neighborville",
+ "version": "1.0.4",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v262144"
+   ],
+   "version_names": {
+    "v262144": "1.0.4"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "bb5c4e3266633d0d440df1bfa8caeb146d319ab9"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.4) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}
