@@ -38,6 +38,13 @@ def main():
     if ' s2m_ui.m' not in s:
         if s.count('front_mac.m ') < 1: sys.exit(f'{mk}: no front_mac.m in the sources')
         mk.write_text(s.replace('front_mac.m ', 'front_mac.m s2m_ui.m s2m_share.m ', 1)); print('  Makefile: s2m_ui.m and s2m_share.m built with the host')
+    gb = nx / 'dm/ios/tools/gen_build.py'
+    if gb.is_file():
+        s = gb.read_text()
+        old = "if os.path.splitext(b)[0].endswith('_mac'): continue"
+        new = "if os.path.splitext(b)[0].endswith('_mac') or b in ('s2m_ui.m', 's2m_share.m'): continue   # (switch2mac) macOS-only front end"
+        if old in s and "b in ('s2m_ui.m', 's2m_share.m')" not in s:
+            gb.write_text(s.replace(old, new, 1)); print('  gen_build.py: keep macOS-only switch2mac front end out of iOS')
     fm = host / 'front_mac.m'
     edit(fm, '#include "front.h"', '// (switch2mac) overlay and settings panel: s2m_ui.m\n'
          'void s2m_ui_attach(NSWindow *win, NSView *view, CAMetalLayer *layer, void (*release)(void), void (*resume)(void)); int s2m_ui_key(NSEvent *e);\n', 'declarations')
@@ -73,17 +80,43 @@ def main():
     st = nx / 'dm/games/settings.py'
     s = st.read_text(); w = "    Path(sys.argv[4]).write_text(json.dumps(d,"
     if w not in s: sys.exit(f'{st}: no line with {w!r}')
-    if MARK not in s:
-        row = ("    # (switch2mac) the performance overlay's row, after Fullscreen (s2m_ui.m reads DM_OVERLAY)\n"
-               "    ov = {'env': 'DM_OVERLAY', 'kind': 'choice', 'section': 'Game', 'label': '性能悬浮层', 'default': 'compact', 'level': 'basic',\n"
-               "          'note': '游戏中按 1 键循环切换：紧凑（FPS + 分辨率）→ 详细（图表、GPU、帧时间、CPU、内存）→ 关闭。',\n"
-               "          'options': [['compact', '紧凑'], ['detailed', '详细'], ['off', '关闭']]}\n"
-               "    at = next((i + 1 for i, r in enumerate(d['settings']) if r.get('env') == 'DM_FULLSCREEN'), 0)\n"
-               "    if not any(r.get('env') == 'DM_OVERLAY' for r in d['settings']): d['settings'].insert(at, ov)\n")
-        st.write_text(s.replace(w, row + w, 1)); print('  settings.py: Performance overlay row')
+    row = ("    # (switch2mac) platform-specific performance overlay\n"
+           "    platform = os.environ.get('SETTINGS_PLATFORM') or 'ios'\n"
+           "    if platform == 'mac':\n"
+           "        # Mac: Hermit's compact / detailed / off overlay, after Fullscreen (s2m_ui.m reads DM_OVERLAY).\n"
+           "        ov = {'env': 'DM_OVERLAY', 'kind': 'choice', 'section': 'Game', 'label': '性能悬浮层', 'default': 'compact', 'level': 'basic',\n"
+           "              'note': '游戏中按 1 键循环切换：紧凑（FPS + 分辨率）→ 详细（图表、GPU、帧时间、CPU、内存）→ 关闭。',\n"
+           "              'options': [['compact', '紧凑'], ['detailed', '详细'], ['off', '关闭']]}\n"
+           "        at = next((i + 1 for i, r in enumerate(d['settings']) if r.get('env') == 'DM_FULLSCREEN'), 0)\n"
+           "        if not any(r.get('env') == 'DM_OVERLAY' for r in d['settings']): d['settings'].insert(at, ov)\n"
+           "    else:\n"
+           "        # iOS has no key 1 or Mac overlay: use Apple's Metal HUD behind one real on / hide choice.\n"
+           "        hud = next((r for r in d['settings'] if r.get('env') == 'DM_METAL_HUD'), None)\n"
+           "        if hud is None:\n"
+           "            hud = {'env': 'DM_METAL_HUD'}\n"
+           "            d['settings'].insert(0, hud)\n"
+           "        else:\n"
+           "            d['settings'].remove(hud); d['settings'].insert(0, hud)\n"
+           "        hud.update({'env': 'DM_METAL_HUD', 'kind': 'choice', 'section': 'Game', 'label': '性能悬浮层', 'note': '',\n"
+           "                    'default': '0', 'options': [['1', '开启'], ['0', '隐藏']]})\n"
+           "        hud.pop('on', None); hud.pop('off', None)\n")
+    start = s.find("    # (switch2mac) the performance overlay's row")
+    if start < 0: start = s.find("    # (switch2mac) platform-specific performance overlay")
+    if start < 0:
+        i = s.find(w)
+        if i < 0: sys.exit(f'{st}: no write line for the performance overlay row')
+        t = s[:i] + row + s[i:]
+    else:
+        end = s.find(w, start)
+        if end < 0: sys.exit(f'{st}: performance overlay block has no write line after it')
+        t = s[:start] + row + s[end:]
+    if t != s:
+        st.write_text(t); print('  settings.py: platform-specific performance overlay row')
     settings_zh(nx)
     settings_rows_zh(nx)
     game_marks_zh(nx)
+    ios_launcher_zh(nx)
+    ios_permissions_zh(nx)
     pokopia_language_zh(nx)
     opt_out_prewarm_upload(nx)
     clone_chain_shader_image(nx)
@@ -657,6 +690,9 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
     path = nx / 'dm/games/settings.tsv'; s = path.read_text()
     labels = {
         'DM_FPS_TARGET': '帧率',
+        'DM_VARIABLE_STEP': '可变帧率',
+        'DM_PRESENT_INTERVAL': '帧率',
+        'DM_DISPLAY_RES': '电视分辨率',
         'DM_FRAMEGEN': '帧生成',
         'DM_DYNAMIC_RESOLUTION': '动态分辨率',
         'DM_RENDER_SCALE': '渲染比例',
@@ -669,6 +705,8 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_FULLSCREEN': '显示模式',
         'DM_PAUSE_ON_FOCUS_LOSS': '失焦时暂停',
         'DM_OVERLAY': '性能悬浮层',
+        'DM_AUDIO_MUTE': '静音',
+        'DM_AUDIO_MIX': '与其他 App 混合音频',
         'DM_MIC': '麦克风',
         'DM_MIC_BOOST': '麦克风灵敏度',
         'DM_LOOK_SCALE': '视角灵敏度',
@@ -682,6 +720,14 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_PAD_BACKGROUND': '后台控制器',
         'DM_STICK_DEADZONE_L': '左摇杆死区',
         'DM_STICK_DEADZONE_R': '右摇杆死区',
+        'DM_VIEWPORT_CUSTOM': '自定义画面区域',
+        'DM_VIEWPORT_SCALE': '画面大小',
+        'DM_VIEWPORT_X': '水平位置',
+        'DM_VIEWPORT_Y': '垂直位置',
+        'DM_ROTATION': '屏幕方向',
+        'DM_TOUCH_SIZE': '触控按键大小',
+        'DM_TOUCH_STICK': '左摇杆位置',
+        'DM_MENU_BUTTON': '菜单按钮',
         'DM_SW2': 'Switch 2 手柄',
         'DM_NETWORK': '局域网联机',
         'DM_PRESENT_SNAP': '帧缓冲',
@@ -691,6 +737,8 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_NVN_ENC_THREAD': '编码线程',
         'DM_NVN_TEX_MIP_SKIP': '纹理内存节省',
         'DM_NVN_ANISO': '纹理过滤',
+        'DM_NVN_PREFETCH': '着色器预取',
+        'DM_BC6H_RGB9E5': 'HDR 纹理降采样',
         'DM_FPS_HOLD': '掉帧时保持帧',
         'DM_METAL_HUD': '性能信息',
         'DM_PICTURE_FIT': '画面',
@@ -707,6 +755,8 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
     }
     notes = {
         'DM_FPS_TARGET': '60 帧更流畅；30 帧更省电。',
+        'DM_VARIABLE_STEP': '按每帧实际耗时推进游戏；高负载场景可在 30 到 60 帧之间运行。',
+        'DM_DISPLAY_RES': '更高的分辨率会绘制更多像素：速度更慢，发热也更高。',
         'DM_FRAMEGEN': '游戏每秒绘制 30 帧，MetalFX 在每两帧之间生成一帧，因此屏幕显示 60 帧。它比真实 60 帧更省性能和发热，但输入延迟更高；快速运动可能出现拖影。',
         'DM_DYNAMIC_RESOLUTION': '让游戏在高负载时自动降低分辨率；关闭后保持所选主机模式的完整分辨率。',
         'DM_WIDE_VIEW': '以 iPhone 屏幕自身的比例铺满画面（约 19.5:9），视野更宽且没有黑边；3D 摄像机和界面会随屏幕形状调整，不会拉伸。渲染像素约增加五分之一，因此会稍慢、稍热。下一次启动游戏时生效。iPhone 默认开启；iPad 保持 16:9。',
@@ -719,10 +769,19 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_PAD_LETTERS': '开启后，非任天堂手柄的面键按 Xbox 字母映射：手柄上的 A/B/X/Y 与游戏中的 Xbox 字母对应；关闭时按任天堂手柄的物理位置对应。',
         'DM_STICK_DEADZONE_L': '左摇杆移动幅度低于此值时不会输入游戏；数值越高越不容易触发漂移，但精细操作范围也会变小。',
         'DM_STICK_DEADZONE_R': '右摇杆移动幅度低于此值时不会输入游戏；数值越高越不容易触发漂移，但精细操作范围也会变小。',
+        'DM_VIEWPORT_CUSTOM': '在横屏时调整画面的大小和位置，同时保持画面比例和触控按键位置不变。',
+        'DM_VIEWPORT_SCALE': '相对于横屏适配大小。',
+        'DM_VIEWPORT_X': '负值向左移动，正值向右移动。',
+        'DM_VIEWPORT_Y': '负值向上移动，正值向下移动。',
+        'DM_AUDIO_MIX': '让游戏声音与其他 App 同时播放，而不是停止其他 App。',
+        'DM_TOUCH_SIZE': '屏幕触控按键的大小；如果当前尺寸放不下，会自动缩小到中等。',
+        'DM_TOUCH_STICK': '屏幕触控按键中左摇杆的位置。',
+        'DM_NVN_PREFETCH': '在后台加载每个程序的着色器库，无论当前绘制是否使用它们。',
+        'DM_BC6H_RGB9E5': '在没有硬件 BC 纹理的设备上节省内存，但 HDR 纹理精度会略微降低。',
         'DM_MIC': '让需要听声音的游戏能够听到你，例如通过哼唱或吹口哨来演奏时之笛。系统只会询问一次麦克风权限；在 iPhone 上，游戏声音会通过同时录音的音频会话播放。推荐开启以使用语音演奏时之笛。',
         'DM_MIC_GAIN': '提高较轻微的麦克风输入；过高时也会更容易收入环境声。',
         'DM_MIC_BOOST': '提高房间里较轻微、但仍能被识别出的哼唱和口哨声。高灵敏度还能听到更轻的音符，但也会收入更多环境声和游戏自身声音；关闭时把原始麦克风输入交给游戏。',
-        'DM_SW2': '通过蓝牙使用 Joy-Con 2 和 Pro Controller 2：游戏中按住手柄上的 Sync 键配对。macOS 会请求一次蓝牙权限。',
+        'DM_SW2': '通过蓝牙使用 Joy-Con 2 和 Pro Controller 2：游戏中按住手柄上的 Sync 键配对。系统会请求一次蓝牙权限。',
         'DM_NETWORK': '在同一 Wi-Fi 中查找其他玩家；有线网络请填写对方地址。开启时系统会请求本地网络权限。如果看不到玩家，可添加对方地址。',
         'DM_PRESENT_SNAP': '最多增加一帧显示延迟。',
         'DM_PSO_MTL4': '保留管线归档；占用更多内存。',
@@ -747,6 +806,8 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         ('Normal', '正常'), ('High', '高'), ('Off', '关闭'),
         ('Classic', '经典'), ('Forest', '森林'),
         ('Custom', '自定义'), ('Full', '完整'), ('Medium', '中'), ('Low', '低'),
+        ('Landscape', '横屏'), ('Portrait', '竖屏'), ('Portrait full screen', '竖屏全屏'),
+        ('Dimmed', '变暗'), ('Auto-hide', '自动隐藏'),
         ('Game decides', '游戏决定'), ('Locked 30 fps', '锁定 30 帧'), ('Locked 60 fps', '锁定 60 帧'),
         ('Match screen', '匹配屏幕'), ('iPhone Duo screen', 'iPhone Duo 屏幕'),
         ('Automatic', '自动'), ('Game default', '游戏默认'),
@@ -780,6 +841,236 @@ def game_marks_zh(nx):   # the render-scale preset name lives in each game profi
         t = s.replace('0.25=Ultra Potato Mode 🥔', '0.25=超低画质模式 🥔')
         if t != s:
             path.write_text(t); print(f'  {path.parent.name}/game.tsv: Chinese render-scale mark')
+
+
+def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save dialogs and in-game menu (idempotent)
+    src = nx / 'dm/ios/Sources'
+    if not src.is_dir(): return
+    literal = re.compile(r'"(?:\\.|[^"\\])*"')
+
+    def translate(path, table):
+        if not path.is_file(): return 0
+        s = path.read_text(encoding='utf-8')
+        count = 0
+        def one(match):
+            nonlocal count
+            body = match.group(0)[1:-1]
+            if body not in table: return match.group(0)
+            count += 1
+            return '"' + table[body] + '"'
+        t = literal.sub(one, s)
+        if count: path.write_text(t, encoding='utf-8')
+        return count
+
+    def replace_visible(path, table):
+        if not path.is_file(): return 0
+        s = path.read_text(encoding='utf-8')
+        count = 0
+        for old, new in table.items():
+            count += s.count(old)
+            s = s.replace(old, new)
+        if count: path.write_text(s, encoding='utf-8')
+        return count
+
+    launcher = {
+        "Cloud saves enabled": "已启用云存档",
+        "Cloud saves": "云存档",
+        "Choose a folder in iCloud Drive, and the same one in the Mac app's Cloud saves. The save comes in when the game starts and goes out after each save; a save that is replaced is kept in save-backups.":
+            "在 iCloud Drive 中选择一个文件夹，并在 Mac App 的“云存档”中选择同一个文件夹。游戏启动时会载入云存档，每次保存后会同步到云端；被替换的存档会保留在 save-backups 中。",
+        "Choose Folder…": "选择文件夹…",
+        "Change…": "更改…",
+        "Choose Another Folder…": "选择其他文件夹…",
+        "Turn Off Cloud Saves": "关闭云存档",
+        "Saved. The game uses this folder when you press Play.": "已保存。开始游戏后将使用此文件夹。",
+        "That folder could not be remembered — try a different one.": "无法记住此文件夹，请选择其他文件夹。",
+        "That folder could not be opened — try a different one.": "无法打开此文件夹，请选择其他文件夹。",
+        "The folder you chose before is no longer readable. Please choose it again.": "之前选择的文件夹已无法读取，请重新选择。",
+        "iPhone": "本机",
+        "Cancel": "取消",
+        "Play This iPhone's Save": "使用本机存档",
+        "Try Again": "重试",
+        "Play Without Sending": "不发送，直接开始",
+        "Game": "游戏",
+        "Ver.": "版本",
+        "Memory available": "可用内存",
+        "Back": "返回",
+        "Back to game settings": "返回游戏设置",
+        "Advanced settings": "高级设置",
+        "Play": "开始游戏",
+        "Checking the cloud save…": "正在检查云存档…",
+        "Play Without It": "不使用云存档开始",
+    }
+
+    row = {
+        "Set at launch": "启动参数已固定",
+        "Set by an env file": "环境文件已固定",
+        "On": "开启",
+        "Off": "关闭",
+        "Reset": "重置",
+        "Advanced settings": "高级设置",
+        "1 changed": "已修改 1 项",
+        "\\(changed) changed": "已修改 \\(changed) 项",
+        "Opens advanced settings": "打开高级设置",
+        "Custom LAN peer addresses set": "已设置自定义局域网玩家地址",
+        "Players on this network": "局域网中的玩家",
+        "Addresses of the other players, separated by commas, when they do not appear on their own. Each must be on this Wi-Fi or Ethernet.":
+            "当其他玩家没有自动出现时，可填写他们的地址，用逗号分隔。每台设备都必须位于同一 Wi-Fi 或以太网。",
+        "Update": "更新",
+        "Checking GitHub…": "正在检查 GitHub…",
+        "Updated (\\(n.formatted()) pipelines). New pipelines prepare on next launch.": "已更新（\\(n.formatted()) 条管线）。新管线会在下次启动时准备。",
+        "Already up to date (\\(n.formatted()) pipelines).": "已是最新（\\(n.formatted()) 条管线）。",
+        "Already up to date.": "已是最新。",
+        "No online prewarm list for this game yet.": "此游戏暂时没有在线预热列表。",
+        "Update failed: \\(message)": "更新失败：\\(message)",
+        "Network": "网络",
+        "Env file": "环境文件",
+        "Env files": "环境文件",
+        "Show in Finder": "在访达中显示",
+        "Reset to Tested Defaults": "恢复已测试默认值",
+        "Every setting goes back to what this game was tested with. Your choices are forgotten when you press Play.":
+            "所有设置都会恢复为此游戏的已测试值。开始游戏后，当前选择将被忘记。",
+        "Changed. Tested default: \\(defaultLabel)": "已修改。已测试默认值：\\(defaultLabel)",
+        "Tested default: \\(defaultLabel)": "已测试默认值：\\(defaultLabel)",
+        "Reset \\(s.label) to its tested default, \\(defaultLabel)": "将\\(s.label)重置为已测试默认值\\(defaultLabel)",
+        "About \\(title)": "关于\\(title)",
+        "Packed into the app (Contents/Resources": "已打包到 App（Contents/Resources",
+        "Packed into the app (dm/env.txt)": "已打包到 App（dm/env.txt）",
+    }
+
+    users = {
+        "Game": "游戏",
+        "User": "用户",
+        "Chooses who plays when the game starts. Each user keeps separate account save data and cloud sync; games that show an in-game user picker see all users together.":
+            "选择开始游戏时使用哪名用户。每个用户都有独立的账号存档和云同步；游戏内显示用户选择时，会列出全部用户。",
+        "Set at launch or by an env file (User \\(selectedSlot + 1))": "已由启动参数或环境文件固定（用户 \\(selectedSlot + 1)）",
+        "Set in env.txt (User \\(selectedSlot + 1))": "已在 env.txt 中固定（用户 \\(selectedSlot + 1)）",
+        "User list could not be read; using User 1.": "无法读取用户列表，当前使用用户 1。",
+        "User \\(selectedSlot + 1) of \\(users.count)": "用户 \\(selectedSlot + 1)，共 \\(users.count) 个",
+        "Add User…": "添加用户…",
+        "Rename…": "重命名…",
+        "Show Save in Finder": "在访达中显示存档",
+        "Add User": "添加用户",
+        "Name (optional)": "名称（可选）",
+        "Add": "添加",
+        "Cancel": "取消",
+        "Up to 32 UTF-8 bytes. Leave blank for Player \\(nextFreeNumber()).": "最多 32 个 UTF-8 字节。留空则使用“玩家 \\(nextFreeNumber())”。",
+        "Rename User \\(selectedSlot + 1)": "重命名用户 \\(selectedSlot + 1)",
+        "Name (blank for default)": "名称（留空使用默认名称）",
+        "Save": "保存",
+        "Up to 32 UTF-8 bytes. Leave blank for \\(selectedSlot == 0 ? \"Player\" : \"Player \\(selectedSlot + 1)\").":
+            "最多 32 个 UTF-8 字节。留空则使用\\(selectedSlot == 0 ? \"“玩家”\" : \"“玩家 \\(selectedSlot + 1)”\")。",
+        " DM_NICK in the environment currently overrides User 1.": " 当前环境变量 DM_NICK 会覆盖用户 1 的名称。",
+        "Optional nickname (up to 32 UTF-8 bytes). Leave blank for Player \\(nextFreeNumber()).": "可选昵称（最多 32 个 UTF-8 字节）。留空则使用“玩家 \\(nextFreeNumber())”。",
+        "Player \\(nextFreeNumber())": "玩家 \\(nextFreeNumber())",
+        "\\(entry.name) (User \\(entry.number))": "\\(entry.name)（用户 \\(entry.number)）",
+        "Player \\(entry.number)": "玩家 \\(entry.number)",
+        "The user could not be saved.": "无法保存用户。",
+        "The name could not be saved.": "无法保存名称。",
+        "Invalid name": "名称无效",
+        "Names must be 1 to 32 UTF-8 bytes without control characters.": "名称必须为 1 至 32 个 UTF-8 字节，且不能包含控制字符。",
+        "Could not add user": "无法添加用户",
+        "The user list could not be saved.": "无法保存用户列表。",
+        "Rename User \\(entry.number)": "重命名用户 \\(entry.number)",
+        "Player": "玩家",
+        "Could not rename user": "无法重命名用户",
+        "Non-default user selected": "已选择非默认用户",
+    }
+
+    save = {
+        "another device": "另一台设备",
+        "This \\(here)'s: \\(Self.when(localSaved)), \\(Self.size(localSize))": "本机存档：\\(Self.when(localSaved))，\\(Self.size(localSize))",
+        "The \\(cloudDeviceKind)'s in iCloud: \\(Self.when(cloudSaved)), \\(Self.size(cloudSize))": "iCloud 中\\(cloudDeviceKind)的存档：\\(Self.when(cloudSaved))，\\(Self.size(cloudSize))",
+        "Which save do you want to play?": "要使用哪一份存档？",
+        "Both this \\(here)'s save and the one in iCloud changed since they were last the same. The newer one is not always the one with more progress: ":
+            "本机存档和 iCloud 存档在上次同步后都发生了变化。时间较新的存档不一定进度更多：",
+        "a new game saved a minute later is newer. The one you don't pick is kept in the save's backups folder.":
+            "刚创建一分钟的新游戏也可能更新时间更晚。未被选中的存档会保留在存档备份文件夹中。",
+        "No cloud save found": "没有找到云存档",
+        "This \\(here) synced a save here before, but iCloud shows none now: not listed yet (often after choosing the folder again), or removed. ":
+            "本机之前同步过存档，但 iCloud 当前没有显示：可能尚未列出（重新选择文件夹后常见），也可能已被删除。",
+        "Sending replaces any save iCloud has not shown yet.": "发送会替换 iCloud 尚未显示的任何存档。",
+        "Send This \\(here)'s Save": "发送本机存档",
+        "The cloud save didn't come": "云存档未能载入",
+        "iCloud didn't deliver this game's save in \\(Self.waitMs / 1000) seconds. If you play this \\(here)'s save now, it is not sent to iCloud ":
+            "iCloud 未能在 \\(Self.waitMs / 1000) 秒内提供此游戏的存档。现在使用本机存档开始，本次进度不会发送到 iCloud，",
+        "until it has been compared with the cloud's at a later start.": "直到之后启动并与云存档比较后才会同步。",
+    }
+
+    prewarm = {
+        "Contribute prewarm lists automatically": "自动贡献预热列表",
+        "Downloads the latest GitHub prewarm list and sends only added pso_user.tsv rows, the game title ID, and version to the nxnative inbox.":
+            "从 GitHub 下载最新预热列表，并仅将新增的 pso_user.tsv 行、游戏 Title ID 和版本发送到 nxnative 收集端。",
+        "Sends pso_user.tsv, the game title ID, and version to the nxnative inbox.": "将 pso_user.tsv、游戏 Title ID 和版本发送到 nxnative 收集端。",
+        "Update prewarm list": "更新预热列表",
+        "Download the latest community prewarm list from GitHub.": "从 GitHub 下载最新社区预热列表。",
+        "Downloaded list active (\\(count.formatted()) pipelines).": "已启用下载的预热列表（\\(count.formatted()) 条管线）。",
+        "Downloaded prewarm list active.": "已启用下载的预热列表。",
+        "Prewarm list location is unavailable.": "预热列表位置不可用。",
+        "Downloaded file is not a valid prewarm list.": "下载的文件不是有效的预热列表。",
+        "Unexpected server response.": "服务器响应异常。",
+        "Already up to date.": "已是最新。",
+        "Already up to date (\\(n.formatted()) pipelines).": "已是最新（\\(n.formatted()) 条管线）。",
+        "No online prewarm list for this game yet.": "此游戏暂时没有在线预热列表。",
+        "Could not save prewarm list: \\(error.localizedDescription)": "无法保存预热列表：\\(error.localizedDescription)",
+        "Server returned HTTP \\(http.statusCode).": "服务器返回 HTTP \\(http.statusCode)。",
+        "Updated (\\(n.formatted()) pipelines). New pipelines prepare on next launch.":
+            "已更新（\\(n.formatted()) 条管线）。新管线会在下次启动时准备。",
+        "Update failed: \\(message)": "更新失败：\\(message)",
+        "Checking GitHub…": "正在检查 GitHub…",
+    }
+
+    game_menu = {
+        "More settings on the start screen": "更多设置请在启动页修改",
+        "Controller layout": "手柄按键布局",
+        "Tap": "点按",
+        "Set in env.txt": "已在 env.txt 中设置",
+        "Take Screenshot": "截图",
+        "Touch controls": "触屏控制",
+        "Size": "大小",
+        "Opacity": "透明度",
+        "Swap A/B and X/Y": "交换 A/B 和 X/Y",
+        "Left stick": "左摇杆",
+        "D-pad": "方向键",
+        "Right stick": "右摇杆",
+        "Reset": "重置",
+    }
+
+    total = 0
+    total += translate(src / 'Launcher.swift', launcher)
+    total += translate(src / 'LauncherRow.swift', row)
+    total += translate(src / 'LauncherUsers.swift', users)
+    total += translate(src / 'SaveSyncReport.swift', save)
+    total += translate(src / 'PrewarmUpload.swift', prewarm)
+    total += translate(src / 'GameMenu.swift', game_menu)
+    total += translate(src / 'LauncherSettings.swift', {'Game': '游戏'})
+    total += replace_visible(src / 'Launcher.swift', {'"Ver. \\("': '"版本 \\("'})
+    total += replace_visible(src / 'LauncherUsers.swift', {
+        '"Up to 32 UTF-8 bytes. Leave blank for': '"最多 32 个 UTF-8 字节。留空则使用',
+        '? "Player" : "Player \\("': '? "玩家" : "玩家 \\("',
+    })
+    total += replace_visible(src / 'LauncherRow.swift', {
+        'Text(section).font(.headline)':
+            'Text((["Game": "游戏", "Controls": "控制", "Performance": "性能", "Network": "网络"][section] ?? section)).font(.headline)',
+    })
+    if total: print(f'  iOS launcher: Chinese strings ({total})')
+
+
+def ios_permissions_zh(nx):   # switch2mac: Chinese iOS permission prompts (strings shown by the system, outside the SwiftUI launcher)
+    path = nx / 'dm/ios/project.yml'
+    if not path.is_file(): return
+    s = path.read_text()
+    t = s
+    for old, new in (
+        ('Plays Nintendo Switch 2 controllers over Bluetooth while you hold Sync on one.',
+         '通过蓝牙连接 Switch 2 手柄：配对时按住手柄上的 Sync 键。'),
+        ('Finds other players on this Wi-Fi for local play.',
+         '用于在同一局域网中查找其他玩家，进行本地联机。'),
+        ('Saves the screenshots you take in the game to your photo library.',
+         '用于将游戏内截图保存到照片图库。'),
+    ):
+        t = t.replace(old, new, 1)
+    if t != s:
+        path.write_text(t); print('  dm/ios/project.yml: Chinese permission prompts')
 
 
 def pokopia_language_zh(nx):   # Pokopia's generated control data lists only English; expose the game's language choices and default to Chinese

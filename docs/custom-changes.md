@@ -2,7 +2,7 @@
 
 本文档记录在本机对 switch2mac 项目做的自定义修改。合并上游最新代码、或引擎被重新拉取后，按这里的说明恢复这些改动。
 
-更新时间：2026-12-06
+更新时间：2026-12-17
 
 ## 修改总览
 
@@ -14,7 +14,7 @@
 | 麦克风授权兼容修复 | `tools/engine/s2m_launcher.swift` | 补齐 `launcher.c` 引用的 `dm_mac_microphone_consent`，避免 Mac App 链接失败 | `build` 时 `launcher_window()` 自动应用到引擎 |
 | 勇者斗恶龙 VII 中文与帧率 | `tools/engine/patch.py`、`builds/dq7/.../profile/.../game.tsv` | 中文 App 名称、默认简体中文、启动页与 2 面板的 30/60 帧选项 | 按 §2c 保留临时 profile 的 `fps_target 60`，构建时传 `--language zh-Hans --app-name "勇者斗恶龙 VII 重制版"` |
 | 龙珠 Sparking! ZERO | `builds/dbz`、`games/dragon-ball-sparking-zero` | 2.0.76 构建、中文启动页、自定义 logo、排除损坏 DLC | 按 §2e 使用完整本体/更新和可用 DLC；损坏包需重新下载 |
-| 丝之歌 | `builds/silksong`、`games/hollow-knight-silksong` | 1.0.30000 构建、中文启动页、自定义 logo | 按 §2f 使用基础 NSZ 和更新 NSZ，构建前需安装 `nsz` |
+| 丝之歌 | `builds/silksong`、`games/hollow-knight-silksong`、`tools/engine/patch.py` | 1.0.30000 / 1.1.33182 Mac 构建、iOS/iPadOS 1.1.33182 未签名 IPA、中文启动页、自定义 logo、新版本适配金手指 | 按 §2f 使用 `SZG` 中的本体和更新档；未登记版本由 nxnative 自动派生 profile |
 | 通用 nxnative 金手指 | `hermit.py`、`tools/engine/patch.py` | `--cheats` 随 App 打包、自动加载，并汉化 Cheats 菜单/面板 | 构建时传 `--cheats <Atmosphère .txt>`；补丁在每次 `build` 时自动应用 |
 | 超级马力欧 奥德赛 1.4.1 | `builds/odyssey` | nxnative 构建、中文界面、自定义 logo、金手指 | 按 §2g 使用带 title ID 的输入副本；金手指必须匹配 `B424BE15…` |
 | 游戏图标（每次构建必做） | 源 logo → `builds/<游戏>/<tid>/extract/v<版本>/icon.jpg` | 自定义 App 图标，构建后必须验证非空白 | 构建前手动生成 `icon.jpg`，见 §3 |
@@ -429,6 +429,153 @@ builds/silksong/cheats/FC9EA4CCC955D579.txt
 - `移动速度x1.5` / `移动速度x2` 只能选一个。
 - `伤害x2` / `伤害x4` / `一击必杀` 只能选一个。
 - `地图全开` 的锚点对未来版本偏弱；游戏更新后应先用 `cheat_anchor.py` 重新编译。
+
+### 2026-12-17：丝之歌 1.1.33182 更新构建（含悲恸之海）
+
+- 源文件：
+  - `/Users/amid031799/Downloads/Mac编译/SZG/[本体v1.0.27776][010013C00E930000][20.3.0][中文].nsp`
+  - `/Users/amid031799/Downloads/Mac编译/SZG/[升级档v1.1.33182][010013C00E930800][中文][v786432][US][23.5.0].nsp`
+  - logo：`/Users/amid031799/Downloads/Mac编译/SZG/logo.png`（1780×1780 PNG）
+- 版本与引擎：
+  - Title ID：`010013C00E930000`
+  - 更新档版本：`1.1.33182`（`v786432`），主模块 Build ID `CEF8A524ED1F33D8`
+  - 引擎：`nxnative@8e92abc30c20`。项目当前 profile 只登记了
+    `v655360 / 1.0.30000`，构建器识别到 `v786432` 后自动在
+    `builds/silksong/010013C00E930000/profile/010013C00E930000` 派生该版本
+    profile，并使用新版本自己的文件生成 shader 与设置。
+- 金手指：
+  - 来源：`/Users/amid031799/Downloads/Mac编译/SZG/CEF8A524ED1F33D8.txt`
+  - 打包副本：`builds/silksong/cheats/CEF8A524ED1F33D8.txt`
+  - 该文件原本就对应 `1.1.33182`，所有功能名与 `{主代码}` 已为中文；只把首行
+    `Breeze beta129.06` 英文来源改为
+    `[空洞骑士：丝之歌 1.1.33182 TID: 010013C00E930000 BID: CEF8A524ED1F33D8]`，
+    130 条代码指令与原文件逐行一致。
+  - 已放入 App 的 `Contents/Resources/cheats/CEF8A524ED1F33D8.txt`。
+- 启动页汉化：
+  - 构建后检查发现通用设置 `DM_AUDIO_MUTE` 仍显示英文 `Mute sound`；已在
+    `tools/engine/patch.py` 的 `settings_rows_zh()` 中补充中文标签“静音”，并
+    增量重打包。现在启动页 28 个可见设置项无遗漏中文。
+- 构建结果：
+  - `2,580 / 2,580` 个 Mac shader 编译或复用成功。
+  - 管线归档：`applegpu_g15s`，约 49.9 MB。
+  - App：`/Applications/Hollow Knight - Silksong.app`，约 7.8 GB。
+  - Bundle ID：`org.nxnative.010013c00e930000`，版本 `1.1.33182`。
+  - `Contents/Resources/AppIcon.icns` 为传入的 `logo.png`，1024×1024。
+  - `codesign --verify --deep --strict` 通过。
+  - 构建缓存保留在 `builds/silksong/010013C00E930000`（约 8.1 GB）；本次安装时
+    设置 `HERMIT_KEEP_BUILD=1`，没有自动删除解包和 shader 缓存。
+  - 尚未启动游戏做实机游玩验证；构建过程中的地址区域检查已通过（首 15 秒
+    alias 区域约 +2.06 GB，在 profile 的 4.38 GB 范围内）。
+  - 没有删除 `SZG` 原始 ROM、`prod.keys`、旧存档或其他游戏文件。
+
+#### 2026-12-17：丝之歌 1.1.33182 上传压缩包
+
+- 从 `/Applications/Hollow Knight - Silksong.app` 使用 `zip -y` 压缩，输出目录：
+  `Downloads/Mac编译/丝之歌上传`
+- 压缩后文件为
+  `Hollow Knight - Silksong 1.1.33182 macOS.zip`，大小
+  2,565,040,055 字节（约 2.4 GiB）。由于小于 3 GiB 分卷阈值，按既定规则保留为
+  单个 ZIP，没有生成 `.z01`。
+- `7zz t` 完整读取测试通过：`Everything is Ok`，包含 34 个目录、93 个文件，
+  解压后 8,418,248,505 字节。
+- 上传目录同时包含：
+  - `解压说明.txt`（fastzip 优先，解压失败后再检查 SHA-256 的固定模板）
+  - `加微信进群获取免费更新，请备注mac原生游戏.png`
+  - `Hollow Knight - Silksong 1.1.33182 macOS.sha256`，覆盖 ZIP、说明和群图片，
+    `shasum -a 256 -c` 复核全部为 `OK`。
+- ZIP SHA-256：
+  `9cd26583528b7df1c128ce748ced66dc47e804beb605b77ad137b8723341f198`
+- 本次没有删除已安装 App、存档、ROM、构建缓存或其他游戏文件。
+
+#### 2026-12-17：丝之歌 1.1.33182 iOS/iPadOS 未签名构建
+
+- 构建方式：
+  - 沿用 `nxnative 8e92abc30c20`，使用 `SZG` 中本体
+    `v1.0.27776` + 更新档 `v1.1.33182 / v786432`。
+  - `--platform ios --romfs separate --shader-files --keep-extracted`，
+    输入图标 `SZG/logo.png`，游戏默认语言 `en-US`（可在启动页选择简体中文）。
+  - 未登记版本 `v786432` 继续由 nxnative 自动派生 profile；主模块 Build ID
+    `CEF8A524ED1F33D8`。
+- iOS 启动页汉化：
+  - `tools/engine/patch.py` 新增 `ios_launcher_zh()`，对
+    `dm/ios/Sources/` 下的 `Launcher.swift`、`LauncherRow.swift`、
+    `LauncherUsers.swift`、`SaveSyncReport.swift`、`PrewarmUpload.swift`、
+    `GameMenu.swift`、`LauncherSettings.swift` 做可重复执行的界面中文化，
+    覆盖开始游戏、高级设置、云存档、用户管理、预热列表和游戏内菜单。
+  - `settings_rows_zh()` 补齐 iOS 专用行：自定义画面区域、画面大小、
+    水平/垂直位置、屏幕方向、菜单按钮、可变帧率、电视分辨率等标签、
+    说明和选项；内部 section 名保持 `Game / Controls / Performance`。
+  - `tools/engine/patch.py` 同时修补 `dm/ios/tools/gen_build.py`，将 macOS
+    专用的 `s2m_ui.m`、`s2m_share.m` 排除在 iOS 编译之外，避免 iOS SDK
+    缺少 Cocoa 导致 Xcode 编译失败。
+  - 最终 IPA 的 `dm/launcher.json` 共 32 项设置，无未翻译的可见 label；
+    可执行文件中已包含“开始游戏”“高级设置”“云存档”“恢复已测试默认值”等中文界面文案。
+- 构建与验证：
+  - Xcode `27.2` / iOS SDK `27.2`，95 个 iOS 源文件编译并链接成功。
+  - `2,580 / 2,580` 个 iOS shader 生成成功，chain
+    `4cb79edd166f`；IPA 内按 `msl/b-4cb79edd166f/` 以独立 shader 文件保存。
+  - App 名称 `Hollow Knight: Silksong`，Bundle ID
+    `org.nxnative.010013c00e930000`，版本 `1.1.33182`，最低
+    iOS/iPadOS `26.0`，支持 iPhone、iPad，arm64。
+  - IPA 保持未签名：没有 `_CodeSignature`、`embedded.mobileprovision`；
+    可执行文件保留 `com.apple.developer.kernel.increased-memory-limit`。
+  - IPA 不内嵌 RomFS，只含 `romfs.id` 校验标识；独立 `RomFS.img` 已复制到输出目录。
+  - App 图标来自 `SZG/logo.png`，`AppIcon` 已进入 `Assets.car` 和图标资源。
+- 输出目录：
+  `Downloads/Mac编译/SZG-ios/output`
+  - `HollowKnightSilksong-unsigned.ipa`：222,800,300 字节（约 212 MiB）
+    - SHA-256 `1c511d39bffe9b1ae28b7aa6aba18107c449aa429acc9fac2f262e652b218534`
+  - `HollowKnightSilksong-unsigned.ipa.idx`：安装工具索引
+  - `RomFS.img`：8,093,542,113 字节（约 7.5 GiB）
+    - SHA-256 `dbb23eac90270ff032e6366e2ee8a5cfd1d3746b0572af1cfb1417061a19a14b`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=010013C00E930000 version=1.1.33182 build=v786432 size=8093542113 index=b5fb5e541d8f9311`
+  - `iOS版本使用说明.txt`：按固定 iOS/iPadOS 使用说明模板填写
+  - `SHA256SUMS.txt`：IPA 和 RomFS.img 校验均通过
+- 本次没有签名、安装或启动 iOS App；没有删除 Mac App、存档、ROM 或构建缓存。
+
+#### 2026-12-17：丝之歌 iOS 启动页修正与重新打包
+
+- 静态检查发现初版 iOS 启动页包含 Mac 专用 `DM_OVERLAY` 行，但 iOS
+  二进制没有读取该变量；另外 `DM_SW2` 说明误写为 macOS，系统权限提示
+  仍为英文，默认游戏语言为 `en-US`。
+- `tools/engine/patch.py` 修正：
+  - `dm/games/settings.py` 按平台生成悬浮层配置。macOS 保留
+    `DM_OVERLAY` 的紧凑 / 详细 / 关闭；iOS 不再注入无效的
+    `DM_OVERLAY`，改为使用引擎已有的 `DM_METAL_HUD`，启动页显示
+    “性能悬浮层”，仅有“开启 / 隐藏”两项并放在 Game 首项。
+  - `settings_rows_zh()` 的 `DM_SW2` 说明改为“系统会请求一次蓝牙权限”，
+    不再写 macOS。
+  - 新增 `ios_permissions_zh()`，将 `dm/ios/project.yml` 的蓝牙、本地网络、
+    相册权限提示改为中文。
+- 使用同一构建缓存和 `SZG` 输入重新运行 nxnative iOS 构建，增加
+  `--language zh-Hans`；`2,580 / 2,580` 个 shader、主程序和 SDK 均复用，
+  只重新生成设置、Info.plist 和 IPA。
+- 当前产物：
+  - `Downloads/Mac编译/SZG-ios/output/HollowKnightSilksong-unsigned.ipa`
+    222,800,210 字节；SHA-256：
+    `85479a2d9241f8da35b8b7a08f428a14b035fb36bcbf9247dab69e3cb86ed98f`
+  - IPA 的 `DMLanguage=zh-Hans`，三个系统权限说明均为中文。
+  - `dm/launcher.json` 共 31 项，已无 `DM_OVERLAY` 和
+    “按 1 键 / macOS 会请求权限”旧文案；首项为
+    `DM_METAL_HUD`：`性能悬浮层` = `开启 / 隐藏`，`DM_LANG` 默认
+    `zh-Hans`。
+  - `RomFS.img` 未重建，仍为 8,093,542,113 字节，SHA-256：
+    `dbb23eac90270ff032e6366e2ee8a5cfd1d3746b0572af1cfb1417061a19a14b`；
+    `RomFS.img.id` 与 IPA 内 `romfs.id` 保持不变。
+  - `SHA256SUMS.txt` 已更新新的 IPA 哈希，`RomFS.img` 哈希不变；
+    `iOS版本使用说明.txt` 已更新 IPA 大小、默认语言和性能悬浮层说明。
+- 本次未签名、安装或启动 iOS App；未删除 ROM、密钥、存档或其他文件。
+
+#### 2026-12-17：固定 iOS/iPadOS 使用说明模板
+
+- 将固定模板保存到 `docs/templates/iOS版本使用说明模板.txt`；以后每次
+  iOS/iPadOS 构建完成后，都按该模板在输出和上传目录生成
+  `iOS版本使用说明.txt`。
+- 安装方法第 4 条固定为：
+  `首次正式启动前，先完成下面的游戏数据复制步骤；如果 Finder 中暂时看不到 App，先在设备上启动一次并退出，再继续复制。`
+- 这条步骤必须在“复制游戏数据”之前出现，避免 App 首次运行前在 Finder
+  中不可见时误以为签名或安装失败。
 
 ## 2g. Super Mario Odyssey 1.4.1 + 金手指
 
