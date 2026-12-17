@@ -1,0 +1,11 @@
+{
+ "title_id": "04006FD0080B2001",
+ "name": "Overcooked! 2 – Nintendo Switch 2 Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "d217d469352e12c59b225ea08be421c1c8811bd5"
+ },
+ "disk_gb": 50
+}
