@@ -10,7 +10,7 @@ Built with [upstream nxnative](https://github.com/seedds/nxnative)'s own builder
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/0400245021D2C000`](https://github.com/seedds/nxnative/tree/59439b3240346b6fd11c89728978af6a494ef13c/dm/games/0400245021D2C000) |
+| Profile and notes | [nxnative `dm/games/0400245021D2C000`](https://github.com/seedds/nxnative/tree/468475e973a4f1e58524a3012201b514f343a24e/dm/games/0400245021D2C000) |
 | Engine | Unreal Engine 5.4.4, NVN2 |
 | Dump folder | `base/` (exefs, romfs) and `updates/131072/` (exefs, romfs: the whole RomFS, 20 GB). nxnative tested a NUP of the same files; Hermit builds from a dump folder |
 | Shaders | about 133,000 in the game. nxnative's runs built only the ones its playtests asked for; a build of all of them can take many hours |
