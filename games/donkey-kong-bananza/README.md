@@ -10,7 +10,7 @@ Built with [upstream nxnative](https://github.com/seedds/nxnative)'s own builder
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/040074A01BF12000`](https://github.com/seedds/nxnative/tree/59439b3240346b6fd11c89728978af6a494ef13c/dm/games/040074A01BF12000) |
+| Profile and notes | [nxnative `dm/games/040074A01BF12000`](https://github.com/seedds/nxnative/tree/468475e973a4f1e58524a3012201b514f343a24e/dm/games/040074A01BF12000) |
 | Dump folder | `base/` (exefs, romfs), `updates/458752/` (exefs, romfs: the full patched RomFS), optionally `dlc/` |
 | Build time | all 22,852 shaders: about 75 minutes on an M4 Pro (nxnative's figure), longer on older Macs |
 | Verified by nxnative | on an M4 Pro: three play sessions of about 5 minutes and longer automated runs, through the opening, the mining tunnel and the areas after it, at 60 fps; in busy scenes the game drops itself to 30 fps for a few seconds. Nothing past the first level's opening areas is tested. The first start builds its pipelines for about 4 minutes, once |
