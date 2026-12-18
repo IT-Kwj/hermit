@@ -10,7 +10,7 @@ Built with [upstream nxnative](https://github.com/seedds/nxnative)'s own builder
 
 | What | |
 |---|---|
-| Profile and notes | [nxnative `dm/games/04007EF01F8AE000`](https://github.com/seedds/nxnative/tree/59439b3240346b6fd11c89728978af6a494ef13c/dm/games/04007EF01F8AE000) |
+| Profile and notes | [nxnative `dm/games/04007EF01F8AE000`](https://github.com/seedds/nxnative/tree/468475e973a4f1e58524a3012201b514f343a24e/dm/games/04007EF01F8AE000) |
 | Dump folder | `exefs/` and `romfs/` (no `base/` layout; the RomFS is 28 GB) |
 | Shaders | about 17,000 (nxnative ships 1,811 of them as a seed list) |
 | Frame rate | the game runs gameplay at 30 as shipped; nxnative sets 60, and **Frame rate** in the settings offers 120 |
