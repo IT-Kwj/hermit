@@ -1,0 +1,11 @@
+{
+ "title_id": "0400D1E0237CC000",
+ "name": "MONSTER HUNTER STORIES 3: TWISTED REFLECTION",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "d71790fa1e7de64e5f90d84e5564aa4a3ecd19bc"
+ },
+ "disk_gb": 50
+}

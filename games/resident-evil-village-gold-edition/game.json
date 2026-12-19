@@ -1,0 +1,11 @@
+{
+ "title_id": "0400B78024F7E000",
+ "name": "Resident Evil Village Gold Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "c73c63eebc994bf1e5397ea8d6e9b7f4f0695c7f"
+ },
+ "disk_gb": 50
+}

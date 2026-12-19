@@ -1,0 +1,11 @@
+{
+ "title_id": "04009B802881A000",
+ "name": "Mewgenics",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "bab348ebc8f0e80e18f40ce79bcb40970fd7211b"
+ },
+ "disk_gb": 50
+}
