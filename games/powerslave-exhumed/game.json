@@ -1,0 +1,27 @@
+{
+ "title_id": "01008E100E416000",
+ "name": "PowerSlave Exhumed",
+ "version": "1.0.1624",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v131072"
+   ],
+   "version_names": {
+    "v131072": "1.0.1624"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "468475e973a4f1e58524a3012201b514f343a24e"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.0.1624) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

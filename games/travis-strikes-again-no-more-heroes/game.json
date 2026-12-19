@@ -1,0 +1,27 @@
+{
+ "title_id": "010011600C946000",
+ "name": "Travis Strikes Again: No More Heroes",
+ "version": "1.2.1",
+ "console": "switch",
+ "check": "daily",
+ "builds": [
+  {
+   "id": "nxnative",
+   "name": "nxnative",
+   "versions": [
+    "v393216"
+   ],
+   "version_names": {
+    "v393216": "1.2.1"
+   },
+   "engine": {
+    "kind": "nxnative",
+    "repo": "https://github.com/seedds/nxnative",
+    "commit": "ddfddc142ba860aed95ed028bd2312c28aafa168"
+   },
+   "shader_list": "shader_list.tsv",
+   "about": "nxnative's profile (1.2.1) with Hermit's overlay and key-2 settings: see its notes for how far it plays."
+  }
+ ],
+ "disk_gb": 30
+}

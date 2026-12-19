@@ -105,6 +105,13 @@ The app keeps itself and its game list up to date: new games and fixes arrive wh
 | EA SPORTS FC 26 | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/a54b63a09e02731bd120115b9738530580058aca/dm/games/0400C460219B2000). | [games/ea-sports-fc-26](games/ea-sports-fc-26) |
 | Mina the Hollower – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/128bddda7b64bb9e88158fab85c38a6d6e1fcd67/dm/games/0400DCD01F306000). | [games/mina-the-hollower-nintendo-switch-2-edition](games/mina-the-hollower-nintendo-switch-2-edition) |
 | Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/c19c4c99e3af094cfc6590fbda0a4e0523e77260/dm/games/0400839022642001). | [games/harvest-moon-echoes-of-teradea-nintendo-switch-2-edition](games/harvest-moon-echoes-of-teradea-nintendo-switch-2-edition) |
+| Overcooked! 2 – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/d217d469352e12c59b225ea08be421c1c8811bd5/dm/games/04006FD0080B2001). | [games/overcooked-2-nintendo-switch-2-edition](games/overcooked-2-nintendo-switch-2-edition) |
+| Lies of P: Complete Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/531bdddcdfa012321411962da3c52cf8cbd2177a/dm/games/0400F0E024D46000). | [games/lies-of-p-complete-edition](games/lies-of-p-complete-edition) |
+| Mewgenics | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/bab348ebc8f0e80e18f40ce79bcb40970fd7211b/dm/games/04009B802881A000). | [games/mewgenics](games/mewgenics) |
+| Resident Evil Village Gold Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/08b12aeabf9e18f992389c75a0f1e16747ffd1a6/dm/games/0400B78024F7E000). | [games/resident-evil-village-gold-edition](games/resident-evil-village-gold-edition) |
+| Hades II – Nintendo Switch 2 Edition | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/5d83b0da8020ba7d18ead19ce5b0d01eca757e3f/dm/games/0400A00019DE0000). | [games/hades-ii-nintendo-switch-2-edition](games/hades-ii-nintendo-switch-2-edition) |
+| MONSTER HUNTER STORIES 3: TWISTED REFLECTION | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/71280998cb36476b2007b9e90e8c72d3c0b55e28/dm/games/0400D1E0237CC000). | [games/monster-hunter-stories-3-twisted-reflection](games/monster-hunter-stories-3-twisted-reflection) |
+| Star Wars Outlaws | base game | [nxnative](https://github.com/seedds/nxnative) | Added from nxnative's profile: see [its notes](https://github.com/seedds/nxnative/tree/6374effa886553a3204e6f30cf8f0060540c2e11/dm/games/0400FED0215A4000). | [games/star-wars-outlaws](games/star-wars-outlaws) |
 | Your game? | | | | [docs/porting.md](docs/porting.md) |
 
 > **Mario Kart World on a 16 GB Mac:** Macs with less than 24 GB now get nxnative's build of Mario Kart World automatically, which needs much less memory (about 11 GB): players report 60 fps on a 16 GB M6 and 36-40 fps on a 16 GB M1 Pro. azmasm's build can grow past 20 GB in long sessions, so it is kept for Macs with 24 GB or more ([both builds](games/mario-kart-world/README.md#two-builds)).
@@ -174,6 +181,13 @@ The files your dump tool wrote, for example:
 | EA SPORTS FC 26 | `base/` (exefs and romfs) |
 | Mina the Hollower – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
 | Harvest Moon: Echoes of Teradea – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Overcooked! 2 – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| Lies of P: Complete Edition | `base/` (exefs and romfs) |
+| Mewgenics | `base/` (exefs and romfs) |
+| Resident Evil Village Gold Edition | `base/` (exefs and romfs) |
+| Hades II – Nintendo Switch 2 Edition | `base/` (exefs and romfs) |
+| MONSTER HUNTER STORIES 3: TWISTED REFLECTION | `base/` (exefs and romfs) |
+| Star Wars Outlaws | `base/` (exefs and romfs) |
 
 **A `.nup` file works too** (a NUP container: the base game, updates and DLC in one file, no keys needed): choose the file itself, or a folder holding it. Every build that runs on nxnative's builder opens it directly; azmasm's build of Mario Kart World (`switch2mac` on the command line) needs a dump folder, so the app recommends another build for a `.nup`.
 

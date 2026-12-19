@@ -1,0 +1,11 @@
+{
+ "title_id": "0400F0E024D46000",
+ "name": "Lies of P: Complete Edition",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "2ce0f133df504c204d38384de6dcc9650d641132"
+ },
+ "disk_gb": 50
+}

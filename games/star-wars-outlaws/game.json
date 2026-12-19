@@ -1,0 +1,11 @@
+{
+ "title_id": "0400FED0215A4000",
+ "name": "Star Wars Outlaws",
+ "version": "base game",
+ "engine": {
+  "kind": "nxnative",
+  "repo": "https://github.com/seedds/nxnative",
+  "commit": "ddb08aca90d927fa7b57a373d8bebcdb1a07d2f6"
+ },
+ "disk_gb": 50
+}
