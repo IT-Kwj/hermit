@@ -1,6 +1,8 @@
 {
  "title_id": "0100965017338000",
  "name": "Super Mario Party Jamboree",
+ "app_name": "超级马力欧派对 空前盛会",
+ "language": "zh-Hans",
  "version": "2.3.0",
  "console": "switch",
  "check": "daily",

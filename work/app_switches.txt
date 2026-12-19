@@ -1,2 +1,2 @@
-S2M_ENGINE=nxnative-untested
-S2M_SHARE=0
+S2M_ENGINE=nxnative-8e92abc30c20
+S2M_BUILD=nxnative

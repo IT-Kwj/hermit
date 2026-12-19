@@ -114,6 +114,7 @@ def main():
         st.write_text(t); print('  settings.py: platform-specific performance overlay row')
     settings_zh(nx)
     settings_rows_zh(nx)
+    picture_modes(nx)
     game_marks_zh(nx)
     ios_launcher_zh(nx)
     ios_permissions_zh(nx)
@@ -125,6 +126,7 @@ def main():
     raiders_mods(nx)
     hle_net_poll(nx)
     no_lag_pso_batch(nx)
+    ea_fc27_f570(nx)
     cheats_bundle(nx)
     cheats_zh(nx)
 
@@ -147,7 +149,13 @@ def opt_out_prewarm_upload(nx):   # switch2mac: never send pso_user.tsv to the n
     old_bt = "'NSBluetoothAlwaysUsageDescription': 'Connect Switch 2 Joy-Con and Pro Controllers over Bluetooth.',"
     new_bt = "'NSBluetoothAlwaysUsageDescription': '通过蓝牙连接 Switch 2 Joy-Con 和 Pro 手柄。',"
     if old_bt in s: s = s.replace(old_bt, new_bt); changed = True
-    if changed: path.write_text(s); print('  pack_app.py: prewarm upload opt-in; Chinese Bluetooth prompt')
+    old_ln = "'NSLocalNetworkUsageDescription': 'Finds other players on this Wi-Fi for local play.',"
+    new_ln = "'NSLocalNetworkUsageDescription': '用于在同一局域网中查找其他玩家，进行本地联机。',"
+    if old_ln in s: s = s.replace(old_ln, new_ln); changed = True
+    old_mic = "info['NSMicrophoneUsageDescription'] = f'{a.name} uses the microphone for in-game audio input.'"
+    new_mic = "info['NSMicrophoneUsageDescription'] = f'{a.name} 使用麦克风进行游戏内音频输入。'"
+    if old_mic in s: s = s.replace(old_mic, new_mic); changed = True
+    if changed: path.write_text(s); print('  pack_app.py: prewarm upload opt-in; Chinese permission prompts')
 
 
 def clone_chain_shader_image(nx):   # a finished b-<chain>.img is already a valid app library: clone it instead of writing a second ~40 GB image at pack time
@@ -190,7 +198,11 @@ def nvn_size_query_stub(nx):
     path = nx / 'dm/gfx/nvn/nvn_mtl.m'
     s = path.read_text()
     if 'v = tex_fit_query_stub(' in s and 'static id<MTLTexture> tex_fit_query_stub(' in s: return
-    anchor = '// Whether single-slot encode_args replaces t with a typed zero dummy (tex_fit / buffer-texture fallback) rather than binding t or a view of it.\n'
+    anchors = (
+        '// Whether single-slot encode_args replaces t with a typed zero dummy (tex_fit / buffer-texture fallback) rather than binding t or a view of it.\n',
+        '// Single-slot texture fitting: returns a compatible view when one exists, or a typed zero texture for supported unbridgeable mismatches (otherwise nil so the caller reports tex_mis_note). Caller holds g_rmu\n',
+    )
+    anchor = next((candidate for candidate in anchors if candidate in s), None)
     helper = '''// (switch2mac) A size query and a sample of one NVN handle can be translated with different types. Metal has no 2D view of a 3D texture, but the query still needs the 3D texture's extent:
 // a 1x1 zero dummy made get_width() 1, which Ace Combat 7's trueSKY cloud raytrace uses as a sampling parameter. Give such a slot a zero 2D texture of the queried extent.
 // A shader that also samples it keeps the previous defined-zero behaviour; only the size it observes becomes right. Cached like tex_fit_view's compatible view.
@@ -218,7 +230,7 @@ static id<MTLTexture> tex_fit_query_stub(int tid, id<MTLTexture> t, MTLTextureTy
 }
 '''
     if 'static id<MTLTexture> tex_fit_query_stub(' not in s:
-        if anchor not in s: sys.exit(f'{path}: no tex_fit fallback anchor for the 3D size-query stub')
+        if not anchor: sys.exit(f'{path}: no tex_fit fallback anchor for the 3D size-query stub')
         s = s.replace(anchor, helper + anchor, 1)
     m = re.search(r'(static id<MTLTexture> tex_fit\(int tid.*?id<MTLTexture> v = tex_fit_view\(tid, t, want, rid\);\n    if \(v\) return v;\n)', s, re.S)
     if not m: sys.exit(f'{path}: no tex_fit view call for the 3D size-query stub')
@@ -474,6 +486,8 @@ static void seed_cheats(const char *src, const char *dst) {
          "                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, romfs=romfs, cheats=args.cheats)\n"),
         ("                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python)\n",
          "                (args.gpu or PSO_GPUS).strip(), programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, cheats=args.cheats)\n"),
+        ("                gpu_opt, programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, romfs=romfs)\n",
+         "                gpu_opt, programs, control, PREBAKE if args.prebake is None else args.prebake, runtime_python=runtime_python, romfs=romfs, cheats=args.cheats)\n"),
     )
     for old, new in calls:
         if old in s:
@@ -582,6 +596,26 @@ def no_lag_pso_batch(nx):   # No Lag Kart's 1.8.0 archive: a 1000-base batch spe
         path.write_text(s.replace(old, new, 1)); print('  pso_offline.py: No Lag Kart pipeline batches capped at 200 bases')
 
 
+def ea_fc27_f570(nx):   # port codeVerine/nxnative PR #2's still-needed v524288 build row onto the newer dynamic-locator engine
+    if os.environ.get('DM_GAME') != '0100C49025D3E000': return
+    path = nx / 'dm/games/0100C49025D3E000/game.tsv'
+    if not path.is_file(): return
+    s = path.read_text()
+    row = 'build\tv524288\t1.8d.f570\tmain=464512b32a94dd3b6517a5b5d711d0d0\tsdk=fed212d6e0963706f9f4b16ea5d65879\n'
+    t = s
+    if row not in t:
+        lines = t.splitlines(True)
+        at = next((i for i, line in enumerate(lines) if line.startswith('package\t')), None)
+        if at is None: sys.exit(f'{path}: no package row for EA SPORTS FC 27 1.8d.f570')
+        lines.insert(at, row)
+        t = ''.join(lines)
+    t = re.sub(r'(?m)^package\t[^\n]*$', 'package\tv524288', t, count=1)
+    t = re.sub(r'(?m)^shader_versions\t[^\n]*$', 'shader_versions\tv524288', t, count=1)
+    if t != s:
+        path.write_text(t)
+        print('  EA SPORTS FC 27: register update 1.8d.f570 (v524288)')
+
+
 def settings_zh(nx):   # switch2mac's Chinese labels/notes for the generic rows a game's key-2 panel shows (idempotent: the English lines are gone after the first run)
     path = nx / 'dm/games/settings.tsv'; s = path.read_text(); changed = False
     for old, new in (
@@ -646,7 +680,7 @@ def settings_zh(nx):   # switch2mac's Chinese labels/notes for the generic rows 
         ("DM_RENDER_SCALE\trange\t0.5:1.0:0.05\t1.0\tfixups:RENDER_SCALE\tGame\tRender scale\t\tlevel=basic",
          "DM_RENDER_SCALE\trange\t0.5:1.0:0.05\t1.0\tfixups:RENDER_SCALE\tGame\t渲染比例\t\tlevel=basic"),
         ("DM_PICTURE_FIT\tchoice\tfit=Fit,fill=Fill\tfit\tplatform:ios\tGame\tPicture\tFill crops the game's 16:9 picture to cover the screen. Health bars, subtitles or maps near the edges can be cut off. A full-screen picture without cropping needs a patch for each game.",
-         "DM_PICTURE_FIT\tchoice\tfit=适配,fill=填充\tfit\tplatform:ios\tGame\t画面\t“填充”会裁切游戏的 16:9 画面以铺满屏幕，边缘的血条、字幕或地图可能被切掉；不裁切的全屏画面需要为每个游戏单独打补丁。"),
+         "DM_PICTURE_FIT\tchoice\tfit=全屏（保持比例）,fill=平铺（裁切边缘）,stretch=拉伸（铺满屏幕）\tfit\tplatform:ios\tGame\t画面模式\t“全屏”会保留黑边；“平铺”保持画面比例并裁掉超出屏幕的边缘；“拉伸”会铺满屏幕，但画面比例会变化。\tlevel=basic"),
         ("DM_SHOW_FPS\ttoggle\t-\tbuild:DM_SHOW_FPS\tplatform:ios\tGame\tFrame-rate counter",
          "DM_SHOW_FPS\ttoggle\t-\tbuild:DM_SHOW_FPS\tplatform:ios\tGame\t帧率显示"),
         ("DM_TOUCH_HAPTICS\ttoggle\t-\t1\tplatform:ios\tControls\tTouch feedback",
@@ -741,7 +775,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_BC6H_RGB9E5': 'HDR 纹理降采样',
         'DM_FPS_HOLD': '掉帧时保持帧',
         'DM_METAL_HUD': '性能信息',
-        'DM_PICTURE_FIT': '画面',
+        'DM_PICTURE_FIT': '画面模式',
         'DM_SHOW_FPS': '帧率显示',
         'DM_TOUCH_HAPTICS': '触摸反馈',
         'DM_PAD_THEME': '触屏控制样式',
@@ -788,7 +822,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         'DM_PSO_PREBUILD': '首次启动会为此等待几分钟，仅一次。',
         'DM_PSO_WARM_MAX': '限制首帧前预备多少个着色器：先预热本设备列表，并在内存紧张时提前停止。数值越低，启动更快、占用更少，但游玩中会现场编译更多着色器。',
         'DM_NVN_TEX_MIP_SKIP': '大型纹理会省略最精细的层级：内存占用约为原来的四分之一，区域加载更短，近距离画面会稍软。iPhone 默认开启。',
-        'DM_PICTURE_FIT': '“填充”会裁切游戏的 16:9 画面以铺满屏幕，边缘的血条、字幕或地图可能被切掉；不裁切的全屏画面需要为每个游戏单独打补丁。',
+        'DM_PICTURE_FIT': '“全屏”会保留黑边；“平铺”保持画面比例并裁掉超出屏幕的边缘；“拉伸”会铺满屏幕，但画面比例会变化。',
         'DM_PAD_THEME': '屏幕触控按键的颜色。',
         'DM_SCREEN_ASPECT': '渲染像素约多四分之一：会稍慢、稍热。',
         'DM_PRESET': '同时设置纹理质量、渲染比例、帧率、放大方式和性能开关；修改其中一项后会变为“自定义”。',
@@ -813,7 +847,7 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
         ('Automatic', '自动'), ('Game default', '游戏默认'),
         ('Shared', '共享'), ('Separate', '独立'), ('Per keyboard', '每键盘'), ('Default', '默认'),
         ('No limit', '不限制'),
-        ('Fit', '适配'), ('Fill', '填充'),
+        ('Fit', '全屏'), ('Fill', '平铺'), ('Stretch', '拉伸'),
     )
     changed = False
     out = []
@@ -833,6 +867,158 @@ def settings_rows_zh(nx):   # by variable, not by the whole line: nxnative's cap
     t = ''.join(out)
     if t != s:
         path.write_text(t); print('  settings.tsv: Chinese labels, notes and options by variable')
+
+
+def picture_modes(nx):   # switch2mac: iOS Fit / Fill / Stretch on the launcher and in the in-game menu
+    row = ("DM_PICTURE_FIT\tchoice\tfit=全屏（保持比例）,fill=平铺（裁切边缘）,stretch=拉伸（铺满屏幕）"
+           "\tfit\tplatform:ios\tGame\t画面模式\t"
+           "“全屏”会保留黑边；“平铺”保持画面比例并裁掉超出屏幕的边缘；“拉伸”会铺满屏幕，但画面比例会变化。\tlevel=basic\n")
+    path = nx / 'dm/games/settings.tsv'
+    if path.is_file():
+        s = path.read_text(); lines = s.splitlines(True)
+        at = next((i for i, line in enumerate(lines) if line.startswith('DM_PICTURE_FIT\t')), None)
+        if at is not None:
+            lines[at] = row
+        else:
+            before = next((i for i, line in enumerate(lines)
+                           if line.startswith(('DM_VIEWPORT_CUSTOM\t', 'DM_ROTATION\t', 'DM_MENU_BUTTON\t'))), None)
+            if before is None:
+                before = next((i + 1 for i, line in enumerate(lines) if line.startswith('DM_AUDIO_MUTE\t')), len(lines))
+            lines.insert(before, row)
+        t = ''.join(lines)
+        if t != s:
+            path.write_text(t); print('  settings.tsv: iOS picture modes Fit / Fill / Stretch')
+
+    path = nx / 'dm/ios/Sources/DmLayout.h'
+    if path.is_file():
+        s = path.read_text(); t = s
+        if '(switch2mac) Picture display modes' not in t:
+            m = re.search(r'(?m)^#define DM_PICTURE_16_9 .*\n', t)
+            if m:
+                block = '''
+// (switch2mac) Picture display modes: Fit keeps the whole picture with letterboxing, Fill keeps its
+// proportions and crops the excess, and Stretch fills the screen with a changed aspect ratio.
+enum { S2M_PICTURE_FIT = 0, S2M_PICTURE_FILL = 1, S2M_PICTURE_STRETCH = 2 };
+static inline int s2m_picture_mode(const char *_Nullable value) {
+    if (value && !strcmp(value, "fill")) return S2M_PICTURE_FILL;
+    if (value && !strcmp(value, "stretch")) return S2M_PICTURE_STRETCH;
+    return S2M_PICTURE_FIT;
+}
+static inline const char *s2m_picture_mode_name(int mode) {
+    return mode == S2M_PICTURE_STRETCH ? "Stretch" : mode == S2M_PICTURE_FILL ? "Fill" : "Fit";
+}
+
+// (switch2mac) The smallest centered rectangle of the picture's shape that covers b.
+static inline CGRect s2m_aspect_fill(CGRect b, CGFloat aspect) {
+    CGFloat w = b.size.width, h = b.size.height;
+    if (w <= 0 || h <= 0 || aspect <= 0) return CGRectZero;
+    if (w / h > aspect) h = w / aspect; else w = h * aspect;
+    return CGRectMake(CGRectGetMidX(b) - w / 2, CGRectGetMidY(b) - h / 2, w, h);
+}
+'''
+                t = t[:m.end()] + block + t[m.end():]
+        if 'static inline DmLayout s2m_layout_picture(' not in t:
+            m = re.search(r'(?m)^static inline DmLayout dm_layout_pad_only\(.*\n', t)
+            if m:
+                block = '''
+// (switch2mac) Landscape picture modes. Fill enlarges the game view past the screen so the normal
+// aspect-preserving present crops its edges; Stretch makes the view match the whole screen and lets
+// the present pass map the complete picture into it. Split/portrait layouts stay fitted.
+static inline DmLayout s2m_layout_picture(DmLayout l, CGRect b, int mode, CGFloat aspect) {
+    if (l.separated || CGRectIsEmpty(b)) return l;
+    if (mode == S2M_PICTURE_STRETCH) l.game = b;
+    else if (mode == S2M_PICTURE_FILL) l.game = s2m_aspect_fill(b, aspect);
+    return l;
+}
+'''
+                t = t[:m.end()] + block + t[m.end():]
+        if t != s:
+            path.write_text(t); print('  DmLayout.h: Fit / Fill / Stretch layout')
+
+    path = nx / 'dm/ios/Sources/front_ios.m'
+    if path.is_file():
+        s = path.read_text(); t = s
+        if '(switch2mac) picture display mode:' not in t:
+            m = re.search(r'(?m)^@property \(nonatomic\) BOOL launched;.*\n', t)
+            if m:
+                t = t[:m.end()] + '@property (nonatomic) int pictureMode;   // (switch2mac) picture display mode: Fit, Fill or Stretch\n' + t[m.end():]
+        if '(switch2mac) picture startup mode' not in t:
+            m = re.search(r'(?m)^[ \t]*dm_rotation_set\(NULL\);.*\n', t)
+            if m:
+                add = ('    // (switch2mac) picture startup mode\n'
+                       '    self.pictureMode = s2m_picture_mode(getenv("DM_PICTURE_FIT"));\n'
+                       '    self.view.clipsToBounds = YES;   // Fill uses a view larger than the screen; Stretch uses the whole screen\n'
+                       '    if (self.pictureMode) LOG("front end: picture mode %s (DM_PICTURE_FIT)", s2m_picture_mode_name(self.pictureMode));\n')
+                t = t[:m.end()] + add + t[m.end():]
+        old_expr = 'onTV ? dm_layout_pad_only(b) : dm_layout(b, gameInsets, self.partiallyOpen, division, g_picture_aspect);'
+        new_expr = ('onTV ? dm_layout_pad_only(b) : s2m_layout_picture('
+                    'dm_layout(b, gameInsets, self.partiallyOpen, division, g_picture_aspect), '
+                    'b, self.pictureMode, g_picture_aspect);   // (switch2mac) picture layout')
+        fill_expr = ('onTV ? dm_layout_pad_only(b) : dm_layout_picture('
+                     'dm_layout(b, gameInsets, self.partiallyOpen, division, g_picture_aspect), '
+                     'b, self.fill, g_picture_aspect);')
+        if old_expr in t:
+            t = t.replace(old_expr, new_expr, 1)
+        elif fill_expr in t:
+            t = t.replace(fill_expr, new_expr, 1)
+        elif new_expr not in t and 's2m_layout_picture(dm_layout' not in t:
+            print('  front_ios.m: layout expression not recognized; picture-mode layout not patched')
+        t = t.replace('if (!onTV && self.customPicture)\n',
+                      'if (!onTV && self.customPicture && self.pictureMode == S2M_PICTURE_FIT)\n', 1)
+        old_log = 'layout.separated ? @"split" : layout.customPicture ? @"overlay, Custom" : @"overlay"'
+        new_log = ('layout.separated ? @"split" : self.pictureMode == S2M_PICTURE_STRETCH ? @"overlay, Stretch" : '
+                   'self.pictureMode == S2M_PICTURE_FILL ? @"overlay, Fill" : '
+                   'layout.customPicture ? @"overlay, Custom" : @"overlay"')
+        if old_log in t:
+            t = t.replace(old_log, new_log, 1)
+        else:
+            old_fill_log = 'layout.separated ? @"split" : self.fill ? @"overlay, Fill" : @"overlay"'
+            if old_fill_log in t: t = t.replace(old_fill_log, new_log, 1)
+        anchor = 'bool dm_setting_live(const char *env, const char *value) {'
+        if anchor in t and 'int front_picture_stretch(void)' not in t:
+            fn = ('// (switch2mac) The present pass asks whether the displayed picture should be stretched to the drawable.\n'
+                  'int front_picture_stretch(void) { return g_root && g_root.pictureMode == S2M_PICTURE_STRETCH; }\n\n')
+            t = t.replace(anchor, fn + anchor, 1)
+        live_anchor = ('bool dm_setting_live(const char *env, const char *value) {\n'
+                       '    if (!env || !g_root.game) return false;\n')
+        if live_anchor in t and '(switch2mac) picture mode live setting' not in t:
+            add = ('    // (switch2mac) picture mode live setting\n'
+                   '    if (!strcmp(env, "DM_PICTURE_FIT")) {\n'
+                   '        if (value) {\n'
+                   '            g_root.pictureMode = s2m_picture_mode(value);\n'
+                   '            [g_root.view setNeedsLayout];\n'
+                   '            LOG("front end: picture mode %s (in-game menu)", s2m_picture_mode_name(g_root.pictureMode));\n'
+                   '        }\n'
+                   '        return true;\n'
+                   '    }\n')
+            t = t.replace(live_anchor, live_anchor + add, 1)
+        if t != s:
+            path.write_text(t); print('  front_ios.m: Fit / Fill / Stretch layout and live setting')
+
+    path = nx / 'dm/ios/Sources/LauncherRow.swift'
+    if path.is_file():
+        s = path.read_text(); t = s
+        if '"DM_PICTURE_FIT":' not in t:
+            m = re.search(r'(?m)^([ \t]*)"DM_VIEWPORT_CUSTOM":.*\n', t)
+            if m is None: m = re.search(r'(?m)^([ \t]*)"DM_SCREEN_ASPECT":.*\n', t)
+            if m:
+                t = t[:m.start()] + m.group(1) + '"DM_PICTURE_FIT": "aspectratio",\n' + t[m.start():]
+        if t != s:
+            path.write_text(t); print('  LauncherRow.swift: picture mode symbol')
+
+    path = nx / 'dm/gfx/nvn/nvn_mtl.m'
+    if path.is_file():
+        s = path.read_text(); t = s
+        anchor = 'static MTLViewport present_viewport(double pw, double ph, double dw, double dh) {'
+        if anchor in t and 'front_picture_stretch(void) {' not in t:
+            weak = '__attribute__((weak)) int front_picture_stretch(void) { return 0; }   // (switch2mac) front_ios.m: Stretch picture mode\n'
+            t = t.replace(anchor, weak + anchor, 1)
+        if anchor in t and '(switch2mac) stretch the complete picture' not in t:
+            line = ('    if (front_picture_stretch()) return (MTLViewport){0, 0, dw, dh, 0, 1};   '
+                    '// (switch2mac) stretch the complete picture into the drawable\n')
+            t = t.replace(anchor + '\n', anchor + '\n' + line, 1)
+        if t != s:
+            path.write_text(t); print('  nvn_mtl.m: Stretch present viewport')
 
 
 def game_marks_zh(nx):   # the render-scale preset name lives in each game profile, not settings.tsv
@@ -1043,7 +1229,7 @@ def ios_launcher_zh(nx):   # switch2mac's Chinese iOS launch screen, cloud-save 
     total += translate(src / 'PrewarmUpload.swift', prewarm)
     total += translate(src / 'GameMenu.swift', game_menu)
     total += translate(src / 'LauncherSettings.swift', {'Game': '游戏'})
-    total += replace_visible(src / 'Launcher.swift', {'"Ver. \\("': '"版本 \\("'})
+    total += replace_visible(src / 'Launcher.swift', {'"Ver. \\(': '"版本 \\('})
     total += replace_visible(src / 'LauncherUsers.swift', {
         '"Up to 32 UTF-8 bytes. Leave blank for': '"最多 32 个 UTF-8 字节。留空则使用',
         '? "Player" : "Player \\("': '? "玩家" : "玩家 \\("',

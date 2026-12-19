@@ -2,7 +2,7 @@
 
 本文档记录在本机对 switch2mac 项目做的自定义修改。合并上游最新代码、或引擎被重新拉取后，按这里的说明恢复这些改动。
 
-更新时间：2026-12-17
+更新时间：2026-12-18
 
 ## 修改总览
 
@@ -13,10 +13,14 @@
 | poll 卡顿修复 | `tools/engine/patch.py`（`hle_net_poll()`） | 引擎 `hle_net.c` 的 poll 空等上限 100 ms | `build` 时 `patch.py` 自动应用 |
 | 麦克风授权兼容修复 | `tools/engine/s2m_launcher.swift` | 补齐 `launcher.c` 引用的 `dm_mac_microphone_consent`，避免 Mac App 链接失败 | `build` 时 `launcher_window()` 自动应用到引擎 |
 | 勇者斗恶龙 VII 中文与帧率 | `tools/engine/patch.py`、`builds/dq7/.../profile/.../game.tsv` | 中文 App 名称、默认简体中文、启动页与 2 面板的 30/60 帧选项 | 按 §2c 保留临时 profile 的 `fps_target 60`，构建时传 `--language zh-Hans --app-name "勇者斗恶龙 VII 重制版"` |
+| EA SPORTS FC 27 1.8d.f570 | `games/ea-sports-fc-27/`、`tools/engine/patch.py` | 移植 PR 的 `v524288` profile 行、默认简体中文、logo、中文启动页/2 键面板与权限说明、简体中文解说 DLC | 构建时 `patch.py` 的 `ea_fc27_f570()` 幂等补上 `v524288`；传 `--icon`、`--language` 由 `game.json` 自动应用，并用 `--add` 加入 `1DLC` |
 | 龙珠 Sparking! ZERO | `builds/dbz`、`games/dragon-ball-sparking-zero` | 2.0.76 构建、中文启动页、自定义 logo、排除损坏 DLC | 按 §2e 使用完整本体/更新和可用 DLC；损坏包需重新下载 |
-| 丝之歌 | `builds/silksong`、`games/hollow-knight-silksong`、`tools/engine/patch.py` | 1.0.30000 / 1.1.33182 Mac 构建、iOS/iPadOS 1.1.33182 未签名 IPA、中文启动页、自定义 logo、新版本适配金手指 | 按 §2f 使用 `SZG` 中的本体和更新档；未登记版本由 nxnative 自动派生 profile |
+| 丝之歌 | `builds/silksong`、`games/hollow-knight-silksong`、`tools/engine/patch.py` | 1.0.30000 / 1.1.33182 / 1.1.33404 Mac 构建、iOS/iPadOS 1.1.33182 / 1.1.33404 未签名 IPA、中文启动页、三档画面模式、自定义 logo、新版本锚定金手指 | 按 §2f 使用 `SZG` 中的本体和更新档；未登记版本由 nxnative 自动派生 profile；`builds/silksong/cheats/silksong.cheats.toml` 可用 `cheat_anchor.py` 继续迁移 |
+| iOS 画面模式 | `tools/engine/patch.py`、nxnative `dm/ios` 与 `nvn_mtl.m` | iOS 启动页和 2 键菜单可切换“全屏（保持比例）/ 平铺（裁切边缘）/ 拉伸（铺满屏幕）” | 合并上游或重新拉取引擎后，对对应 nxnative 目录运行 `tools/engine/patch.py`；补丁幂等 |
+| 哈迪斯 II iOS | `work/0100A00019DE0000`、`tools/engine/patch.py` | 1.0.141667 未签名 iOS/iPadOS IPA、默认简体中文、中文启动页、logo、三档画面模式、渲染比例 0.5–3.0 | 使用 `HDS2` 本体/更新与 `prod.keys`；引擎 `nxnative-6e4d6546e0dd` 运行 `patch.py`；输出在 `Downloads/Mac编译/HDS2-ios/output` |
 | 通用 nxnative 金手指 | `hermit.py`、`tools/engine/patch.py` | `--cheats` 随 App 打包、自动加载，并汉化 Cheats 菜单/面板 | 构建时传 `--cheats <Atmosphère .txt>`；补丁在每次 `build` 时自动应用 |
 | 超级马力欧 奥德赛 1.4.1 | `builds/odyssey` | nxnative 构建、中文界面、自定义 logo、金手指 | 按 §2g 使用带 title ID 的输入副本；金手指必须匹配 `B424BE15…` |
+| 马车世界 1.9.0 联机版局域网 IP 选择 | `engines/nxnative-033cbe594bf8-lan190/dm/mac/Launcher.swift`、`dm/host/dm_lan*.c` | 启动页“局域网”模式可选择本机网卡/IP；支持 EasyTier 的 `utun` 网卡 | 按 §2k 恢复源码后重编启动器与 `dmhost`；本次源码快照在 `work/restorepoints/mkw-lan190-ip-selector-20261215/source-after/` |
 | 游戏图标（每次构建必做） | 源 logo → `builds/<游戏>/<tid>/extract/v<版本>/icon.jpg` | 自定义 App 图标，构建后必须验证非空白 | 构建前手动生成 `icon.jpg`，见 §3 |
 | 存档迁移 | 旧 `work/run/save/` → nxnative App 存档目录 | 恢复旧进度 | 手动复制 `account.sav` |
 
@@ -1400,6 +1404,95 @@ work/restorepoints/naruto-zh-fps-20261127-1351/
 - 未触碰其他游戏的 App、存档或构建缓存
 - 删除后磁盘可用空间约 35 GiB
 
+## 2k. 马车世界 1.9.0 联机版：局域网模式选择本机 IP
+
+2026-12-15 修改并安装 `/Applications/马车世界 1.9.0 联机版.app`。
+
+### 问题
+
+原“局域网”模式在底层自动挑选 `en*` 物理网卡，并主动跳过 `utun*` 和
+点对点接口。使用 EasyTier 时，本机虚拟地址是 `utun6 · 192.168.6.2/24`，
+旧逻辑会错误绑定 `en0 · 192.168.31.42/24`，向物理 Wi-Fi 网段广播，
+所以无法在 EasyTier 的 `192.168.6.0/24` 中找到对方 PC。
+
+### 修改
+
+仅修改本次联机专用引擎目录
+`engines/nxnative-033cbe594bf8-lan190`：
+
+- `dm/mac/Launcher.swift`
+  - 枚举本机 `UP + RUNNING` 的 IPv4 接口，包含 `en*`、`utun*`、`bridge*`
+    等，只排除 loopback 和 AWDL/LLW 等系统接口。
+  - “局域网”模式增加“本机网络”下拉框，列出如
+    `en0 · 192.168.31.42/24`、`utun6 · 192.168.6.2/24`，并保留
+    “自动（默认网卡）”选项和刷新按钮。
+  - 选择保存到 App 偏好的 `lan.ip`，并写入：
+    ```text
+    mode=lan
+    ip=192.168.6.2/24
+    ```
+  - 修正局域网模式下昵称没有写入 `lan-room.env` 的问题。
+- `dm/host/dm_lan_config.h`、`dm/host/dm_lan_config.c`
+  - `dm_lan_room_config` 增加 `local_ip[64]`。
+  - 读取 `ip=`，并兼容环境变量 `DM_LAN_IP`，环境变量优先于文件。
+- `dm/host/dm_lan.c`
+  - 显式选择 IP 时，允许匹配 `utun*` 等点对点本地接口，不再被自动选网卡
+    的忽略规则拦住。
+  - 使用所选 IP 和前缀掩码绑定 UDP/TCP 局域网传输，并向所选子网广播，
+    由同一局域网内的设备自动响应，不需要手工填写其他玩家 IP。
+  - 未选择 IP 时仍保持原来的自动选择物理网卡行为。
+
+### 还原点与恢复
+
+修改前的 App 可执行文件和配置保存在：
+
+```text
+work/restorepoints/mkw-lan190-ip-selector-20261215/
+```
+
+其中包含旧版 `nxnative`、`dmhost`、`Info.plist`、`env.txt`、
+`launcher.json`、`lan-room.env` 与 `SHA256SUMS.txt`。本次修改后的四个源码
+文件完整保存在同目录的 `source-after/dm/` 下；以后若合并上游重置引擎，可按
+对应路径恢复这四个文件，再重新编译启动器和 `dmhost`。
+
+### 编译、安装与校验
+
+- 启动器编译：使用 `dm/mac/pack_app.py` 的 `build_launcher()`，
+  目标为 `arm64-apple-macos26.6`，产物
+  `work/rebuild-launcher/nxnative-ip-picker`。
+- `dmhost` 编译：
+  ```bash
+  make -C engines/nxnative-033cbe594bf8-lan190/dm/host \
+    GAME=0400C3F00006E000 dmhost
+  ```
+- 仅替换 App 内的 `Contents/MacOS/nxnative` 和
+  `Contents/MacOS/dmhost`，随后重新做 ad-hoc 深度签名：
+  ```bash
+  codesign --force --sign - \
+    "/Applications/马车世界 1.9.0 联机版.app/Contents/MacOS/dmhost"
+  codesign --force --deep --sign - \
+    "/Applications/马车世界 1.9.0 联机版.app"
+  codesign --verify --deep --strict \
+    "/Applications/马车世界 1.9.0 联机版.app"
+  ```
+- `codesign --verify --deep --strict` 通过；替换前后 `Info.plist`、
+  `Resources/dm/env.txt`、`Resources/dm/launcher.json` 完全一致。
+- C 配置解析测试通过；使用当前机器的真实 `utun6 · 192.168.6.2/24`
+  测试 `dm_lan_interface()` 和 `dm_lan_create()`，成功绑定该地址与 `/24`
+  掩码。
+- 本次没有重新打包 23 GB 游戏资源，没有改动 ROM、存档或构建缓存，
+  没有删除任何文件，也没有启动游戏。
+
+### EasyTier 使用方法
+
+打开已安装的 App，在启动页选择“局域网”：
+
+1. “本机网络”选择 `utun6 · 192.168.6.2/24`。
+2. 点击“开始游戏”。选择会被记住，下次启动无需重复设置。
+
+多人联机时不需要逐个填写对方 IP；程序会在所选本机网络对应网段内广播
+发现房间，同一局域网内的玩家会自动响应。
+
 ## 3. 游戏图标（每次构建必做）
 
 > **规则：每次 `build` 都必须确认成品 App 带自定义 logo，不能是空白图标。** 构建日志里要出现 `app icon:`，且 `*.app/Contents/Resources/AppIcon.icns` 存在。
@@ -2306,11 +2399,16 @@ DM_FOCUS_KEEP=1
 - 以后每个上传文件夹都必须附带
   `/Users/amid031799/Downloads/Mac编译/加微信进群获取免费更新，请备注mac原生游戏.png`。
   原图为 820×1013 PNG；上传目录中使用同样的文件名，不要改名或重新压缩。
-- 以后打包前先检查 App 或预计压缩包大小：
-  - 小于 3 GiB 时直接生成一个普通 ZIP，不分卷：
-    `zip -q -y -fz -n .img -r "<name>.zip" "<name>.app"`。
-  - 3 GiB 及以上时使用 3 GiB 分卷：
-    `zip -q -y -fz -n .img -s 3g -r "<name>.zip" "<name>.app"`。
+- 2026-12-15 起，用户要求以后所有分包都采用**小体积无损压缩**，以下规则
+  覆盖此前命令中的 `-n .img`：
+  - 打包时禁止添加 `-n .img`；它会让 `romfs.img` 等大文件原样存储。
+  - 先生成普通单 ZIP：
+    `zip -q -y -fz -r "<name>.zip" "<name>.app"`。
+  - 如果最终 ZIP 小于 3 GiB，就保留为单个 ZIP，**不要加 `-s 3g`**；即使最终
+    小于 3 GiB，`-s 3g` 也会把 ZIP 标记成多卷归档，导致 macOS `ditto` 和
+    “归档实用工具”无法读取。
+  - 如果最终 ZIP 达到 3 GiB 或以上，再删除临时单 ZIP，并用
+    `zip -q -y -fz -s 3g -r "<name>.zip" "<name>.app"` 重新制作 3 GiB 分卷。
   - `-y` 在任何情况下都是必需项，不能省略；它让 ZIP 保存 App 内指向
     Helpers bundle 的符号链接，而不是跟随链接把 RomFS、着色器和 pipeline
     再打包一份。
@@ -2322,6 +2420,14 @@ DM_FOCUS_KEEP=1
   `zip -y` 时应为 `.z01` 到 `.z05` 加最后 `.zip`，共 6 个文件、约 17 GB。
   如果变成 `.z11`、约 34 GB，说明漏了 `-y`，不要上传；只删除这次错误
   分卷，修正命令后重新制作。
+- 打包后必须验证：
+  - `7zz t` 全量测试通过；
+  - 单卷 ZIP 用 `file` 确认为普通 `Zip archive data`，不是
+    `Zip multi-volume archive data`；
+  - 解压到临时目录后执行
+    `codesign --verify --deep --strict "<name>.app"`，并至少对比
+    `nxnative`、`dmhost`、金手指文件和 `romfs.img`；
+  - 验证通过后才删除旧包并替换为新包。
 - 完成后必须按分卷顺序拼接并流式校验：
   `cat *.z01 *.z02 *.z03 *.z04 *.z05 *.zip | bsdtar -xOf - > /dev/null`，
   再生成并复核 `.sha256`。`.app` 本身保留时，用
@@ -4255,4 +4361,685 @@ work/restorepoints/mkw190-nolag-ios-reference-20261212
     - SHA-256 `e1b4e63b5209668203c61619651fead8803c0f0100b1b0940a9a404f502c5d21`
   - `RomFS.img.id` 和 `SHA256SUMS.txt`
 - 构建后可用空间约 25 GiB；本次没有签名、安装或启动游戏
+
+######## 2026-12-18：构建《Hades II》1.0.141667
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/HDS2`
+  - 本体：`[本体v0.0.126424][0100A00019DE0000][20.3.0][中文].nsp`，约 4.2 GB
+  - 更新：`Hades 2 [UPD][v1.0.141667][0100A00019DE0800][v655360][23.0.0].nsz`，约 2.3 GB
+  - 图标：`HDS2/logo.png`
+  - 金手指原文件：`HDS2/A862861FA2EEEDEA.txt`
+  - 密钥：`/Users/amid031799/Downloads/Mac编译/prod.keys`
+- 项目版本与配置更新：
+  - `games/hades-ii/game.json` 增加 `v655360` / `1.0.141667`，默认语言设为
+    `zh-Hans`，保留 `v0` / `0.0.126424`。
+  - `games/hades-ii/README.md` 版本说明同步更新。
+  - 复制并汉化金手指到
+    `builds/hades-ii/cheats/A862861FA2EEEDEA.txt`：只翻译分组/条目名称，
+    所有 Breeze 代码行保持原样；原文件仍在 `HDS2` 中。
+  - `tools/engine/patch.py` 适配 nxnative `6e4d6546e0dd`：
+    - `nvn_size_query_stub()` 同时接受旧版和新版 `tex_fit` 注释锚点；
+    - `cheats_bundle()` 增加新版 `mac_app(..., cheats=args.cheats)` 调用
+      的透传替换，避免新版 builder 已支持 `--cheats` 但调用处遗漏参数。
+- 构建命令：
+  `.venv/bin/python hermit.py build "/Users/amid031799/Downloads/Mac编译/HDS2" --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" --icon "/Users/amid031799/Downloads/Mac编译/HDS2/logo.png" --cheats "/Users/amid031799/Documents/GitHub/switch2mac/builds/hades-ii/cheats/A862861FA2EEEDEA.txt"`
+- 构建结果：
+  - 引擎：nxnative `6e4d6546e0dd`
+  - 游戏版本：1.0.141667（`v655360`）
+  - App 名称：`Hades II`；Bundle ID：`org.nxnative.0100a00019de0000`
+  - 默认语言：`zh-Hans`（游戏语言列表包含简体中文）
+  - 55 / 55 个 Mac shader 编译成功；pipeline archive `applegpu_g15s` 约
+    1.7 MB，46 条预热项全部成功，0 失败
+  - 成品：`/Applications/Hades II.app`，约 4.8 GB；工作缓存
+    `work/0100A00019DE0000` 约 7.6 GB（使用 `HERMIT_KEEP_BUILD=1` 保留）
+  - 图标：`Contents/Resources/AppIcon.icns`，2.4 MB，来自 `HDS2/logo.png`
+  - 金手指：`Contents/Resources/cheats/A862861FA2EEEDEA.txt`，已随包
+  - 启动页与 2 键面板设置标签均为中文（22 项；`MetalFX` 等产品/技术名称保留）
+  - `codesign --verify --deep --strict` 通过
+- 本次没有启动游戏。
+
+######## 2026-12-18：超级马力欧派对 空前盛会 2.3.0 macOS 分卷包
+
+- 从 `/Applications/超级马力欧派对 空前盛会.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷：
+  - `超级马力欧派对 空前盛会 2.3.0 macOS.z01`（3.0 GiB）
+  - `超级马力欧派对 空前盛会 2.3.0 macOS.z02`（3.0 GiB）
+  - `超级马力欧派对 空前盛会 2.3.0 macOS.z03`（3.0 GiB）
+  - `超级马力欧派对 空前盛会 2.3.0 macOS.zip`（约 17 MiB）
+  - 共 4 个数据文件，上传目录约 9.0 GiB
+- 上传目录：
+  `Downloads/Mac编译/KQSH/超级马力欧派对 空前盛会 2.3.0 macOS upload`
+- `7zz t` 完整测试通过：33 个目录、947 个文件，解压后
+  `10,946,765,877` 字节，压缩后 `9,681,184,270` 字节，
+  `Volumes = 4`，`Everything is Ok`。
+- 归档内无 `.DS_Store`、日志或 `lan-last-error.txt`；二进制可执行权限
+  保留，App 内无符号链接。
+- 上传目录已放入指定微信图片
+  `加微信进群获取免费更新，请备注mac原生游戏.png`。
+- `解压说明.txt` 严格按 `docs/templates/解压说明模板.txt` 的 fastzip
+  模板生成，只替换标题、分卷基名、实际 `.z01` 至 `.z03`、SHA-256
+  文件名和 App 文件名。
+- `超级马力欧派对 空前盛会 2.3.0 macOS.sha256` 覆盖 3 个分卷、
+  最后 `.zip`、`解压说明.txt` 和群图片；`shasum -a 256 -c` 全部为
+  `OK`。
+- 本次没有删除 `/Applications/超级马力欧派对 空前盛会.app`、
+  `work/0100965017338000` 构建缓存、KQSH 原始文件、存档或其他游戏文件。
+
+######## 2026-12-18：Hades II 1.0.141667 macOS 分卷包
+
+- 从 `/Applications/Hades II.app` 使用
+  `zip -q -y -fz -n .img -s 3g -r` 生成 3 GiB 分卷：
+  - `Hades II 1.0.141667 macOS.z01`（3.0 GiB）
+  - `Hades II 1.0.141667 macOS.zip`（1.7 GiB）
+  - 共 2 个数据文件，归档时已移除 App 内 `.DS_Store` 并重新确认签名有效
+- 上传目录：
+  `Downloads/Mac编译/HDS2/Hades II 1.0.141667 macOS upload`
+- `7zz t` 完整测试通过：34 个目录、95 个文件，解压后
+  `5,126,148,578` 字节，压缩后 `4,999,207,382` 字节，`Volumes = 2`，
+  `Everything is Ok`。
+- `zipinfo` 确认 3 个 App 符号链接均按符号链接保存：
+  `Hades II.app/Contents/Resources/romfs.img`、`msl`、`pso`；
+  二进制保留可执行权限，包内无 `.DS_Store`、日志或 `lan-last-error.txt`。
+- 上传目录已放入指定微信图片
+  `加微信进群获取免费更新，请备注mac原生游戏.png`。
+- `解压说明.txt` 按 `docs/templates/解压说明模板.txt` 的 fastzip 模板生成，
+  只替换标题、分卷基名、实际 `.z01` 文件、SHA-256 文件名和 App 文件名。
+- `Hades II 1.0.141667 macOS.sha256` 覆盖 `.z01`、`.zip`、`解压说明.txt`
+  和群图片；`shasum -a 256 -c` 全部为 `OK`。
+- 本次没有删除 `/Applications/Hades II.app`、`work/0100A00019DE0000`
+  构建缓存、HDS2 原始文件、存档或其他游戏文件。
+
+######## 2026-12-18：构建《超级马力欧派对 空前盛会》2.3.0
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/KQSH`
+  - 本体：`[APP][0100965017338000][1.0.0][US][17.0.0].nsp`，约 5.3 GB
+  - 更新：`[UPD][0100965017338800][2.3.0][US][21.2.0].nsp`，约 66 MB
+  - 图标：`KQSH/logo.png`
+  - 密钥：`/Users/amid031799/Downloads/Mac编译/prod.keys`
+- `games/super-mario-party-jamboree/game.json` 增加：
+  - `app_name`: `超级马力欧派对 空前盛会`
+  - `language`: `zh-Hans`（默认简体中文）
+  - 原有 `nxnative` 构建、`v458752`（2.3.0）配置保留
+- 构建命令：
+  `.venv/bin/python hermit.py build "/Users/amid031799/Downloads/Mac编译/KQSH" --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" --icon "/Users/amid031799/Downloads/Mac编译/KQSH/logo.png"`
+- 构建结果：
+  - 引擎：nxnative `a967c4dd34ed`
+  - 游戏版本：2.3.0（更新 `v458752`）
+  - App 名称：`超级马力欧派对 空前盛会`
+  - Bundle ID：`org.nxnative.0100965017338000`
+  - 默认语言：`zh-Hans`
+  - 25,693 / 25,693 个 Mac shader 成功（9,688 个唯一预热管线）；
+    pipeline archive `applegpu_g15s` 约 1.9 GB，0 失败
+  - 图标：`Contents/Resources/AppIcon.icns`，约 3.4 MB，来自
+    `KQSH/logo.png`
+  - 启动页与 2 键面板共 27 项设置，标签、说明、选项均为中文；仅
+    `HDR`、`MetalFX` 等技术/产品名称保留
+  - 成品安装到：
+    `/Applications/超级马力欧派对 空前盛会.app`，约 10 GB
+  - 工作缓存：`work/0100965017338000`，约 13 GB（`HERMIT_KEEP_BUILD=1`
+    保留）
+  - `codesign --verify --deep --strict` 通过
+- 说明：KQSH 更新文件名只写 `2.3.0`、没有 `[v458752]`，所以 `identify`
+  的 dump 版本显示为 `v0` 并提示版本不匹配；构建器读取内容后正确使用了
+  `v458752`。KQSH 没有金手指文件，本次未打包金手指。
+- 本次没有启动游戏。
+
+######## 2026-12-18：构建并安装《EA SPORTS FC 27》1.8d.f570
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/FC27`
+  - 本体：`EA SPORTS FC 27[0100C49025D3E000][1.0.0][app].nsp`，约 13 GiB
+  - 更新：`EA SPORTS FC 27[0100C49025D3E800][1.8d.f570][UPD].nsp`，约 23 GiB
+  - DLC：`1DLC/v-ea_sports_fc_27_in_game_commentary_simplified_chinese_dlc.nsp`，
+    约 1.3 GiB，简体中文游戏内解说包
+  - 图标：`FC27/logo.png`，1140×1140
+  - 密钥：`/Users/amid031799/Downloads/Mac编译/prod.keys`（只以路径传给 builder，
+    不复制、不记录内容）
+- 上游 PR 核对：
+  - 采用 `codeVerine/nxnative` PR #2 的 `1.8d.f570 (v524288)` profile 数据：
+    `main=464512b32a94dd3b6517a5b5d711d0d0`、
+    `sdk=fed212d6e0963706f9f4b16ea5d65879`。
+  - 该 PR 基于 11 月中旬旧分支，而当前固定引擎
+    `nxnative-8e92abc30c20` 已比它新两千余个提交。当前引擎已经用
+    `hle_fpslock.c` 动态查找 Frostbite 的 `SimulationTimeSettings`
+    和帧率调节器，因此没有回退整个旧分支，也没有移植 PR 的旧固定地址
+    `hle_fpslock.c` 行。
+- 项目与引擎补丁：
+  - `tools/engine/patch.py` 新增 `ea_fc27_f570()`：在 FC27 profile 的
+    `game.tsv` 中幂等登记 `build v524288 1.8d.f570`，并把 `package`、
+    `shader_versions` 设为 `v524288`。
+  - `tools/engine/patch.py` 的 `opt_out_prewarm_upload()` 增加中文本地网络与
+    麦克风权限说明：
+    - `NSLocalNetworkUsageDescription`：用于在同一局域网中查找其他玩家，进行本地联机。
+    - `NSMicrophoneUsageDescription`：`EA SPORTS FC 27 使用麦克风进行游戏内音频输入。`
+    - 蓝牙权限说明保持中文。
+  - `games/ea-sports-fc-27/game.json`：
+    - `version`：`1.8d.f570 (update v524288)`
+    - `language`：`zh-Hans`
+    - `versions`：`v393216`、`v524288`
+    - `version_names` 与 `about` 同步更新
+    - `disk_gb` 按实测改为 50（完整构建实际新增约 42 GiB）
+  - `games/ea-sports-fc-27/README.md` 记录 PR 适配来源和当前动态帧率实现。
+- 检查输入时 `identify` 显示 `dump_version=v0`，原因是更新文件名没有
+  `[v524288]`，而 Hermit 只从文件名读取版本；builder 打开 NSP 内容后正确识别
+  `v524288`，没有改名或改动原始 ROM。
+- 构建命令：
+  ```bash
+  HERMIT_KEEP_BUILD=1 .venv/bin/python hermit.py build \
+    "/Users/amid031799/Downloads/Mac编译/FC27" \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/FC27/logo.png" \
+    --add "/Users/amid031799/Downloads/Mac编译/FC27/1DLC/v-ea_sports_fc_27_in_game_commentary_simplified_chinese_dlc.nsp" \
+    --progress lines
+  ```
+- 构建结果：
+  - 引擎：nxnative `8e92abc30c20`
+  - 游戏版本：`1.8d.f570`（`v524288`）；App `CFBundleShortVersionString=1.8`
+  - Bundle ID：`org.nxnative.0100c49025d3e000`
+  - 默认语言：`DMLanguage=zh-Hans`；控件共有 31 项，标签、说明与选项已核对为
+    中文，仅保留 `HDR`、`BT.2446`、`MetalFX`、`FPS`、`GPU`、`CPU`、
+    `Metal 4`、`Switch 2`、`Joy-Con 2`、`Pro Controller 2`、`Xbox` 等
+    产品/技术名称
+  - 帧率选项：30 / 60 帧，默认 60 帧；`fps_target 60`
+  - 着色器：7,883 / 7,883 成功（compute 3,222、pixel 3,139、vertex 1,522），
+    数量与 PR #2 记录一致；`dmsh_build.log` 为 `shaders 7883: ok 7883`
+  - Pipeline archive：`applegpu_g15s`，574.7 MB；8,568 条预热项导出
+    5,811 条唯一管线，0 条被排除
+  - DLC：`Contents/PlugIns/AddOnContent.bundle/Contents/Resources/aoc/2.img`，
+    约 1.3 GB
+  - 图标：`Contents/Resources/AppIcon.icns`，3.5 MB，1024×1024，
+    来自 `FC27/logo.png`
+  - 启动页和 2 键面板：使用同一份中文 `launcher.json`，均为 31 项；
+    已核验启动器二进制含中文“启动前检查游戏设置”“高级设置”“恢复测试默认值”
+    “开始游戏”“云存档”等文案
+  - 系统权限说明：蓝牙、本地网络、麦克风均为中文
+  - 成品：`/Applications/EA SPORTS FC 27.app`，约 40 GB
+  - 工作缓存：`work/0100C49025D3E000`，约 41 GB，使用
+    `HERMIT_KEEP_BUILD=1` 保留
+  - 磁盘剩余：约 64 GiB
+  - `codesign --verify --deep --strict` 通过，签名有效
+- 说明：构建器日志提示有 4 个着色器的某个 binding slot 未解码，属于上游
+  FC27 profile 的既有运行时提示风险；所有 7,883 个 Metal 库本身均编译成功，
+  是否实际触发需进入游戏对应场景后观察。
+- 本次没有启动游戏。
+
+######## 2026-12-18：EA SPORTS FC 27 1.8d.f570 macOS 分卷包
+
+- 从已安装的 `/Applications/EA SPORTS FC 27.app` 使用以下命令生成 3 GiB 分卷：
+  ```bash
+  cd /Applications
+  /usr/bin/zip -q -y -fz -n .img -s 3g -r \
+    "/Users/amid031799/Downloads/Mac编译/FC27/EA SPORTS FC 27 1.8d.f570 macOS upload/EA SPORTS FC 27 1.8d.f570 macOS.zip" \
+    "EA SPORTS FC 27.app" -x '*.DS_Store'
+  ```
+- 分卷：
+  - `EA SPORTS FC 27 1.8d.f570 macOS.z01` 至
+    `EA SPORTS FC 27 1.8d.f570 macOS.z13`
+  - 最后分卷 `EA SPORTS FC 27 1.8d.f570 macOS.zip`
+  - 共 14 个压缩分卷，上传目录约 40 GiB
+- 上传目录：
+  `/Users/amid031799/Downloads/Mac编译/FC27/EA SPORTS FC 27 1.8d.f570 macOS upload`
+- 归档内排除了 App 自带的 `.DS_Store`；App 内无符号链接，仍按要求使用
+  `-y` 保留 macOS 符号链接语义。
+- `/opt/homebrew/bin/7zz t` 对原始分卷完整测试通过：
+  - `Volumes = 14`
+  - 40 个目录、109 个文件
+  - 解压后 `42,817,386,414` 字节；压缩后 `42,326,975,391` 字节
+  - `Everything is Ok`
+- `EA SPORTS FC 27 1.8d.f570 macOS.sha256` 覆盖 13 个 `.zNN`、
+  最后 `.zip`、中文 `解压说明.txt` 和群图片，共 16 项；
+  `shasum -a 256 -c` 全部为 `OK`。
+- 上传目录已放入指定群图片
+  `加微信进群获取免费更新，请备注mac原生游戏.png`。
+- `解压说明.txt` 严格按 `docs/templates/解压说明模板.txt` 的 fastzip
+  固定模板生成，只替换标题、分卷基名、实际 `.z01` 至 `.z13`、SHA-256
+  文件名和 App 文件名。
+- 压缩后磁盘剩余约 24 GiB。本次没有删除已安装 App、工作缓存、存档、
+  原始 ROM 或其他游戏文件。
+
+######## 2026-12-18：清理《EA SPORTS FC 27》App 与构建缓存
+
+- 删除：
+  - `/Applications/EA SPORTS FC 27.app`（约 40 GB）
+  - `work/0100C49025D3E000`（构建缓存，约 41 GB）
+  - `work/switch-files/0100C49025D3E000`（构建临时链接目录）
+  - `work/0100C49025D3E000-engine-seed.tsv`（构建临时种子文件）
+- 保留：
+  - `Downloads/Mac编译/FC27/EA SPORTS FC 27 1.8d.f570 macOS upload` 分卷包
+  - `FC27` 中的本体、更新、DLC、logo 和 `prod.keys`
+  - `~/Library/Application Support/nxnative/0100C49025D3E000` 存档与游戏数据
+  - `~/Library/Logs/nxnative/0100C49025D3E000.log`
+  - 其他游戏、引擎和构建缓存
+- 清理后磁盘可用空间由约 25 GiB 增至约 66 GiB，共释放约 41 GiB。
+
+######## 2026-12-18：构建并安装《空洞骑士：丝之歌》1.1.33404
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/SZG`
+  - 本体：`Hollow Knight Silksong [010013C00E930000][v0].nsz`
+  - 更新：`Hollow Knight Silksong [010013C00E930800][v851968].nsp`
+  - 图标：`SZG/logo.png`
+  - 密钥：`/Users/amid031799/Downloads/Mac编译/prod.keys`（只以路径传给
+    builder，不复制、不记录内容）
+- 版本信息：
+  - Title ID：`010013C00E930000`
+  - 显示版本：`1.1.33404`
+  - 更新版本号：`v851968`
+  - 主模块 Build ID：`5AD11D73F9C63FB37F78AADCA46AFEA7`
+  - `sdk=c668ae02ea221e429677aa61d3dab7c6`，
+    `subsdk0=a870a783a09f57256d3630b73485398e`
+- 上游 nxnative profile 仍只登记 `1.0.30000 / v655360`，因此本次由
+  builder 的 `derive_profile` 自动派生 `v851968 / 1.1.33404` profile；`game.json`
+  保持官方登记信息，不把派生版本伪装成官方 profile。
+- 金手指适配：
+  - 未找到公开的 `5AD11D73F9C63FB37F78AADCA46AFEA7` 现成金手指。
+  - 从旧 iOS IPA 的三个嵌入代码段和 `dm/main.fixups.tsv` 重建
+    `1.1.33182` 静态镜像，用 `cheat_anchor.py import` 导入旧文件
+    `CEF8A524ED1F33D8.txt`；14 个条目自动获得跨版本锚点。
+  - 将 6 个依赖旧固定代码洞/旧布局的条目与 3 个函数变化条目逐项在
+    `1.1.33404` 新主程序中重新定位，代码洞改放到新主程序的零填充区
+    `0x695AA00` 起；所有分支重新编码并静态反汇编校验。
+  - 重建 `{主代码}`：包含 35 个原始指令恢复项；开启全部 18 个开关时
+    共 596 / 1024 个 Atmosphère 程序字，未超限。
+  - 金手指写入地址与新版 `main.changed.tsv` 的 42,038 个重写区段
+    0 重叠；字段偏移 `#0x44` / `#0xaa` 与旧版一致。
+  - 保留 18 个中文开关：无敌、无限血量、无限跳、无限冲刺、一击必杀、
+    快速攻击、无限道具、无限丝魂、无限念珠、伤害 x2、移动速度 x2、
+    游戏速度 x2.5、念珠 x16、无限壳碎片、壳碎片 x2、商店免费、
+    无制作材料要求、随处换装备。
+  - 打包文件：
+    `builds/silksong/cheats/5AD11D73F9C63FB3.txt`；
+    同目录保留 `.meta.tsv` 与可继续迁移的锚定源
+    `silksong.cheats.toml`。
+- 构建命令：
+  ```bash
+  HERMIT_KEEP_BUILD=1 .venv/bin/python hermit.py --work builds/silksong build \
+    "/Users/amid031799/Downloads/Mac编译/SZG" \
+    --keys "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --icon "/Users/amid031799/Downloads/Mac编译/SZG/logo.png" \
+    --cheats "/Users/amid031799/Documents/GitHub/switch2mac/builds/silksong/cheats/5AD11D73F9C63FB3.txt" \
+    --progress lines
+  ```
+- 构建结果：
+  - 2,580 / 2,580 个 Mac shader 成功（1,701 复用、885 新编译）
+  - 管线归档 `applegpu_g15s` 约 50.0 MB；430 条预热行导出 197 条唯一管线，
+    0 条被排除
+  - 地址区域检查通过：首个 15 秒 alias 峰值 +2.06 GB，低于 4.38 GB 上限；
+    构建器正确识别 `depth_mode=zero`
+  - App：`/Applications/Hollow Knight - Silksong.app`，约 7.8 GB
+  - Bundle ID：`org.nxnative.010013c00e930000`，版本 `1.1.33404`
+  - 默认游戏语言：`en-US`（与之前版本一致；启动页可选 `zh-Hans`）；
+    UI 启动页与 2 键面板 29 项设置中文完整，仅保留 `HDR` 等产品/技术名；
+    启动页帧率选项为 30 / 60 / 120，默认 60
+  - 图标：`SZG/logo.png`，1024×1024
+  - 金手指已进入
+    `Contents/Resources/cheats/5AD11D73F9C63FB3.txt`
+  - 蓝牙和本地网络权限说明为中文；游戏未请求麦克风权限，因此无麦克风 key
+  - 构建缓存：`builds/silksong/010013C00E930000`，约 10 GB，已保留
+  - 当前磁盘剩余约 55 GiB
+  - `codesign --verify --deep --strict` 通过
+- 本次没有手动启动游戏；没有删除 ROM、存档或其他游戏文件。
+
+######## 2026-12-15：马车世界 1.9.0 联机版无需重建并制作分卷包
+
+- 重新核对源码与已安装 App：
+  - 源码
+    `engines/nxnative-033cbe594bf8-lan190/dm/mac/Launcher.swift`、
+    `dm/host/dm_lan.c`、`dm_lan_config.c`、`dm_lan_config.h` 最后修改时间均为
+    2026-12-18 21:24:44。
+  - 当前安装的 `/Applications/马车世界 1.9.0 联机版.app` 内
+    `nxnative` 为 21:27:45、`dmhost` 为 21:25:40，均晚于源码最后修改时间；
+    本轮只做 EasyTier/局域网排查，没有改动需要重建的代码，因此无需重新
+    构建，直接打包当前安装版。
+  - App 版本 `1.9.0`，`DMBuildFamily=no-lag-kart-1.9.0-lan`，
+    `DMReleaseID=lan-40608907c6e1`，`DMLanUI=1`；
+    `codesign --verify --deep --strict` 通过。
+- 正式版状态检查：
+  - App 包内没有 `.log`、`.prev.log`、`.dSYM` 或 `.trace` 文件。
+  - 包内 `Contents/Resources/dm/env.txt` 只有正式运行参数：
+    `DM_FOCUS_KEEP=1`、`DM_NETWORK=off`、`DM_NVN_SKIP_FS=none`、
+    `DM_LANG=zh-Hans`、`DM_LDN=1`、`S2M_RELEASE_ID=lan-40608907c6e1`。
+  - 本机运行目录
+    `Library/Application Support/nxnative/0400C3F00006E000/env.txt` 里的
+    `DM_LDN_TRACE=1`、`DM_NEXTENDO_TRACE=1` 只用于本机日志排查，不在 App
+    包内，也不会进入分卷包。
+  - 该 App 是 Release 风格构建（`-O2`、`-DNDEBUG`、`DM_LAN_RELEASE=1`），
+    采用本项目自定义 ad-hoc 签名，不是 Apple Developer ID 公证包。
+- 从 `/Applications/马车世界 1.9.0 联机版.app` 制作 3 GiB 分卷，未从
+  `work/` 旧副本打包：
+  - 上传目录：
+    `Downloads/Mac编译/MKWROM/马车世界 1.9.0 联机版 macOS upload`
+  - 命令：
+    ```bash
+    cd /Applications
+    /usr/bin/zip -q -y -fz -n .img -s 3g -r \
+      "/Users/amid031799/Downloads/Mac编译/MKWROM/马车世界 1.9.0 联机版 macOS upload/马车世界 1.9.0 联机版 macOS.zip" \
+      "马车世界 1.9.0 联机版.app" -x '*.DS_Store'
+    ```
+  - 生成 `马车世界 1.9.0 联机版 macOS.z01` 至 `.z07` 和最后
+    `马车世界 1.9.0 联机版 macOS.zip`，共 8 个数据分卷，约 24 GiB；
+    App 内实际无符号链接，仍使用 `-y` 保留符号链接语义。
+  - 上传目录已放入
+    `加微信进群获取免费更新，请备注mac原生游戏.png`。
+  - `解压说明.txt` 严格按 `docs/templates/解压说明模板.txt` 的 fastzip
+    固定模板生成，只替换标题、分卷基名、`.z01` 至 `.z07`、SHA-256 文件名
+    和 App 文件名。
+  - `马车世界 1.9.0 联机版 macOS.sha256` 覆盖 7 个 `.zNN`、最后 `.zip`、
+    `解压说明.txt` 和群图片，共 10 项；`shasum -a 256 -c` 逐项复核全部为
+    `OK`。
+  - `/opt/homebrew/bin/7zz t` 对原始分卷完整测试通过：
+    `Volumes = 8`、9 个目录、46 个文件、解压后 25,970,086,429 字节、
+    压缩后 25,573,442,326 字节，`Everything is Ok`。
+- 本次没有删除 App、缓存、存档、ROM 或上传包，没有启动游戏；磁盘可用空间
+  约 131 GiB，新增上传目录约 24 GiB。
+
+######## 2026-12-15：《空洞骑士：丝之歌》1.1.33404 小体积单卷包
+
+- 本次只制作压缩包，不重新构建；当前已安装的
+  `/Applications/Hollow Knight - Silksong.app` 为 `1.1.33404`，约 7.8 GiB，
+  `codesign --verify --deep --strict` 通过。
+- 包内已确认包含：
+  - `Contents/Resources/AppIcon.icns`（`SZG/logo.png`，约 2.5 MB）
+  - `Contents/Resources/cheats/5AD11D73F9C63FB3.txt`
+- 首次打包误用了 `-n .img -s 3g`：`romfs.img`（8,095,307,552 字节）被
+  原样存储（`stor`），导致产物达到约 7.7 GiB 且被标记成多卷归档。用户
+  要求改为小体积版本后，删除旧产物并重新制作。
+- 最终命令（无 `-n .img`，单 ZIP 小于 3 GiB 也不加 `-s`）：
+  ```bash
+  cd /Applications
+  /usr/bin/zip -q -y -fz -r \
+    "/Users/amid031799/Downloads/Mac编译/SZG/Hollow Knight - Silksong 1.1.33404 macOS upload/Hollow Knight - Silksong 1.1.33404 macOS.zip" \
+    "Hollow Knight - Silksong.app" -x '*.DS_Store'
+  ```
+- 上传目录：
+  `Downloads/Mac编译/SZG/Hollow Knight - Silksong 1.1.33404 macOS upload`
+- 内容：
+  - `Hollow Knight - Silksong 1.1.33404 macOS.zip`
+  - `Hollow Knight - Silksong 1.1.33404 macOS.sha256`
+  - `解压说明.txt`
+  - `加微信进群获取免费更新，请备注mac原生游戏.png`
+- 上传目录约 2.4 GiB；最终 `zip` 为 2,564,806,976 字节，普通单卷
+  `Zip archive data`（不是 multi-volume）。App 内实际无符号链接，仍使用
+  `-y` 保持符号链接语义。
+- `解压说明.txt` 使用固定 fastzip 模板的单 ZIP 版本，列出单个 `.zip` 和
+  `.sha256`，不包含 `.z01`/`.z02` 分卷步骤。
+- `shasum -a 256 -c "Hollow Knight - Silksong 1.1.33404 macOS.sha256"`
+  全覆盖校验通过，3 项全部为 `OK`。
+- `/opt/homebrew/bin/7zz t` 全量测试通过：单卷、34 个目录、93 个文件、
+  解压后 8,420,204,523 字节、压缩后 2,564,806,976 字节，
+  `Everything is Ok`。
+- 实际使用 `ditto -x -k` 解压到临时目录验证：
+  - 解压后的 `Hollow Knight - Silksong.app` 通过
+    `codesign --verify --deep --strict`；
+  - `nxnative`、`dmhost`、金手指文件和 `romfs.img` 与安装版逐字节一致；
+  - 临时解压目录已删除。
+- 最终 ZIP SHA-256：
+  `818378c4761dcc333803924c211bc9932786fbc42d943fdbc49100346ebd5a10`
+- 本次没有删除已安装 App、存档、`SZG` 原始 ROM、金手指源文件、构建缓存或
+  其他游戏文件。
+
+######## 2026-12-15：丝之歌 iOS/iPadOS 画面模式（全屏 / 平铺 / 拉伸）
+
+- 问题根因：
+  - 旧 iOS 前端 `DmLayout.h` 始终用 `dm_aspect_fit()` 按游戏原始比例居中，
+    iPhone 的 19.5:9 屏幕与 16:9 游戏画面不同，因此左右必然出现黑边。
+  - 仅修改游戏视图尺寸不能完成“拉伸”，因为最终 `nvn_mtl.m` 的 present pass
+    仍会再次按比例计算 viewport。
+- 修改内容：
+  - `DmLayout.h` 新增三种画面模式：
+    - `fit`：全屏（保持比例），保留黑边，行为与原来相同；
+    - `fill`：平铺（裁切边缘），保持比例放大到覆盖视图，裁掉超出屏幕的部分；
+    - `stretch`：拉伸（铺满屏幕），视图与屏幕一致，并按屏幕比例显示完整画面。
+  - `front_ios.m` 读取 `DM_PICTURE_FIT`，在横屏覆盖布局中应用对应模式；
+    分屏、竖屏和电视输出仍保持适配。`DM_VIEWPORT_CUSTOM` 仅在 `fit` 模式生效，
+    避免两套视口设置互相覆盖。
+  - `front_ios.m` 的 `dm_setting_live()` 支持运行中切换；游戏内手柄菜单按钮
+    打开的 2 键菜单和启动页使用同一个设置项。
+  - `nvn_mtl.m` 新增弱符号 `front_picture_stretch()`：`stretch` 模式下
+    `present_viewport()` 返回完整 drawable，真正把 16:9 画面拉伸到屏幕比例，
+    不依赖 `DM_SCREEN_ASPECT` 的游戏专用补丁。
+  - `dm/games/settings.tsv` 新增中文设置项 `DM_PICTURE_FIT`：
+    - 标签：`画面模式`
+    - 选项：`全屏（保持比例）`、`平铺（裁切边缘）`、`拉伸（铺满屏幕）`
+    - 默认：`fit`，保持旧版显示行为
+  - `LauncherRow.swift` 为 `DM_PICTURE_FIT` 增加图标映射。
+  - `tools/engine/patch.py` 新增幂等的 `picture_modes()`，以后合并上游或重新拉取
+    nxnative 后会自动恢复设置行、布局代码、present 层修改和图标映射。
+- 静态验证：
+  - `python -m py_compile tools/engine/patch.py` 通过；
+  - 对 `nxnative-8e92abc30c20` 重新运行 `tools/engine/patch.py`，改动为 0，
+    确认幂等；
+  - iOS `DmLayout.h` 独立编译检查通过；
+  - DuoHarness 的 iOS Simulator `build-for-testing` 编译通过，覆盖生产
+    `front_ios.m`、`DmGamepad.m` 和布局头；
+  - `nvn_mtl.m` 使用 iOS SDK 27.2 的 arm64 语法检查通过；
+  - `settings.py` 生成的启动页 JSON 中 `DM_PICTURE_FIT` 存在，默认 `fit`，
+    三个中文选项完整；
+  - `SettingSymbolTests.test_every_setting_has_its_symbol` 通过。
+- 本轮没有重新构建 IPA；现有 `Downloads/Mac编译/SZG-ios/output` 仍是旧的
+  1.1.33182 构建。下次重新构建 iOS 后，需要在新的 IPA 中启动页选择
+  “画面模式”，然后在大厅、游戏画面和游戏内 2 键菜单分别切换验证。
+
+######## 2026-12-15：《空洞骑士：丝之歌》1.1.33404 iOS/iPadOS 构建
+
+- 输入沿用 `builds/silksong/010013C00E930000` 中已核对的
+  `SZG` 新版资源：
+  - 本体：`Hollow Knight Silksong [010013C00E930000][v0].nsz`
+  - 更新：`Hollow Knight Silksong [010013C00E930800][v851968].nsp`
+  - 显示版本：`1.1.33404`，包版本：`v851968`
+  - 图标：`Downloads/Mac编译/SZG/logo.png`
+  - 默认游戏语言：`zh-Hans`（简体中文）
+- 构建引擎：`engines/nxnative-8e92abc30c20`。
+- 构建前重新运行：
+  ```bash
+  .venv/bin/python tools/engine/patch.py engines/nxnative-8e92abc30c20
+  ```
+  输出为空，确认 patch 幂等，且 iOS 三档画面模式补丁已在引擎中。
+- 构建命令：
+  ```bash
+  .venv/bin/python engines/nxnative-8e92abc30c20/scripts/build_ipa_from_nsp.py \
+    "builds/silksong/010013C00E930000" \
+    --platform ios \
+    --romfs separate \
+    --shader-files \
+    --keep-extracted \
+    --icon "/Users/amid031799/Downloads/Mac编译/SZG/logo.png" \
+    --language zh-Hans \
+    -o "/Users/amid031799/Downloads/Mac编译/SZG-ios/output-1.1.33404/HollowKnightSilksong-unsigned.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - 重写模块复用：`main`、`subsdk0`、`sdk`
+  - iOS shader：2,580 / 2,580，chain `4cb79edd166f`
+    （4,292 个 Metal library 复用，880 个编译）
+  - Xcode：359 个文件编译成功
+  - App 名称：`Hollow Knight: Silksong`
+  - Bundle ID：`org.nxnative.010013c00e930000`
+  - 最低系统：iOS/iPadOS 26.0
+  - 可执行文件仅含 arm64，保留
+    `com.apple.developer.kernel.increased-memory-limit` entitlement
+  - IPA 保持未签名：没有 `_CodeSignature`、`embedded.mobileprovision`
+    或 `CodeResources`
+- 画面与汉化核验：
+  - IPA 内 `Payload/DmIOS.app/dm/launcher.json` 共 32 项设置。
+  - `DM_PICTURE_FIT` 存在，标签为“画面模式”，选项为：
+    - `fit=全屏（保持比例）`（默认）
+    - `fill=平铺（裁切边缘）`
+    - `stretch=拉伸（铺满屏幕）`
+  - 所有标签均已中文，唯一保留的拉丁缩写为产品名 `HDR`。
+  - `Info.plist`：`CFBundleShortVersionString=1.1.33404`、
+    `DMLanguage=zh-Hans`、`DMShowFPS=YES`。
+  - `Assets.car` 和 App 图标已打包，shader 位于
+    `Payload/DmIOS.app/msl/b-4cb79edd166f/`。
+- 输出目录：
+  `/Users/amid031799/Downloads/Mac编译/SZG-ios/output-1.1.33404`
+  - `HollowKnightSilksong-unsigned.ipa`：222,826,101 字节（约 212.5 MiB）
+    - SHA-256：
+      `1a1467a1bb45fe343634760bb6cc207eeb42acfb7d9d38c622b6f32cdff179ad`
+  - `HollowKnightSilksong-unsigned.ipa.idx`：构建器自动生成的安装工具索引
+  - `RomFS.img`：8,095,307,552 字节（约 7.5 GiB）
+    - 从构建缓存用 `cp -c` 做 APFS clone 复制，不使用软连接
+    - SHA-256：
+      `af25dc316c0dd80be95cd8b95730050a0a0dacb74dae9194b8e5262570021d7d`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=010013C00E930000 version=1.1.33404 build=v851968 size=8095307552 index=11f9ec778dd400c0`
+    与 IPA 内 `Payload/DmIOS.app/romfs.id` 完全一致。
+  - `SHA256SUMS.txt`：IPA 和 RomFS.img 两项校验均为 `OK`
+  - `iOS版本使用说明.txt`：按
+    `docs/templates/iOS版本使用说明模板.txt` 填写，补充画面模式与游戏内齿轮菜说明。
+- 完整性验证：
+  - `unzip -t` 无错误；
+  - `/opt/homebrew/bin/7zz t` 显示 `Everything is Ok`（17 个目录、8,881 个文件）；
+  - `shasum -a 256 -c SHA256SUMS.txt` 两项均为 `OK`。
+- 构建过程没有删除旧的 `SZG-ios/output`、原始 ROM、存档或其他文件。
+  新输出目录逻辑占用约 7.8 GiB（其中 RomFS 为 APFS clone），磁盘可用空间
+  约 105 GiB。本次没有签名、安装或启动 iOS App。
+
+######## 2026-12-15：丝之歌 iOS `RomFS.img` 压缩
+
+- 在
+  `/Users/amid031799/Downloads/Mac编译/SZG-ios/output-1.1.33404`
+  内创建小体积 Deflate + Zip64 压缩包 `RomFS.img.zip`：
+  ```bash
+  /usr/bin/zip -q -fz RomFS.img.zip RomFS.img
+  ```
+- 结果：
+  - 原始 `RomFS.img`：8,095,307,552 字节（约 7.5 GiB）
+  - `RomFS.img.zip`：2,455,581,948 字节（约 2.3 GiB），压缩为原始大小的
+    约 30.3%，减少约 5.25 GiB
+  - ZIP 内只包含 `RomFS.img` 一个文件，方法为 `deflated`、使用 Zip64，
+    不是原样存储
+  - ZIP SHA-256：
+    `f9e260a2e00f0379d99e087f8a009d71842449a847765979c6a1ad2f3c107779`
+- 验证：
+  - `/opt/homebrew/bin/7zz t RomFS.img.zip`：`Everything is Ok`
+  - 实际使用 `ditto -x -k` 解压到临时空目录：
+    - 解压后大小 `8,095,307,552` 字节
+    - SHA-256
+      `af25dc316c0dd80be95cd8b95730050a0a0dacb74dae9194b8e5262570021d7d`
+      与原始 `RomFS.img` 完全一致
+- `SHA256SUMS.txt` 已增加 `RomFS.img.zip`，现覆盖 IPA、RomFS.img 和
+  RomFS.img.zip 三项，`shasum -a 256 -c` 全部为 `OK`。
+- `iOS版本使用说明.txt` 已补充：使用压缩包时先在 Mac 上用 FastZip、
+  Keka 或 macOS“归档实用工具”解压，只把解压后的 `RomFS.img` 复制到 App
+  的 Documents，不能直接复制 `.zip`。
+- 原始 `RomFS.img` 仍保留，没有删除任何文件。
+
+######## 2026-12-15：《Hades II》1.0.141667 iOS/iPadOS 构建
+
+- 输入：`/Users/amid031799/Downloads/Mac编译/HDS2`
+  - 本体：`[本体v0.0.126424][0100A00019DE0000][20.3.0][中文].nsp`
+  - 更新：`Hades 2 [UPD][v1.0.141667][0100A00019DE0800][v655360][23.0.0].nsz`
+  - 图标：`HDS2/logo.png`（PNG，1326×1326）
+  - 密钥：`/Users/amid031799/Downloads/Mac编译/prod.keys`
+- 引擎：`nxnative 6e4d6546e0dd`。
+- 构建前处理：
+  ```bash
+  .venv/bin/python tools/engine/patch.py engines/nxnative-6e4d6546e0dd
+  ```
+  - 为 iOS 画面增加“全屏（保持比例）/ 平铺（裁切边缘）/ 拉伸（铺满屏幕）”
+    三档模式，默认 `fit`；
+  - 修正 `ios_launcher_zh()` 中版本字段的匹配，启动页标题里的
+    `Ver.` 现在正确显示为“版本”；
+  - 中文设置标签、选项、说明、iOS 权限提示和游戏内菜单全部重新核验；
+  - 引擎的 `DmLayout.h`、`front_ios.m`、`nvn_mtl.m`、`LauncherRow.swift`
+    均通过 iOS arm64 前端编译检查。
+- 构建命令：
+  ```bash
+  .venv/bin/python engines/nxnative-6e4d6546e0dd/scripts/build_ipa_from_nsp.py \
+    "/Users/amid031799/Downloads/Mac编译/HDS2" \
+    -k "/Users/amid031799/Downloads/Mac编译/prod.keys" \
+    --platform ios \
+    --romfs separate \
+    --shader-files \
+    --keep-extracted \
+    --work-dir "/Users/amid031799/Documents/GitHub/switch2mac/work/0100A00019DE0000" \
+    --icon "/Users/amid031799/Downloads/Mac编译/HDS2/logo.png" \
+    --language zh-Hans \
+    -o "/Users/amid031799/Downloads/Mac编译/HDS2-ios/output/HadesII-unsigned.ipa" \
+    --progress lines
+  ```
+- 构建结果：
+  - 游戏版本：`1.0.141667`（包版本 `v655360`）
+  - 55 / 55 个 iOS shader 成功，chain `e6de4023e1e4`
+  - Xcode：277 个文件编译成功
+  - App 名称：`Hades II`
+  - Bundle ID：`org.nxnative.0100a00019de0000`
+  - 默认语言：`DMLanguage=zh-Hans`
+  - 最低系统：iOS/iPadOS 26.0
+  - 支持设备：iPhone、iPad（`UIDeviceFamily` 1、2）
+  - 可执行文件仅含 arm64，保留
+    `com.apple.developer.kernel.increased-memory-limit` entitlement
+  - IPA 保持未签名：无 `_CodeSignature`、`embedded.mobileprovision`、
+    `CodeResources`
+- 启动页与画面设置核验（读取 IPA 内 `dm/launcher.json`）：
+  - 共 21 项设置；标签、说明和选项均为中文，保留的产品/技术名只有
+    `HDR`、`MetalFX`、`Switch 2` 等。
+  - `DM_PICTURE_FIT`：
+    - 默认 `fit` = `全屏（保持比例）`
+    - `fill` = `平铺（裁切边缘）`
+    - `stretch` = `拉伸（铺满屏幕）`
+  - `DM_LANG` 默认 `zh-Hans`（简体中文）。
+  - `DM_RENDER_SCALE` 范围 `0.5–3.0`，默认 `1.0`，最高对应
+    `3840×2160`。
+  - AppIcon 资源存在并已从 `HDS2/logo.png` 生成（检查图标为
+    120×120 iPhone 资源，另含 iPad 图标；`Assets.car` 已打包）。
+- 输出目录：
+  `/Users/amid031799/Downloads/Mac编译/HDS2-ios/output`
+  - `HadesII-unsigned.ipa`：33,386,934 字节（约 31.8 MiB）
+    - SHA-256：
+      `c2fc6d55020c35833d76d62e6af0dbbc9f231c6dd588537715df399873e8ef03`
+  - `HadesII-unsigned.ipa.idx`：安装工具索引
+  - `RomFS.img`：4,964,597,733 字节（约 4.6 GiB）
+    - 从构建缓存用 `cp -c` APFS clone 复制，不使用软连接
+    - SHA-256：
+      `bc929037c2fdbd8c8eac5d782e88f8b9d90cf6099877ef8c5eab50ff921fd4a5`
+  - `RomFS.img.id`：
+    `DMROMFSID1 title=0100A00019DE0000 version=1.0.141667 build=v0 size=4964597733 index=5198a400422021eb`
+    与 IPA 内 `Payload/DmIOS.app/romfs.id` 完全一致。
+  - `SHA256SUMS.txt`：IPA 和 RomFS.img 两项校验均为 `OK`
+  - `iOS版本使用说明.txt`：按
+    `docs/templates/iOS版本使用说明模板.txt` 填写，含画面模式、游戏内齿轮
+    菜单和渲染比例说明。
+- 验证：
+  - `unzip -t` 无错误；
+  - `/opt/homebrew/bin/7zz t` 显示 `Everything is Ok`；
+  - `shasum -a 256 -c SHA256SUMS.txt` 两项均为 `OK`；
+  - IPA 二进制包含 `DM_PICTURE_FIT` 和画面模式字符串。
+- 工作缓存保留在 `work/0100A00019DE0000`，约 8.0 GiB；输出目录按逻辑
+  大小约 4.7 GiB（RomFS 是 APFS clone）。本次未下载/删除 ROM、未签名、
+  未安装、未启动游戏，磁盘可用空间约 95 GiB。
+
+######## 2026-12-15：哈迪斯 II iOS `RomFS.img` 分卷压缩
+
+- 在
+  `/Users/amid031799/Downloads/Mac编译/HDS2-ios/output`
+  内创建 Deflate + Zip64 的 3 GiB 分卷压缩包：
+  ```bash
+  /usr/bin/zip -q -fz -s 3g RomFS.img.zip RomFS.img
+  ```
+- 结果：
+  - 原始 `RomFS.img`：4,964,597,733 字节（约 4.6 GiB）
+  - `RomFS.img.z01`：3,221,225,472 字节（3.0 GiB）
+  - `RomFS.img.zip`：1,176,677,912 字节（约 1.1 GiB）
+  - 两个分卷合计约 4.1 GiB，压缩为原始大小的约 88.6%，节省约 0.54 GiB
+  - 压缩方法为 `deflated`，使用 Zip64，为 2 个分卷
+- 验证：
+  - `/opt/homebrew/bin/7zz t RomFS.img.zip`：
+    `Everything is Ok`、`Multivolume = +`、`Volumes = 2`
+  - 实际使用 7-Zip 解压全部分卷到临时空目录：
+    - 解压后大小 `4,964,597,733` 字节
+    - SHA-256
+      `bc929037c2fdbd8c8eac5d782e88f8b9d90cf6099877ef8c5eab50ff921fd4a5`
+      与原始 `RomFS.img` 完全一致
+- 分卷 SHA-256：
+  - `RomFS.img.z01`：
+    `12aaa9f26dbc8677c66045ea3824e2acad1359c0468b2655335284bb78453f48`
+  - `RomFS.img.zip`：
+    `13ebff195a6b505dcb5b3ef87f0d972459a8fb15dd5caef0f1726c1d19bed9dd`
+- `SHA256SUMS.txt` 已加入两个分卷，现覆盖 IPA、RomFS.img、RomFS.img.z01
+  和 RomFS.img.zip 四项，`shasum -a 256 -c` 全部为 `OK`。
+- `iOS版本使用说明.txt` 已补充分卷要求：`RomFS.img.z01` 与
+  `RomFS.img.zip` 必须放在同一个文件夹，用 FastZip 打开最后的
+  `RomFS.img.zip` 自动读取 `.z01`，再把解压出的 `RomFS.img` 复制到 App 的
+  Documents；不要直接复制 `.z01` 或 `.zip`。
+- 原始未压缩 `RomFS.img` 仍保留，没有删除任何文件。
 

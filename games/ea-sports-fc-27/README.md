@@ -1,8 +1,10 @@
 # EA SPORTS FC 27
 
-Title ID `0100C49025D3E000`. A **Switch** game: built from your own copy's `.xci` / `.nsp` files with your own `prod.keys` (see [LEGAL.md](../../LEGAL.md)). Versions: 1.8d.310c.
+Title ID `0100C49025D3E000`. A **Switch** game: built from your own copy's `.xci` / `.nsp` files with your own `prod.keys` (see [LEGAL.md](../../LEGAL.md)). Versions: 1.8d.310c and 1.8d.f570 (`v524288`).
 
 Added automatically from [nxnative](https://github.com/seedds/nxnative)'s profile: see [its notes](https://github.com/seedds/nxnative/tree/8e92abc30c206c247c2d53b14e30a29cea13e8fa/dm/games/0100C49025D3E000) for how far it plays and on which Mac. Built with nxnative's builder at the commit `game.json` names, with Hermit's front end: the game starts at once, **key 1** is the performance overlay and **key 2** the settings.
+
+The 1.8d.f570 build row is ported from [codeVerine/nxnative PR #2](https://github.com/codeVerine/nxnative/pull/2). Current nxnative already finds Frostbite's frame regulator dynamically, so the PR's old fixed-address host row is not needed.
 
 ## Shared shader list
 
